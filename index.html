@@ -1,0 +1,1441 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="PureText">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%232563eb'/%3E%3Cpath d='M64 24L32 38v26c0 21.5 13.7 41.6 32 48 18.3-6.4 32-26.5 32-48V38L64 24zm-5 56L43 64l5.7-5.7L59 68.6l20.3-20.3L85 54 59 80z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%232563eb'/%3E%3Cpath d='M64 24L32 38v26c0 21.5 13.7 41.6 32 48 18.3-6.4 32-26.5 32-48V38L64 24zm-5 56L43 64l5.7-5.7L59 68.6l20.3-20.3L85 54 59 80z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <title>PureText — Zero-Media & Profanity-Blocked Reader Browser</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Lora -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-app: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-chrome: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --accent-color: #2563eb;
+            --reader-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --reader-size: 18px;
+        }
+
+        [data-theme="sepia"] {
+            --bg-app: #f4ecd8;
+            --bg-surface: #fbf7ed;
+            --bg-chrome: #ebe1c8;
+            --text-primary: #3b2f23;
+            --text-secondary: #685643;
+            --text-muted: #96836e;
+            --border-color: #dfd3b8;
+            --accent-color: #b45309;
+        }
+
+        [data-theme="dark"] {
+            --bg-app: #0b1120;
+            --bg-surface: #111827;
+            --bg-chrome: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border-color: #334155;
+            --accent-color: #3b82f6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Reader Typography & Content Formatting */
+        #reader-viewport {
+            font-family: var(--reader-font);
+            font-size: var(--reader-size);
+            line-height: 1.75;
+            color: var(--text-primary);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        #reader-viewport h1 {
+            font-size: 1.75em;
+            font-weight: 700;
+            line-height: 1.25;
+            margin-bottom: 0.6em;
+            letter-spacing: -0.02em;
+        }
+
+        #reader-viewport h2 {
+            font-size: 1.35em;
+            font-weight: 600;
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+        }
+
+        #reader-viewport h3 {
+            font-size: 1.15em;
+            font-weight: 600;
+            margin-top: 1.2em;
+            margin-bottom: 0.4em;
+        }
+
+        #reader-viewport p {
+            margin-bottom: 1.15em;
+        }
+
+        #reader-viewport a {
+            color: var(--accent-color);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+        }
+
+        #reader-viewport a:hover {
+            opacity: 0.8;
+        }
+
+        #reader-viewport blockquote {
+            border-left: 3px solid var(--accent-color);
+            padding-left: 1rem;
+            margin: 1.25em 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        #reader-viewport ul, #reader-viewport ol {
+            padding-left: 1.5rem;
+            margin-bottom: 1.2em;
+        }
+
+        #reader-viewport ul { list-style-type: disc; }
+        #reader-viewport ol { list-style-type: decimal; }
+        #reader-viewport li { margin-bottom: 0.4em; }
+
+        /* Site Title Bars & Dropdown Menus inside Sanitized Pages */
+        #reader-viewport header {
+            background-color: var(--bg-chrome);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        #reader-viewport nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem 1rem;
+            padding: 0.5rem 0.75rem;
+            margin-bottom: 1rem;
+            border-radius: 0.65rem;
+            background-color: var(--bg-chrome);
+            border: 1px solid var(--border-color);
+            font-size: 0.88em;
+        }
+
+        #reader-viewport nav ul,
+        #reader-viewport nav ol {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 0;
+        }
+
+        #reader-viewport nav li {
+            margin-bottom: 0;
+        }
+
+        #reader-viewport select {
+            display: inline-block;
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.88em;
+            margin: 0.25rem 0;
+            cursor: pointer;
+        }
+
+        #reader-viewport details {
+            border: 1px solid var(--border-color);
+            border-radius: 0.65rem;
+            padding: 0.5rem 0.85rem;
+            margin-bottom: 0.85rem;
+            background-color: var(--bg-chrome);
+        }
+
+        #reader-viewport summary {
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        #reader-viewport details[open] summary {
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Stripped Media Tombstone Styling */
+        .stripped-media-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            padding: 0.3rem 0.65rem;
+            margin: 0.4rem 0;
+            border-radius: 0.5rem;
+            background-color: var(--bg-chrome);
+            border: 1px dashed var(--border-color);
+            color: var(--text-secondary);
+            user-select: none;
+        }
+
+        /* Redacted Text Badges */
+        .redacted-badge {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75em;
+            font-weight: 600;
+            padding: 0.05rem 0.4rem;
+            border-radius: 0.35rem;
+            background-color: rgba(239, 68, 68, 0.14);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            letter-spacing: 0.04em;
+            vertical-align: baseline;
+        }
+
+        [data-theme="dark"] .redacted-badge {
+            background-color: rgba(239, 68, 68, 0.22);
+            color: #f87171;
+        }
+
+        .redacted-bar {
+            display: inline-block;
+            background-color: var(--text-primary);
+            color: transparent;
+            border-radius: 0.25rem;
+            padding: 0 0.25rem;
+            user-select: none;
+            line-height: 1.1;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none sm:select-auto">
+
+    <!-- Top Browser Chrome -->
+    <header class="w-full border-b z-30 shrink-0" style="background-color: var(--bg-chrome); border-color: var(--border-color);">
+        <!-- Top Status & Tab Row -->
+        <div class="flex items-center justify-between px-2.5 sm:px-3 pt-2 pb-1.5 gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-blue-600/10 text-blue-600 dark:text-blue-400 font-semibold text-[11px] sm:text-xs tracking-tight shrink-0">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    <span>PURETEXT</span>
+                </div>
+                <div id="page-tab-title" class="text-xs font-medium truncate max-w-[130px] sm:max-w-xs md:max-w-md" style="color: var(--text-secondary);">
+                    PureText Start Portal
+                </div>
+            </div>
+
+            <!-- Live Shield Counters & Quick Controls -->
+            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <button type="button" onclick="toggleInspector()" class="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium border transition hover:opacity-85" style="background-color: var(--bg-surface); border-color: var(--border-color);" title="Open Filter & Safety Inspector">
+                    <span class="flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-mono">
+                        <i data-lucide="image-off" class="w-3.5 h-3.5"></i>
+                        <span id="header-media-count">0</span>
+                    </span>
+                    <span class="opacity-30">|</span>
+                    <span class="flex items-center gap-0.5 text-rose-600 dark:text-rose-400 font-mono">
+                        <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                        <span id="header-word-count">0</span>
+                    </span>
+                </button>
+
+                <button type="button" onclick="toggleTypographyMenu()" class="p-1.5 rounded-lg border transition hover:opacity-85" style="background-color: var(--bg-surface); border-color: var(--border-color);" title="Reader Appearance & Typography">
+                    <i data-lucide="type" class="w-4 h-4"></i>
+                </button>
+
+                <button type="button" onclick="toggleInspector()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm" title="Safety & Filter Controls">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline">Filters</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Bar -->
+        <div class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 pb-2">
+            <!-- Back / Forward / Refresh / Home -->
+            <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" id="btn-back" onclick="goBack()" disabled class="p-1.5 rounded-lg transition disabled:opacity-30 hover:bg-black/5 dark:hover:bg-white/5" title="Back">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-forward" onclick="goForward()" disabled class="p-1.5 rounded-lg transition disabled:opacity-30 hover:bg-black/5 dark:hover:bg-white/5" title="Forward">
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="refreshPage()" class="p-1.5 rounded-lg transition hover:bg-black/5 dark:hover:bg-white/5" title="Reload & Re-Sanitize">
+                    <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="navigateTo('pure://home')" class="p-1.5 rounded-lg transition hover:bg-black/5 dark:hover:bg-white/5" title="Home Portal">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Omnibox / Address Bar -->
+            <form action="javascript:void(0)" onsubmit="handleAddressSubmit(event)" class="flex-1 flex items-center rounded-xl border px-2 sm:px-2.5 py-1 shadow-inner transition focus-within:ring-2 focus-within:ring-blue-500/40 min-w-0" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mr-1.5"></i>
+                <input
+                    type="text"
+                    id="address-input"
+                    value="pure://home"
+                    placeholder="Enter URL (e.g. foxnews.com) or topic..."
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();handleAddressSubmit(event);}"
+                    class="w-full bg-transparent text-xs sm:text-sm font-mono focus:outline-none min-w-0"
+                    style="color: var(--text-primary);"
+                />
+                <button type="button" id="btn-bookmark-star" onclick="toggleBookmarkCurrent()" class="p-1 rounded hover:bg-black/5 dark:hover:bg-white/5 shrink-0 ml-1" title="Bookmark Page">
+                    <i data-lucide="star" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="submit" class="ml-1 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700 transition shrink-0">
+                    Go
+                </button>
+            </form>
+
+            <!-- Bookmarks Bar Toggle -->
+            <button type="button" onclick="toggleBookmarksBar()" class="p-1.5 rounded-lg border shrink-0 transition hover:opacity-85" style="background-color: var(--bg-surface); border-color: var(--border-color);" title="Toggle Bookmarks Bar">
+                <i data-lucide="bookmark" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Quick Bookmarks Strip -->
+        <div id="bookmarks-bar" class="flex items-center gap-1.5 px-3 py-1.5 border-t overflow-x-auto text-xs" style="border-color: var(--border-color); background-color: var(--bg-app);">
+            <span class="font-semibold uppercase tracking-wider text-[10px] shrink-0 mr-1" style="color: var(--text-muted);">Bookmarks:</span>
+            <div id="bookmarks-list" class="flex items-center gap-1.5"></div>
+        </div>
+    </header>
+
+    <!-- Typography Popover Menu -->
+    <div id="typography-popover" class="hidden fixed right-3 top-24 z-50 w-72 rounded-2xl border p-4 shadow-xl" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+        <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Reader Appearance</span>
+            <button type="button" onclick="toggleTypographyMenu()" class="p-1 rounded-lg hover:bg-black/5">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Theme Selector -->
+        <div class="mb-3">
+            <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">Paper Theme</label>
+            <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="setReaderTheme('light')" class="py-1.5 px-2 rounded-lg border text-xs font-medium bg-white text-slate-900 border-slate-300">Daylight</button>
+                <button type="button" onclick="setReaderTheme('sepia')" class="py-1.5 px-2 rounded-lg border text-xs font-medium bg-[#f4ecd8] text-[#3b2f23] border-[#d3c4a3]">Sepia</button>
+                <button type="button" onclick="setReaderTheme('dark')" class="py-1.5 px-2 rounded-lg border text-xs font-medium bg-slate-900 text-slate-100 border-slate-700">Night</button>
+            </div>
+        </div>
+
+        <!-- Font Family -->
+        <div class="mb-3">
+            <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">Typeface</label>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="setReaderFont('sans')" class="py-1.5 px-2 rounded-lg border text-xs font-medium" style="border-color: var(--border-color); font-family: 'Inter', sans-serif;">Clean Sans</button>
+                <button type="button" onclick="setReaderFont('serif')" class="py-1.5 px-2 rounded-lg border text-xs font-medium" style="border-color: var(--border-color); font-family: 'Lora', serif;">Editorial Serif</button>
+            </div>
+        </div>
+
+        <!-- Font Size -->
+        <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+                <span style="color: var(--text-secondary);">Text Size</span>
+                <span id="font-size-label" class="font-mono font-semibold">18px</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="changeFontSize(-2)" class="flex-1 py-1.5 rounded-lg border text-xs font-bold" style="border-color: var(--border-color);">A-</button>
+                <button type="button" onclick="resetFontSize()" class="px-3 py-1.5 rounded-lg border text-xs" style="border-color: var(--border-color);">Reset</button>
+                <button type="button" onclick="changeFontSize(2)" class="flex-1 py-1.5 rounded-lg border text-xs font-bold" style="border-color: var(--border-color);">A+</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace: Reader Viewport + Slide-over Filter Inspector -->
+    <div class="flex-1 flex overflow-hidden relative">
+        <!-- Reader Content Area -->
+        <main id="reader-scroll-container" class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 sm:py-10">
+            <!-- Loading Progress Banner -->
+            <div id="loading-indicator" class="hidden max-w-3xl mx-auto mb-6 p-4 rounded-2xl border flex items-center gap-3" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                <div class="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                <div class="text-xs sm:text-sm">
+                    <p class="font-semibold">Sanitizing & Stripping Media...</p>
+                    <p style="color: var(--text-secondary);">Blocking images, videos, trackers, and inappropriate language before render.</p>
+                </div>
+            </div>
+
+            <!-- Sanitized Page Render Container -->
+            <article id="reader-viewport" class="max-w-3xl mx-auto rounded-2xl border p-5 sm:p-10 shadow-sm transition-all" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                <!-- Dynamic sanitized page content injected here -->
+            </article>
+
+            <!-- Footer Guard Notice -->
+            <footer class="max-w-3xl mx-auto mt-6 mb-10 text-center text-xs" style="color: var(--text-muted);">
+                PureText Engine v3.0 • Zero Images • Zero Video • Real-Time Profanity & Toxicity Redaction Active
+            </footer>
+        </main>
+
+        <!-- Safety & Filter Inspector Drawer -->
+        <aside id="inspector-drawer" class="hidden w-full sm:w-96 border-l h-full overflow-y-auto p-4 z-40 shrink-0 shadow-2xl sm:shadow-none fixed sm:static right-0 top-0" style="background-color: var(--bg-chrome); border-color: var(--border-color);">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b" style="border-color: var(--border-color);">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shield-alert" class="w-5 h-5 text-blue-600"></i>
+                    <h2 class="font-bold text-sm">Content Filter & Privacy Engine</h2>
+                </div>
+                <button type="button" onclick="toggleInspector()" class="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Live Page Sanitization Stats -->
+            <div class="rounded-xl border p-3.5 mb-4" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                <div class="text-[11px] font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">Current Page Telemetry</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="p-2.5 rounded-lg border" style="border-color: var(--border-color); background-color: var(--bg-app);">
+                        <div class="text-xs" style="color: var(--text-secondary);">Images Blocked</div>
+                        <div id="stat-images" class="text-xl font-bold font-mono text-amber-600">0</div>
+                    </div>
+                    <div class="p-2.5 rounded-lg border" style="border-color: var(--border-color); background-color: var(--bg-app);">
+                        <div class="text-xs" style="color: var(--text-secondary);">Videos Blocked</div>
+                        <div id="stat-videos" class="text-xl font-bold font-mono text-amber-600">0</div>
+                    </div>
+                    <div class="p-2.5 rounded-lg border" style="border-color: var(--border-color); background-color: var(--bg-app);">
+                        <div class="text-xs" style="color: var(--text-secondary);">Words Redacted</div>
+                        <div id="stat-words" class="text-xl font-bold font-mono text-rose-600">0</div>
+                    </div>
+                    <div class="p-2.5 rounded-lg border" style="border-color: var(--border-color); background-color: var(--bg-app);">
+                        <div class="text-xs" style="color: var(--text-secondary);">Scripts/Embeds</div>
+                        <div id="stat-scripts" class="text-xl font-bold font-mono text-blue-600">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Media Blocking Rules -->
+            <div class="rounded-xl border p-3.5 mb-4" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Media Blocking Policy</span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/15 text-emerald-600">ENFORCED</span>
+                </div>
+                <p class="text-xs mb-3" style="color: var(--text-secondary);">
+                    All <code>&lt;img&gt;</code>, <code>&lt;video&gt;</code>, <code>&lt;picture&gt;</code>, <code>&lt;svg&gt;</code>, <code>&lt;iframe&gt;</code>, and background images are purged prior to DOM insertion.
+                </p>
+                <label class="flex items-center justify-between text-xs font-medium cursor-pointer pt-2 border-t" style="border-color: var(--border-color);">
+                    <span>Show "[Media Blocked]" Placeholders</span>
+                    <input type="checkbox" id="toggle-media-placeholders" checked onchange="toggleMediaMarkers(this.checked)" class="w-4 h-4 accent-blue-600 rounded">
+                </label>
+            </div>
+
+            <!-- Profanity & Inappropriate Text Guard -->
+            <div class="rounded-xl border p-3.5 mb-4" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Text Hygiene & Profanity Guard</span>
+                    <span id="sensitivity-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-500/15 text-blue-600">STRICT</span>
+                </div>
+
+                <!-- Filter Sensitivity Mode -->
+                <div class="mb-3">
+                    <label class="block text-xs mb-1.5" style="color: var(--text-secondary);">Filter Sensitivity</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" id="sens-strict" onclick="setSensitivity('strict')" class="py-1.5 rounded-lg text-xs font-semibold border transition">Strict</button>
+                        <button type="button" id="sens-moderate" onclick="setSensitivity('moderate')" class="py-1.5 rounded-lg text-xs font-semibold border transition">Moderate</button>
+                        <button type="button" id="sens-custom" onclick="setSensitivity('custom')" class="py-1.5 rounded-lg text-xs font-semibold border transition">Custom Only</button>
+                    </div>
+                </div>
+
+                <!-- Redaction Style -->
+                <div class="mb-3">
+                    <label class="block text-xs mb-1.5" style="color: var(--text-secondary);">Redaction Style</label>
+                    <select id="redaction-style-select" onchange="setRedactionStyle(this.value)" class="w-full rounded-lg border px-2.5 py-1.5 text-xs font-medium focus:outline-none" style="background-color: var(--bg-app); border-color: var(--border-color);">
+                        <option value="badge">[REDACTED] Tag Badge</option>
+                        <option value="asterisks">Asterisks (f***)</option>
+                        <option value="bar">Solid Censor Bar (███)</option>
+                    </select>
+                </div>
+
+                <!-- Custom Word Blocklist -->
+                <div class="pt-2.5 border-t" style="border-color: var(--border-color);">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-medium">Custom Blocked Keywords</span>
+                        <span id="custom-word-count" class="text-[11px] font-mono" style="color: var(--text-muted);">0 words</span>
+                    </div>
+                    <form action="javascript:void(0)" onsubmit="addCustomBlockedWord(event)" class="flex gap-1.5 mb-2">
+                        <input type="text" id="custom-word-input" placeholder="Add word to block..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomBlockedWord(event);}" class="flex-1 rounded-lg border px-2.5 py-1 text-xs focus:outline-none" style="background-color: var(--bg-app); border-color: var(--border-color);" />
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700">Add</button>
+                    </form>
+                    <div id="custom-words-list" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <!-- Blocked Items Log -->
+            <div class="rounded-xl border p-3.5" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Sanitization Audit Log</span>
+                    <button type="button" onclick="toggleRawLogPreview()" id="btn-raw-preview" class="text-[11px] font-medium text-blue-600 hover:underline">Show Details</button>
+                </div>
+                <div id="audit-log-container" class="hidden space-y-1.5 max-h-48 overflow-y-auto text-[11px] font-mono p-2 rounded-lg" style="background-color: var(--bg-app); color: var(--text-secondary);">
+                    <p>No blocked artifacts logged yet.</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Non-Blocking Toast Notification -->
+    <div id="toast-notification" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-blue-400"></i>
+        <span id="toast-message">Notification</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. BROWSER STATE & BUILT-IN FILTER DICTIONARIES
+        // =========================================================================
+        const state = {
+            history: [],
+            historyIndex: -1,
+            currentUrl: 'pure://home',
+            sensitivity: 'strict', // 'strict' | 'moderate' | 'custom'
+            redactionStyle: 'badge', // 'badge' | 'asterisks' | 'bar'
+            showMediaMarkers: true,
+            readerTheme: 'light',
+            readerFont: 'sans',
+            readerSize: 18,
+            showRawAudit: false,
+            customWords: ['spoiler', 'clickbait', 'nsfw'],
+            bookmarks: [
+                { title: 'Start Portal', url: 'pure://home' },
+                { title: 'Global Wire News', url: 'pure://news' },
+                { title: 'Unfiltered Forum (Stress Test)', url: 'pure://forum' },
+                { title: 'Encyclopedia: Internet', url: 'pure://wiki' },
+                { title: 'DevPulse Tech Blog', url: 'pure://tech' }
+            ],
+            lastTelemetry: {
+                imagesStripped: 0,
+                videosStripped: 0,
+                wordsCensored: 0,
+                scriptsStripped: 0,
+                logs: []
+            }
+        };
+
+        // Comprehensive dictionary of profanity, slurs, vulgarity & explicit terms
+        const MODERATE_BLOCKLIST = [
+            'fuck', 'fucking', 'fucked', 'fucker', 'motherfucker',
+            'shit', 'shitty', 'bullshit', 'bitch', 'bitches', 'bitching',
+            'asshole', 'bastard', 'dick', 'cock', 'pussy', 'cunt',
+            'whore', 'slut', 'porn', 'pornography', 'xxx', 'nude', 'nudity'
+        ];
+
+        const STRICT_EXTRA_BLOCKLIST = [
+            'damn', 'dammit', 'hell', 'crap', 'crappy', 'piss', 'pissed',
+            'ass', 'asses', 'jackass', 'dumbass', 'idiot', 'moron', 'imbecile',
+            'stupid', 'suck', 'sucks', 'shut up', 'wtf', 'stfu', 'lmao',
+            'bloody', 'gore', 'violent', 'murder', 'kill yourself', 'drugs', 'cocaine', 'heroin'
+        ];
+
+        // =========================================================================
+        // 2. SIMULATED WEB PAGES (Rich with media tags & profane text for testing)
+        // =========================================================================
+        const SIMULATED_PAGES = {
+            'pure://home': {
+                title: 'PureText Start Portal',
+                html: `
+                    <div class="mb-6 pb-4 border-b" style="border-color: var(--border-color);">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 mb-3">
+                            ZERO-MEDIA & CLEAN-TEXT WEB BROWSER
+                        </div>
+                        <h1>Welcome to PureText Browser</h1>
+                        <p class="text-base" style="color: var(--text-secondary);">
+                            Browse the web at lightning speed with <strong>100% of images, videos, ads, and trackers blocked</strong> at the DOM parser level, while automatically redacting profanity and inappropriate language.
+                        </p>
+                    </div>
+
+                    <h2>Quick Test Destinations</h2>
+                    <p>Select a simulated web portal below or enter any real-world website (like <code>foxnews.com</code> or <code>en.wikipedia.org/wiki/Internet</code>) into the address bar above:</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-5">
+                        <div onclick="navigateTo('pure://news')" class="p-4 rounded-xl border cursor-pointer transition hover:border-blue-500" style="border-color: var(--border-color); background-color: var(--bg-app);">
+                            <div class="font-bold text-sm mb-1 text-blue-600">pure://news — Global Wire Dispatch</div>
+                            <p class="text-xs mb-0" style="color: var(--text-secondary);">A media-heavy news front page packed with hero photos, autoplay video embeds, and heated quotes.</p>
+                        </div>
+
+                        <div onclick="navigateTo('pure://forum')" class="p-4 rounded-xl border cursor-pointer transition hover:border-blue-500" style="border-color: var(--border-color); background-color: var(--bg-app);">
+                            <div class="font-bold text-sm mb-1 text-blue-600">pure://forum — Unmoderated Thread Test</div>
+                            <p class="text-xs mb-0" style="color: var(--text-secondary);">Stress-tests the profanity & toxicity filter against aggressive forum comments and GIF embeds.</p>
+                        </div>
+
+                        <div onclick="navigateTo('pure://wiki')" class="p-4 rounded-xl border cursor-pointer transition hover:border-blue-500" style="border-color: var(--border-color); background-color: var(--bg-app);">
+                            <div class="font-bold text-sm mb-1 text-blue-600">pure://wiki — Pure Encyclopedia</div>
+                            <p class="text-xs mb-0" style="color: var(--text-secondary);">Long-form reference article with diagrams, infobox graphics, and video demonstrations stripped out.</p>
+                        </div>
+
+                        <div onclick="navigateTo('pure://tech')" class="p-4 rounded-xl border cursor-pointer transition hover:border-blue-500" style="border-color: var(--border-color); background-color: var(--bg-app);">
+                            <div class="font-bold text-sm mb-1 text-blue-600">pure://tech — DevPulse Engineering</div>
+                            <p class="text-xs mb-0" style="color: var(--text-secondary);">Technical article discussing browser architecture, bandwidth savings, and DOM sanitization.</p>
+                        </div>
+                    </div>
+
+                    <h2>How PureText Protects Your Screen</h2>
+                    <ul>
+                        <li><strong>Zero Network Media Requests:</strong> Image and video tags are stripped before the browser ever resolves their <code>src</code> URLs.</li>
+                        <li><strong>Multi-Tier Profanity Engine:</strong> Scans every text node using word-boundary regex matching and replaces flagged terms with clean redaction badges.</li>
+                        <li><strong>Live External Web Reader:</strong> Type any URL (e.g., <code>foxnews.com</code>, <code>news.ycombinator.com</code>) or search topic into the omnibox to fetch and sanitize live articles.</li>
+                    </ul>
+                `
+            },
+            'pure://news': {
+                title: 'Global Wire Dispatch — Breaking Headlines',
+                html: `
+                    <div class="text-xs font-mono uppercase tracking-wider mb-2" style="color: var(--text-muted);">GLOBAL WIRE • WORLD & TECHNOLOGY DESK</div>
+                    <h1>Orbital Solar Array Passes Final Telemetry Check Ahead of Launch</h1>
+                    <img src="https://example.com/hero-satellite.jpg" alt="High-resolution photograph of orbital solar array in cleanroom" />
+                    <p>
+                        Engineers at the European Orbital Consortium confirmed Tuesday that the modular solar reflector passed thermal vacuum testing without a single hardware anomaly. Critics had previously called the timeline "completely bullshit and doomed to fail," yet flight controllers completed all 400 diagnostic steps ahead of schedule.
+                    </p>
+                    <video src="https://example.com/launch-simulation.mp4" title="3D Launch Trajectory Simulation Video"></video>
+                    <h2>Supply Chain Friction & Heated Debates</h2>
+                    <p>
+                        During yesterday's press briefing, a heated argument broke out when an analyst dismissed the rival booster program as "a bunch of damn amateurs making shitty excuses." Officials quickly stepped in to refocus the discussion on payload mass budgets and orbital debris mitigation.
+                    </p>
+                    <figure>
+                        <img src="https://example.com/trajectory-chart.png" alt="Telemetry altitude vs velocity graph" />
+                    </figure>
+                    <blockquote>
+                        "When you strip away the hype, clickbait headlines, and political noise, the physics of high-altitude power beaming are remarkably straightforward." — Dr. Elena Rostova, Lead Propulsion Architect
+                    </blockquote>
+                    <p>
+                        Read more in our <a href="pure://tech">DevPulse Engineering Deep-Dive</a> or check community reactions on <a href="pure://forum">The Public Forum</a>.
+                    </p>
+                `
+            },
+            'pure://forum': {
+                title: 'OpenThread — Community Discussion #4092',
+                html: `
+                    <div class="text-xs font-mono uppercase tracking-wider mb-2 text-rose-600">PROFANITY & MEDIA STRESS TEST</div>
+                    <h1>Thread: Why are modern websites 15MB of auto-playing videos?!</h1>
+                    <p><strong>@retro_coder:</strong> Seriously, I tried opening a simple recipe earlier and my phone downloaded 42 trackers, three autoplaying video ads, and a massive banner image before showing a single paragraph. What a shitty state the modern web is in!</p>
+                    <img src="https://example.com/meme-angry-cat.gif" alt="Animated reaction GIF of cat typing furiously" />
+                    <p><strong>@net_minimalist:</strong> Total agreement. Half the articles online are pure clickbait written by some moron who didn't even test the software. That's why I switched to text-only browsing—zero distraction, zero garbage.</p>
+                    <p><strong>@salty_dev99:</strong> Shut up, nobody cares about dial-up speeds anymore! Actually wait... my mobile data cap just ran out because some bastard embedded a 4K background video on a documentation page. Okay, I take it back, this is hell.</p>
+                    <iframe src="https://example.com/embedded-player" title="Embedded Social Video Widget"></iframe>
+                    <p><strong>@moderator_bot:</strong> Reminder: Keep discussions civil. Any explicit, nsfw, or abusive language is automatically neutralized by the PureText reader filter.</p>
+                `
+            },
+            'pure://wiki': {
+                title: 'History of Text-Mode Web Browsers — Pure Encyclopedia',
+                html: `
+                    <div class="text-xs font-mono uppercase tracking-wider mb-2" style="color: var(--text-muted);">ENCYCLOPEDIA ARTICLE • COMPUTING HISTORY</div>
+                    <h1>Text-Based Web Browser</h1>
+                    <img src="https://example.com/lynx-screenshot.png" alt="Screenshot of Lynx text browser running in a Unix terminal" />
+                    <p>
+                        A <strong>text-based web browser</strong> is a web browser that renders only the text of web pages, and ignores graphic content. Under small bandwidth connections, usually, they render pages faster than graphical web browsers due to lowered bandwidth demands.
+                    </p>
+                    <h2>Early Pioneers: Line Mode & Lynx</h2>
+                    <p>
+                        The WorldWideWeb browser created by Tim Berners-Lee in 1990 was graphical, but the second browser ever created—the <em>Line Mode Browser</em>—was purely text-based so it could run on virtually any computer terminal in existence. Shortly afterward, <strong>Lynx</strong> (1992) became the definitive terminal browser, introducing keyboard-driven hyperlink navigation that remains influential today.
+                    </p>
+                    <video src="https://example.com/terminal-demo.webm" title="Historical Terminal Browsing Recording"></video>
+                    <h2>Modern Relevance: Accessibility & Distraction-Free Reading</h2>
+                    <p>
+                        Today, text-only reader engines are prized for screen-reader accessibility, extreme battery efficiency, privacy protection against tracking pixels, and distraction-free deep reading.
+                    </p>
+                `
+            },
+            'pure://tech': {
+                title: 'DevPulse — Inside DOM-Level Media & Profanity Sanitization',
+                html: `
+                    <div class="text-xs font-mono uppercase tracking-wider mb-2" style="color: var(--text-muted);">DEVPULSE ENGINEERING • ARCHITECTURE</div>
+                    <h1>Building a Zero-Media Sandbox Using Detached DOM Parsing</h1>
+                    <svg width="200" height="80" aria-label="Architecture Diagram SVG"><rect width="200" height="80"/></svg>
+                    <p>
+                        If you inject raw HTML into an active document and then delete the <code>&lt;img&gt;</code> tags afterward, you've already lost: the browser's preload scanner immediately fires HTTP requests for every image and video poster before your cleanup script runs.
+                    </p>
+                    <h2>The Detached DOMParser Pattern</h2>
+                    <p>
+                        By parsing incoming markup via <code>new DOMParser().parseFromString(html, 'text/html')</code>, the document remains completely detached from any browsing context. No images are fetched, no videos buffer, and no inline scripts execute.
+                    </p>
+                    <p>
+                        Once detached, a <code>TreeWalker</code> traverses every <code>NodeFilter.SHOW_TEXT</code> node to redact inappropriate language, while media elements are replaced with lightweight textual tombstones.
+                    </p>
+                `
+            }
+        };
+
+        // =========================================================================
+        // 1B. PERSISTENT SETTINGS & HOME-SCREEN MANIFEST SETUP
+        // =========================================================================
+        const STORAGE_KEY = 'puretext_browser_prefs_v1';
+
+        function savePreferences() {
+            try {
+                const payload = {
+                    sensitivity: state.sensitivity,
+                    redactionStyle: state.redactionStyle,
+                    showMediaMarkers: state.showMediaMarkers,
+                    readerTheme: state.readerTheme,
+                    readerFont: state.readerFont,
+                    readerSize: state.readerSize,
+                    customWords: state.customWords,
+                    bookmarks: state.bookmarks
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                // Ignore storage quota or sandboxed iframe restrictions
+            }
+        }
+
+        function loadPreferences() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (saved.sensitivity) state.sensitivity = saved.sensitivity;
+                if (saved.redactionStyle) state.redactionStyle = saved.redactionStyle;
+                if (typeof saved.showMediaMarkers === 'boolean') state.showMediaMarkers = saved.showMediaMarkers;
+                if (saved.readerTheme) state.readerTheme = saved.readerTheme;
+                if (saved.readerFont) state.readerFont = saved.readerFont;
+                if (typeof saved.readerSize === 'number') state.readerSize = saved.readerSize;
+                if (Array.isArray(saved.customWords)) state.customWords = saved.customWords;
+                if (Array.isArray(saved.bookmarks)) state.bookmarks = saved.bookmarks;
+            } catch (err) {
+                // Fall back to defaults
+            }
+        }
+
+        function attachWebAppManifest() {
+            try {
+                const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232563eb'/%3E%3Cpath d='M256 96L128 152v104c0 86 54.8 166.4 128 192 73.2-25.6 128-106 128-192V152L256 96zm-20 224l-64-64 22.8-22.8L236 274.4l81.2-81.2L340 216 236 320z' fill='%23ffffff'/%3E%3C/svg%3E";
+                const manifest = {
+                    name: 'PureText Browser',
+                    short_name: 'PureText',
+                    description: 'Zero-media, profanity-blocked text-only web browser',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#f8fafc',
+                    theme_color: '#2563eb',
+                    icons: [
+                        { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                        { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (err) {
+                // Ignore if blob manifests are restricted
+            }
+        }
+
+        // Comprehensive dictionary of profanity, slurs, vulgarity & explicit terms
+        const MODERATE_BLOCKLIST = [
+        // 3. CORE CONTENT FILTER & SANITIZATION ENGINE
+        // =========================================================================
+        function escapeHtmlText(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getActiveBlocklist() {
+            if (state.sensitivity === 'custom') {
+                return [...state.customWords];
+            }
+            if (state.sensitivity === 'moderate') {
+                return [...MODERATE_BLOCKLIST, ...state.customWords];
+            }
+            return [...MODERATE_BLOCKLIST, ...STRICT_EXTRA_BLOCKLIST, ...state.customWords];
+        }
+
+        function buildProfanityRegex(words) {
+            const cleaned = words
+                .map(w => w.trim())
+                .filter(Boolean)
+                .sort((a, b) => b.length - a.length)
+                .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
+            if (cleaned.length === 0) return null;
+            return new RegExp(`\\b(${cleaned.join('|')})\\b`, 'gi');
+        }
+
+        function formatRedactedToken(matchedWord) {
+            if (state.redactionStyle === 'asterisks') {
+                if (matchedWord.length <= 2) return '**';
+                return matchedWord[0] + '*'.repeat(matchedWord.length - 2) + matchedWord[matchedWord.length - 1];
+            }
+            if (state.redactionStyle === 'bar') {
+                return `<span class="redacted-bar" title="Inappropriate text blocked">${'█'.repeat(Math.max(4, matchedWord.length))}</span>`;
+            }
+            return `<span class="redacted-badge" title="Inappropriate word blocked">[REDACTED]</span>`;
+        }
+
+        function sanitizeHtmlDocument(rawHtml, baseUrl = '') {
+            const telemetry = {
+                imagesStripped: 0,
+                videosStripped: 0,
+                wordsCensored: 0,
+                scriptsStripped: 0,
+                logs: []
+            };
+
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(rawHtml, 'text/html');
+
+            // 1. Purge active code, embeds, styles, and frames
+            const activeSelectors = 'script, style, link[rel="stylesheet"], iframe, object, embed, applet, canvas, audio, source, track';
+            doc.querySelectorAll(activeSelectors).forEach(el => {
+                const tag = el.tagName.toLowerCase();
+                if (tag === 'iframe' || tag === 'embed' || tag === 'object') {
+                    telemetry.videosStripped++;
+                    telemetry.logs.push(`[BLOCKED EMBED] <${tag}> removed`);
+                    if (state.showMediaMarkers) {
+                        const placeholder = doc.createElement('div');
+                        placeholder.className = 'stripped-media-badge';
+                        placeholder.textContent = `[External Embed / Media Frame Blocked]`;
+                        el.replaceWith(placeholder);
+                        return;
+                    }
+                } else {
+                    telemetry.scriptsStripped++;
+                }
+                el.remove();
+            });
+
+            // 2. Purge all video elements
+            doc.querySelectorAll('video').forEach(video => {
+                telemetry.videosStripped++;
+                const label = video.getAttribute('title') || video.getAttribute('aria-label') || 'Video Stream';
+                telemetry.logs.push(`[BLOCKED VIDEO] ${label}`);
+                if (state.showMediaMarkers) {
+                    const badge = doc.createElement('div');
+                    badge.className = 'stripped-media-badge';
+                    badge.textContent = `[Video Blocked: ${label}]`;
+                    video.replaceWith(badge);
+                } else {
+                    video.remove();
+                }
+            });
+
+            // 3. Purge all image & vector elements
+            doc.querySelectorAll('img, picture, svg, figure').forEach(mediaEl => {
+                const tag = mediaEl.tagName.toLowerCase();
+                if (tag === 'figure' && !mediaEl.querySelector('img, picture, svg, video')) {
+                    return;
+                }
+                telemetry.imagesStripped++;
+                const imgNode = tag === 'img' ? mediaEl : mediaEl.querySelector('img');
+                const altText = (imgNode && imgNode.getAttribute('alt')) || mediaEl.getAttribute('aria-label') || '';
+                telemetry.logs.push(`[BLOCKED IMAGE] <${tag}> ${altText ? `"${altText}"` : '(no alt text)'}`);
+
+                if (state.showMediaMarkers) {
+                    const badge = doc.createElement('div');
+                    badge.className = 'stripped-media-badge';
+                    badge.textContent = altText ? `[Image Blocked: ${altText}]` : `[Image Blocked]`;
+                    mediaEl.replaceWith(badge);
+                } else {
+                    mediaEl.remove();
+                }
+            });
+
+            // 4. Strip inline event handlers, inline background images, and rewrite links safely
+            doc.querySelectorAll('*').forEach(el => {
+                Array.from(el.attributes).forEach(attr => {
+                    const name = attr.name.toLowerCase();
+                    if (name.startsWith('on')) {
+                        el.removeAttribute(attr.name);
+                    }
+                    if (name === 'style' && /url\s*\(/i.test(attr.value)) {
+                        el.removeAttribute('style');
+                        telemetry.imagesStripped++;
+                        telemetry.logs.push(`[BLOCKED CSS BG-IMAGE] Stripped inline background URL`);
+                    }
+                });
+
+                if (el.tagName.toLowerCase() === 'a') {
+                    const href = el.getAttribute('href') || '';
+                    if (href.trim().toLowerCase().startsWith('javascript:')) {
+                        el.removeAttribute('href');
+                    } else if (href && !href.startsWith('#')) {
+                        let resolvedHref = href;
+                        if (!href.startsWith('pure://') && baseUrl && baseUrl.startsWith('http')) {
+                            try {
+                                resolvedHref = new URL(href, baseUrl).href;
+                            } catch (e) {
+                                resolvedHref = href;
+                            }
+                        }
+                        const safeAttrHref = resolvedHref.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                        el.setAttribute('href', 'javascript:void(0)');
+                        el.setAttribute('onclick', `navigateTo('${safeAttrHref}'); return false;`);
+                    }
+                }
+
+                // Allow native <select> dropdown menus to navigate if option values are URLs
+                if (el.tagName.toLowerCase() === 'select') {
+                    el.setAttribute('onchange', `if (this.value && (this.value.startsWith('http') || this.value.startsWith('pure://') || this.value.startsWith('/'))) { const dest = this.value.startsWith('/') && '${baseUrl.replace(/'/g, "\\'")}'.startsWith('http') ? new URL(this.value, '${baseUrl.replace(/'/g, "\\'")}').href : this.value; navigateTo(dest); }`);
+                }
+            });
+
+            // 5. Walk all text nodes and censor inappropriate text
+            const regex = buildProfanityRegex(getActiveBlocklist());
+            if (regex && doc.body) {
+                const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, null);
+                const textNodes = [];
+                let currentNode;
+                while ((currentNode = walker.nextNode())) {
+                    textNodes.push(currentNode);
+                }
+
+                textNodes.forEach(node => {
+                    const text = node.nodeValue;
+                    if (!text || !regex.test(text)) return;
+                    regex.lastIndex = 0;
+
+                    const fragment = doc.createDocumentFragment();
+                    let lastIndex = 0;
+                    let match;
+
+                    while ((match = regex.exec(text)) !== null) {
+                        if (match.index > lastIndex) {
+                            fragment.appendChild(doc.createTextNode(text.slice(lastIndex, match.index)));
+                        }
+                        const matchedWord = match[0];
+                        telemetry.wordsCensored++;
+                        telemetry.logs.push(`[TEXT CENSORED] Flagged term redacted (${matchedWord.length} chars)`);
+
+                        const wrapper = doc.createElement('span');
+                        wrapper.innerHTML = formatRedactedToken(matchedWord);
+                        fragment.appendChild(wrapper.firstChild);
+
+                        lastIndex = match.index + matchedWord.length;
+                    }
+
+                    if (lastIndex < text.length) {
+                        fragment.appendChild(doc.createTextNode(text.slice(lastIndex)));
+                    }
+
+                    node.parentNode.replaceChild(fragment, node);
+                });
+            }
+
+            state.lastTelemetry = telemetry;
+            updateInspectorUI();
+
+            return {
+                title: doc.title || baseUrl || 'Sanitized Page',
+                cleanHtml: doc.body ? doc.body.innerHTML : ''
+            };
+        }
+
+        // =========================================================================
+        // 4. NAVIGATION, HISTORY & LIVE WEB FETCHER
+        // =========================================================================
+        function handleAddressSubmit(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const raw = document.getElementById('address-input').value.trim();
+            if (!raw) return;
+
+            let targetUrl = raw;
+            if (raw.startsWith('pure://') || raw.startsWith('http://') || raw.startsWith('https://')) {
+                targetUrl = raw;
+            } else if (raw.includes('.') && !raw.includes(' ')) {
+                targetUrl = 'https://' + raw;
+            } else {
+                // Treat plain keywords as a Wikipedia topic lookup
+                targetUrl = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(raw.replace(/\s+/g, '_'));
+            }
+
+            navigateTo(targetUrl);
+        }
+
+        async function navigateTo(url, pushHistory = true) {
+            const viewport = document.getElementById('reader-viewport');
+            const loader = document.getElementById('loading-indicator');
+            const scrollContainer = document.getElementById('reader-scroll-container');
+
+            state.currentUrl = url;
+            document.getElementById('address-input').value = url;
+
+            if (pushHistory) {
+                state.history = state.history.slice(0, state.historyIndex + 1);
+                state.history.push(url);
+                state.historyIndex = state.history.length - 1;
+            }
+            updateNavButtons();
+            updateBookmarkStarState();
+
+            // Check built-in simulated pages first
+            if (SIMULATED_PAGES[url]) {
+                loader.classList.add('hidden');
+                const page = SIMULATED_PAGES[url];
+                const { cleanHtml } = sanitizeHtmlDocument(page.html, url);
+                viewport.innerHTML = cleanHtml;
+                document.getElementById('page-tab-title').textContent = page.title;
+                scrollContainer.scrollTop = 0;
+                return;
+            }
+
+            // External HTTP/HTTPS URL -> Fetch via resilient multi-strategy reader pipeline
+            loader.classList.remove('hidden');
+            document.getElementById('page-tab-title').textContent = 'Connecting...';
+
+            try {
+                const { htmlContent, resolvedTitle } = await fetchExternalHtmlWithFallback(url);
+                const extracted = extractMainReadableContent(htmlContent, url, resolvedTitle);
+                const { title, cleanHtml } = sanitizeHtmlDocument(extracted, url);
+
+                viewport.innerHTML = cleanHtml || `<p>No readable text content found on this page.</p>`;
+                document.getElementById('page-tab-title').textContent = title || url;
+            } catch (err) {
+                sanitizeHtmlDocument('', url);
+                viewport.innerHTML = `
+                    <div class="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10">
+                        <h2 class="mt-0 text-amber-700 dark:text-amber-400 flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                            Unable to Reach External Host
+                        </h2>
+                        <p class="text-sm break-all">
+                            The remote website (<code>${escapeHtmlText(url)}</code>) either declined the CORS reader connection, requires client-side authentication, or is offline.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mt-4">
+                            <button type="button" onclick="navigateTo('pure://home')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">
+                                Return to Start Portal
+                            </button>
+                            <button type="button" onclick="navigateTo('https://en.wikipedia.org/wiki/Internet')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold" style="border-color: var(--border-color);">
+                                Try Live Wikipedia Fetch
+                            </button>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('page-tab-title').textContent = 'Connection Blocked / Offline';
+                refreshIcons();
+            } finally {
+                loader.classList.add('hidden');
+                scrollContainer.scrollTop = 0;
+            }
+        }
+
+        function markdownToCleanHtml(md, sourceUrl) {
+            const lines = md.split('\n');
+            let extractedTitle = sourceUrl;
+            const htmlParts = [];
+
+            for (let rawLine of lines) {
+                const line = rawLine.trim();
+                if (!line) continue;
+
+                if (line.startsWith('Title:')) {
+                    extractedTitle = line.replace(/^Title:\s*/, '').trim();
+                    htmlParts.push(`<h1>${escapeHtmlText(extractedTitle)}</h1>`);
+                    continue;
+                }
+                if (line.startsWith('URL Source:') || line.startsWith('Markdown Content:')) {
+                    continue;
+                }
+
+                // Convert markdown images ![alt](url) to <img> so PureText's image blocker logs & replaces them
+                let processed = line.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
+                    return `<img src="${escapeHtmlText(src)}" alt="${escapeHtmlText(alt || 'External Image')}" />`;
+                });
+
+                // Escape plain text outside generated tags, then convert markdown links [text](url)
+                if (!processed.startsWith('<img ')) {
+                    processed = escapeHtmlText(processed);
+                    processed = processed.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (_, text, href) => {
+                        return `<a href="${href}">${text}</a>`;
+                    });
+                }
+
+                if (processed.startsWith('### ')) {
+                    htmlParts.push(`<h3>${processed.slice(4)}</h3>`);
+                } else if (processed.startsWith('## ')) {
+                    htmlParts.push(`<h2>${processed.slice(3)}</h2>`);
+                } else if (processed.startsWith('# ')) {
+                    htmlParts.push(`<h1>${processed.slice(2)}</h1>`);
+                } else if (processed.startsWith('&gt; ')) {
+                    htmlParts.push(`<blockquote>${processed.slice(5)}</blockquote>`);
+                } else if (processed.startsWith('- ') || processed.startsWith('* ')) {
+                    htmlParts.push(`<p>• ${processed.slice(2)}</p>`);
+                } else {
+                    htmlParts.push(`<p>${processed}</p>`);
+                }
+            }
+
+            return {
+                htmlContent: htmlParts.join('\n'),
+                resolvedTitle: extractedTitle
+            };
+        }
+
+        async function fetchWithTimeout(resource, options = {}, timeoutMs = 8000) {
+            const controller = new AbortController();
+            const id = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const response = await fetch(resource, { ...options, signal: controller.signal });
+                clearTimeout(id);
+                return response;
+            } catch (err) {
+                clearTimeout(id);
+                throw err;
+            }
+        }
+
+        async function fetchExternalHtmlWithFallback(url) {
+            let parsedUrl;
+            try {
+                parsedUrl = new URL(url);
+            } catch (e) {
+                throw new Error('Invalid URL');
+            }
+
+            // 1. Native CORS-enabled Wikipedia API (Works directly in mobile WebViews with zero proxy!)
+            if (parsedUrl.hostname.endsWith('wikipedia.org')) {
+                const lang = parsedUrl.hostname.split('.')[0] || 'en';
+                let pageSlug = decodeURIComponent(parsedUrl.pathname.replace(/^\/wiki\//, '').replace(/^\//, ''));
+                if (!pageSlug || pageSlug === 'Main_Page') pageSlug = 'Main_Page';
+
+                const apiUrl = `https://${lang}.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageSlug)}&prop=text|displaytitle&format=json&origin=*&redirects=1`;
+                const res = await fetchWithTimeout(apiUrl, {}, 8000);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.parse && data.parse.text && data.parse.text['*']) {
+                        const cleanDisplayTitle = (data.parse.displaytitle || pageSlug).replace(/<[^>]+>/g, '');
+                        return {
+                            htmlContent: `<h1>${cleanDisplayTitle}</h1>` + data.parse.text['*'],
+                            resolvedTitle: `${cleanDisplayTitle} — Wikipedia`
+                        };
+                    }
+                }
+            }
+
+            // 2. Jina Reader API (CORS-enabled clean text/markdown extractor)
+            try {
+                const jinaUrl = `https://r.jina.ai/${url}`;
+                const jinaRes = await fetchWithTimeout(jinaUrl, {
+                    headers: { 'Accept': 'text/plain' }
+                }, 9000);
+                if (jinaRes.ok) {
+                    const mdText = await jinaRes.text();
+                    if (mdText && mdText.length > 140 && !mdText.includes('Target URL returned error')) {
+                        return markdownToCleanHtml(mdText, url);
+                    }
+                }
+            } catch (err) {
+                // Fall through to HTML CORS proxies
+            }
+
+            // 3. Multi-Proxy Chain for General Websites
+            const proxies = [
+                async (target) => {
+                    const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(target)}`, {}, 8000);
+                    if (!res.ok) throw new Error('allorigins failed');
+                    const data = await res.json();
+                    if (!data || !data.contents) throw new Error('empty allorigins');
+                    return data.contents;
+                },
+                async (target) => {
+                    const res = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`, {}, 8000);
+                    if (!res.ok) throw new Error('codetabs failed');
+                    return await res.text();
+                }
+            ];
+
+            for (const proxyFn of proxies) {
+                try {
+                    const htmlContent = await proxyFn(url);
+                    if (htmlContent && htmlContent.length > 80) {
+                        return { htmlContent, resolvedTitle: null };
+                    }
+                } catch (err) {
+                    // Try next fallback
+                }
+            }
+
+            // 4. Live News & Site Feed Fallback (for bot-protected news portals like foxnews.com, cnn.com, etc.)
+            const cleanHost = parsedUrl.hostname.replace(/^www\./, '');
+            try {
+                const rssUrl = `https://news.google.com/rss/search?q=site:${encodeURIComponent(cleanHost)}&hl=en-US&gl=US&ceid=US:en`;
+                const rssApi = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+                const rssRes = await fetchWithTimeout(rssApi, {}, 8000);
+                if (rssRes.ok) {
+                    const rssData = await rssRes.json();
+                    if (rssData && rssData.status === 'ok' && Array.isArray(rssData.items) && rssData.items.length > 0) {
+                        let feedHtml = `
+                            <div class="text-xs font-mono uppercase tracking-wider mb-2" style="color: var(--accent-color);">
+                                LIVE TEXT FEED • ${escapeHtmlText(cleanHost.toUpperCase())}
+                            </div>
+                            <h1>Latest Dispatches from ${escapeHtmlText(cleanHost)}</h1>
+                            <p class="text-sm" style="color: var(--text-secondary);">
+                                Direct HTML scraping was blocked by ${escapeHtmlText(cleanHost)}'s firewall, so PureText retrieved live syndicated headlines and summaries in pure text mode.
+                            </p>
+                            <hr class="my-4" style="border-color: var(--border-color);" />
+                        `;
+                        rssData.items.slice(0, 15).forEach(item => {
+                            const itemTitle = escapeHtmlText(item.title || 'Untitled Story');
+                            const itemLink = escapeHtmlText(item.link || url);
+                            const pubDate = item.pubDate ? escapeHtmlText(item.pubDate) : '';
+                            const rawDesc = (item.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                            const cleanDesc = escapeHtmlText(rawDesc.slice(0, 260));
+                            feedHtml += `
+                                <div class="mb-5 pb-4 border-b" style="border-color: var(--border-color);">
+                                    <h3 class="mt-0 mb-1"><a href="${itemLink}">${itemTitle}</a></h3>
+                                    ${pubDate ? `<p class="text-xs font-mono mb-1.5" style="color: var(--text-muted);">${pubDate}</p>` : ''}
+                                    ${cleanDesc ? `<p class="text-sm mb-0">${cleanDesc}</p>` : ''}
+                                </div>
+                            `;
+                        });
+                        return {
+                            htmlContent: feedHtml,
+                            resolvedTitle: `${cleanHost} — PureText Live Feed`
+                        };
+                    }
+                }
+            } catch (err) {
+                // Fall through to final error
+            }
+
+            throw new Error('All fetch strategies exhausted');
+        }
+
+        function extractMainReadableContent(rawHtml, sourceUrl, resolvedTitle = null) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(rawHtml, 'text/html');
+            const title = resolvedTitle || doc.title || sourceUrl;
+
+            // Preserve <header>, <nav>, and <select> dropdown menus so title bars and menus render normally;
+            // only remove footer clutter and Wikipedia edit/infobox chrome
+            doc.querySelectorAll('footer, .mw-editsection, .navbox, .infobox').forEach(el => el.remove());
+
+            const headerEl = doc.querySelector('header');
+            const navEl = doc.querySelector('nav');
+            const mainCandidate = doc.querySelector('article, main, [role="main"], .mw-parser-output, #content, .content') || doc.body;
+
+            let combinedHtml = '';
+            if (headerEl && mainCandidate && !mainCandidate.contains(headerEl)) {
+                combinedHtml += headerEl.outerHTML;
+            }
+            if (navEl && mainCandidate && !mainCandidate.contains(navEl) && (!headerEl || !headerEl.contains(navEl))) {
+                combinedHtml += navEl.outerHTML;
+            }
+            combinedHtml += mainCandidate ? mainCandidate.innerHTML : rawHtml;
+
+            return `
+                <!DOCTYPE html>
+                <html>
+                <head><title>${escapeHtmlText(title)}</title></head>
+                <body>
+                    <div class="text-xs font-mono mb-3 pb-2 border-b" style="border-color: var(--border-color); color: var(--text-muted);">
+                        SOURCE: ${escapeHtmlText(sourceUrl)} • SANITIZED TEXT-ONLY VIEW
+                    </div>
+                    ${combinedHtml}
+                </body>
+                </html>
+            `;
+        }
+
+        function goBack() {
+            if (state.historyIndex > 0) {
+                state.historyIndex--;
+                navigateTo(state.history[state.historyIndex], false);
+            }
+        }
+
+        function goForward() {
+            if (state.historyIndex < state.history.length - 1) {
+                state.historyIndex++;
+                navigateTo(state.history[state.historyIndex], false);
+            }
+        }
+
+        function refreshPage() {
+            navigateTo(state.currentUrl, false);
+            savePreferences();
+            showToast(`Filter sensitivity set to ${level.toUpperCase()}`);
+        }
+
+        function setRedactionStyle(style) {
+            state.redactionStyle = style;
+            savePreferences();
+            navigateTo(state.currentUrl, false);
+        }
+
+        function toggleMediaMarkers(checked) {
+            state.showMediaMarkers = checked;
+            savePreferences();
+            navigateTo(state.currentUrl, false);
+        }
+
+        function renderCustomWords() {
+            const list = document.getElementById('custom-words-list');
+            document.getElementById('custom-word-count').textContent = `${state.customWords.length} words`;
+            list.innerHTML = state.customWords.map((word, idx) => `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-mono border" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                    ${escapeHtmlText(word)}
+                    <button type="button" onclick="removeCustomBlockedWord(${idx})" class="text-rose-500 hover:text-rose-700 font-bold ml-0.5" title="Remove">×</button>
+                </span>
+            `).join('');
+        }
+
+        function addCustomBlockedWord(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const input = document.getElementById('custom-word-input');
+            const val = input.value.trim().toLowerCase();
+            if (!val) return;
+            if (!state.customWords.includes(val)) {
+                state.customWords.push(val);
+                renderCustomWords();
+                savePreferences();
+                navigateTo(state.currentUrl, false);
+                showToast(`Added "${val}" to blocklist`);
+            }
+            input.value = '';
+        }
+
+        function removeCustomBlockedWord(index) {
+            const removed = state.customWords.splice(index, 1)[0];
+            renderCustomWords();
+            savePreferences();
+            navigateTo(state.currentUrl, false);
+            showToast(`Removed "${removed}" from blocklist`);
+        }
+
+        function renderBookmarks() {
+            const container = document.getElementById('bookmarks-list');
+            container.innerHTML = state.bookmarks.map(bm => `
+                <button type="button" onclick="navigateTo('${bm.url.replace(/'/g, "\\'")}')" class="flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium shrink-0 transition hover:opacity-80" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                    <i data-lucide="file-text" class="w-3 h-3" style="color: var(--accent-color);"></i>
+                    <span>${escapeHtmlText(bm.title)}</span>
+                </button>
+            `).join('');
+            refreshIcons();
+        }
+
+        function toggleBookmarkCurrent() {
+            const existingIdx = state.bookmarks.findIndex(b => b.url === state.currentUrl);
+            if (existingIdx >= 0) {
+                state.bookmarks.splice(existingIdx, 1);
+                showToast('Removed from Bookmarks');
+            } else {
+                const title = document.getElementById('page-tab-title').textContent.slice(0, 28) || state.currentUrl;
+                state.bookmarks.push({ title, url: state.currentUrl });
+                showToast('Saved to Bookmarks');
+            }
+            renderBookmarks();
+            updateBookmarkStarState();
+            savePreferences();
+        }
+
+        function updateBookmarkStarState() {
+            const starBtn = document.getElementById('btn-bookmark-star');
+            const isBookmarked = state.bookmarks.some(b => b.url === state.currentUrl);
+            starBtn.style.color = isBookmarked ? '#eab308' : 'var(--text-secondary)';
+        }
+
+        function setReaderTheme(theme) {
+            state.readerTheme = theme;
+            document.documentElement.setAttribute('data-theme', theme === 'light' ? '' : theme);
+            savePreferences();
+        }
+
+        function setReaderFont(font) {
+            state.readerFont = font;
+            document.documentElement.style.setProperty(
+                '--reader-font',
+                font === 'serif' ? "'Lora', Georgia, serif" : "'Inter', sans-serif"
+            );
+            savePreferences();
+        }
+
+        function changeFontSize(delta) {
+            state.readerSize = Math.min(28, Math.max(13, state.readerSize + delta));
+            document.documentElement.style.setProperty('--reader-size', `${state.readerSize}px`);
+            document.getElementById('font-size-label').textContent = `${state.readerSize}px`;
+            savePreferences();
+        }
+
+        function resetFontSize() {
+            state.readerSize = 18;
+            document.documentElement.style.setProperty('--reader-size', '18px');
+            document.getElementById('font-size-label').textContent = '18px';
+            savePreferences();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        // =========================================================================
+        // 6. INITIALIZATION
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            attachWebAppManifest();
+            loadPreferences();
+
+            // Sync UI controls with restored preferences
+            setReaderTheme(state.readerTheme);
+            setReaderFont(state.readerFont);
+            document.documentElement.style.setProperty('--reader-size', `${state.readerSize}px`);
+            document.getElementById('font-size-label').textContent = `${state.readerSize}px`;
+            document.getElementById('redaction-style-select').value = state.redactionStyle;
+            document.getElementById('toggle-media-placeholders').checked = state.showMediaMarkers;
+
+            renderBookmarks();
+            renderCustomWords();
+            setSensitivity(state.sensitivity);
+            navigateTo('pure://home');
+            refreshIcons();
+        });
+    </script>
+</body>
+</html>
+```
