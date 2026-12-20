@@ -214,6 +214,30 @@
       flex-shrink: 0;
     }
 
+    /* In-Page Search Box (Home / DDG Results) */
+    .ddg-search-box {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0 8px;
+    }
+
+    .ddg-search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .ddg-search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18);
+    }
+
     /* Find in Page Bar */
     .find-bar {
       display: none;
@@ -646,14 +670,14 @@
   <!-- Top Browser Chrome -->
   <header class="chrome-header">
     <div class="top-row">
-      <button type="button" class="brand-pill" id="homeBrandBtn" title="Return to Start Portal">
+      <button type="button" class="brand-pill" id="homeBrandBtn" title="Return to Search Home">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
         </svg>
         PURETEXT
       </button>
 
-      <div class="page-title-label" id="pageTitleLabel">PureText Start Portal</div>
+      <div class="page-title-label" id="pageTitleLabel">DuckDuckGo Lite Search</div>
 
       <div class="telemetry-pills">
         <button type="button" class="stat-badge" id="openInspectorPill" title="Open Safety & Filter Inspector (Media | Words | Ads)">
@@ -702,7 +726,7 @@
           type="text"
           id="urlInput"
           class="url-input"
-          placeholder="Enter URL or search topic..."
+          placeholder="Search DuckDuckGo or enter URL..."
           autocomplete="off"
           autocapitalize="none"
           spellcheck="false"
@@ -739,7 +763,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v3.6 &bull; Strict Filter Permanently Locked &bull; Zero Images &bull; Zero Video &bull; Ads Stripped
+    PureText Engine v3.7 &bull; DuckDuckGo Lite Search &bull; Strict Filter Permanently Locked &bull; Zero Media
   </footer>
 
   <!-- Safety Inspector & Reader Appearance Drawer -->
@@ -823,9 +847,8 @@
         "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
 
       /* ---------------- Hardcoded Strict Filter Constants ---------------- */
-      const STORAGE_KEY = "puretext_browser_v3_6";
+      const STORAGE_KEY = "puretext_browser_v3_7";
 
-      // Permanently locked strictest word list (cannot be disabled in UI or localStorage)
       const LOCKED_BLOCKLIST = [
         "damn", "hell", "crap", "bastard", "bitch", "ass", "asshole", "shit",
         "fuck", "fucking", "motherfucker", "dick", "piss", "slut", "whore",
@@ -835,12 +858,11 @@
       ].sort((a, b) => b.length - a.length);
 
       const DEFAULT_BOOKMARKS = [
-        { title: "Start Portal", url: "pure://home" },
+        { title: "Search Home", url: "pure://home" },
         { title: "Fox News (Text)", url: "foxnews.com" },
         { title: "Slickdeals", url: "slickdeals.net" },
         { title: "Wikipedia: Internet", url: "https://en.wikipedia.org/wiki/Internet" },
         { title: "Global Wire", url: "pure://news" },
-        { title: "Tech Blog", url: "pure://tech" },
         { title: "Filter Stress Test", url: "pure://forum" }
       ];
 
@@ -892,7 +914,7 @@
       function createTab(initialUrl = "pure://home") {
         return {
           id: "tab_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-          title: "New Tab",
+          title: "Search",
           url: initialUrl,
           history: [],
           historyIndex: -1,
@@ -1183,6 +1205,80 @@
         }
       }
 
+      /* ---------------- DuckDuckGo Lite Search ---------------- */
+      function buildSearchBoxHtml(prefill = "") {
+        return `
+          <form class="ddg-search-box" data-ddg-form="1" action="javascript:void(0)">
+            <input
+              type="text"
+              class="ddg-search-input"
+              name="q"
+              value="${escapeHtml(prefill)}"
+              placeholder="Search the web with DuckDuckGo Lite..."
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="true"
+            />
+            <button type="submit" class="go-btn">Search</button>
+          </form>`;
+      }
+
+      async function fetchDuckDuckGoSearch(query) {
+        const cleanQuery = String(query || "").trim();
+        if (!cleanQuery) return renderBuiltInPage("pure://home");
+
+        setTabTitle(`Search: ${cleanQuery}`);
+        const ddgUrl = `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery)}`;
+        const readerUrl = `https://r.jina.ai/${ddgUrl}`;
+
+        const res = await fetchWithTimeout(readerUrl, 10000);
+        if (!res.ok) throw new Error("DuckDuckGo search status " + res.status);
+        const markdown = await res.text();
+
+        const blocks = markdown.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
+        const resultsHtml = [];
+
+        for (const block of blocks) {
+          if (isAdOrClutterLine(block)) continue;
+          const links = extractMarkdownLinks(block);
+          if (links.length) {
+            const first = links[0];
+            let targetHref = first.href;
+            // Unwrap DuckDuckGo redirect URLs (uddg=...)
+            const uddgMatch = targetHref.match(/[?&]uddg=([^&]+)/i);
+            if (uddgMatch) {
+              try { targetHref = decodeURIComponent(uddgMatch[1]); } catch (e) {}
+            }
+            if (/duckduckgo\.com\/(lite|html|settings)/i.test(targetHref)) continue;
+
+            const plainSnippet = block
+              .replace(/\[([^\]]+)\]\([^)]+\)/g, "")
+              .replace(/^\d+\.\s*/, "")
+              .trim();
+
+            resultsHtml.push(`
+              <div class="article-item">
+                <a class="article-link" href="#" data-pure-link="${escapeHtml(targetHref)}">${sanitizeText(first.label)}</a>
+                <div class="meta-line">${escapeHtml(targetHref)}</div>
+                ${plainSnippet ? `<p style="margin:4px 0 0;">${sanitizeText(decodeHtmlEntities(plainSnippet))}</p>` : ""}
+              </div>`);
+          }
+        }
+
+        return `
+          <div class="rendered-site-header">
+            <h1>DuckDuckGo Lite — Text Search</h1>
+            ${buildSearchBoxHtml(cleanQuery)}
+            <div class="rendered-nav-links">
+              <a href="#" data-pure-link="pure://home">Search Home</a>
+              <a href="#" data-pure-link="https://en.wikipedia.org/wiki/${encodeURIComponent(cleanQuery.replace(/ /g, "_"))}">Wikipedia: ${escapeHtml(cleanQuery)}</a>
+            </div>
+          </div>
+          <div class="card">
+            ${resultsHtml.length ? resultsHtml.join("") : `<p>No text results returned for <strong>${escapeHtml(cleanQuery)}</strong>. Try different words or tap the Wikipedia link above.</p>`}
+          </div>`;
+      }
+
       /* ---------------- Built-In Simulated Pages ---------------- */
       function setTabTitle(title) {
         const tab = getActiveTab();
@@ -1201,7 +1297,7 @@
             <div class="rendered-site-header">
               <h1>PureText Global Wire</h1>
               <div class="rendered-nav-links">
-                <a href="#" data-pure-link="pure://home">Home</a>
+                <a href="#" data-pure-link="pure://home">Search Home</a>
                 <a href="#" data-pure-link="pure://tech">Tech Blog</a>
                 <a href="#" data-pure-link="foxnews.com">Fox News Feed</a>
                 <a href="#" data-pure-link="slickdeals.net">Slickdeals</a>
@@ -1230,7 +1326,7 @@
             <div class="rendered-site-header">
               <h1>DevPulse Tech Blog</h1>
               <div class="rendered-nav-links">
-                <a href="#" data-pure-link="pure://home">Home</a>
+                <a href="#" data-pure-link="pure://home">Search Home</a>
                 <a href="#" data-pure-link="pure://news">Global Wire</a>
                 <a href="#" data-pure-link="pure://wiki">Wiki Sample</a>
               </div>
@@ -1254,13 +1350,13 @@
             <div class="rendered-site-header">
               <h1>The History of Hypertext</h1>
               <div class="rendered-nav-links">
-                <a href="#" data-pure-link="pure://home">Home</a>
+                <a href="#" data-pure-link="pure://home">Search Home</a>
                 <a href="#" data-pure-link="https://en.wikipedia.org/wiki/Hypertext">Load Live Wikipedia Article &rarr;</a>
               </div>
             </div>
             <div class="card">
               ${state.mediaMode === "placeholder" ? '<span class="stripped-media-tag">[Media Blocked: earth-satellite.jpg]</span>' : ''}
-              <p>Hypertext is text displayed on a computer or other electronic device with references (hyperlinks) to other text that the reader can immediately access. Before the widespread adoption of high-bandwidth media, early web browsers were primarily text-based readers designed for speed and clarity.</p>
+              <p>Hypertext is text displayed on a computer or other electronic device with references (hyperlinks) to other text that the reader can immediately access.</p>
             </div>`;
         }
 
@@ -1290,12 +1386,14 @@
             </div>`;
         }
 
-        setTabTitle("Start Portal");
+        // Default Home Page: DuckDuckGo Lite Search
+        setTabTitle("DuckDuckGo Lite Search");
         return `
           <div class="rendered-site-header">
-            <h1>PureText Reader Browser</h1>
-            <p class="meta-line">Zero images. Zero video. Ads stripped. Strict profanity filter permanently locked.</p>
-            <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <h1>PureText — DuckDuckGo Lite Search</h1>
+            <p class="meta-line">Type any words in the box below or in the top address bar to search in text-only mode. Zero images, zero video, ads stripped, strict profanity filter locked on.</p>
+            ${buildSearchBoxHtml("")}
+            <div style="margin-top:8px;">
               <select class="pure-select" data-pure-select="1" aria-label="Quick Destinations">
                 <option value="">Jump to a destination...</option>
                 <option value="foxnews.com">Fox News (Live Text Feed)</option>
@@ -1452,7 +1550,7 @@
             <h1>${sanitizeText(cleanTitle)}</h1>
             <div class="meta-line">Source: Wikipedia (Direct CORS Text-Only Stream)</div>
             <div class="rendered-nav-links">
-              <a href="#" data-pure-link="pure://home">Start Portal</a>
+              <a href="#" data-pure-link="pure://home">Search Home</a>
               ${relatedDropdown}
             </div>
           </div>
@@ -1510,7 +1608,7 @@
             <h1>${escapeHtml(host.toUpperCase())} — Text Edition</h1>
             <div class="meta-line">Direct HTTPS Feed &bull; Images, videos, ads, and trackers stripped</div>
             <div class="rendered-nav-links">
-              <a href="#" data-pure-link="pure://home">Home</a>
+              <a href="#" data-pure-link="pure://home">Search Home</a>
               <a href="#" data-pure-link="foxnews.com">Fox News</a>
               <a href="#" data-pure-link="slickdeals.net">Slickdeals</a>
               <a href="#" data-pure-link="npr.org">NPR</a>
@@ -1577,7 +1675,7 @@
             <div class="meta-line">${escapeHtml(articleUrl)}</div>
             <div class="rendered-nav-links">
               <a href="#" data-pure-link="https://${escapeHtml(host)}">&larr; Back to ${escapeHtml(host)}</a>
-              <a href="#" data-pure-link="pure://home">Start Portal</a>
+              <a href="#" data-pure-link="pure://home">Search Home</a>
             </div>
           </div>
           <div class="card">${html || "<p>No readable text found on this page.</p>"}</div>`;
@@ -1604,7 +1702,7 @@
 
         clearFindHighlights();
         state.activeTabId = target.id;
-        urlInput.value = target.url;
+        urlInput.value = target.url === "pure://home" ? "" : target.url;
         pageTitleLabel.textContent = target.title;
         viewport.innerHTML = target.html;
         updateNavButtons();
@@ -1652,15 +1750,23 @@
 
         let normalized = input;
         const isPure = /^pure:\/\//i.test(input);
-        const looksLikeDomain = !isPure && /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(input);
+        const isDdgProtocol = /^ddg:\/\//i.test(input);
+        const isGoogleHome = /^(https?:\/\/)?(www\.)?google\.com\/?$/i.test(input);
+        const looksLikeDomain = !isPure && !isDdgProtocol && /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(input);
         const isFullUrl = /^https?:\/\//i.test(input);
 
-        if (looksLikeDomain) {
+        if (isGoogleHome) {
+          normalized = "pure://home";
+        } else if (looksLikeDomain) {
           normalized = "https://" + input;
+        } else if (!isPure && !isFullUrl && !isDdgProtocol) {
+          normalized = "ddg://" + input;
         }
 
         tab.url = normalized;
-        urlInput.value = normalized;
+        urlInput.value = normalized === "pure://home"
+          ? ""
+          : (normalized.startsWith("ddg://") ? normalized.slice(6) : normalized);
 
         if (pushToHistory) {
           tab.history = tab.history.slice(0, tab.historyIndex + 1);
@@ -1672,9 +1778,11 @@
 
         try {
           let renderedHtml = "";
-          if (isPure) {
+          if (normalized.startsWith("ddg://")) {
+            renderedHtml = await fetchDuckDuckGoSearch(normalized.slice(6));
+          } else if (isPure) {
             renderedHtml = renderBuiltInPage(normalized.toLowerCase());
-          } else if (/wikipedia\.org/i.test(normalized) || (!looksLikeDomain && !isFullUrl)) {
+          } else if (/wikipedia\.org/i.test(normalized)) {
             renderedHtml = await fetchWikipediaArticle(normalized);
           } else {
             const urlObj = new URL(normalized);
@@ -1694,14 +1802,14 @@
           }
         } catch (err) {
           setTabTitle("Connection Notice");
-          const fallbackTopic = normalized.replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[./]/)[0] || "News";
+          const fallbackTopic = normalized.replace(/^(https?:\/\/|ddg:\/\/)/i, "").replace(/^www\./i, "").split(/[./]/)[0] || "News";
           const errHtml = `
             <div class="card">
               <h2 style="margin-top:0;color:var(--warn);">Could Not Load External Stream</h2>
               <p>The target site (<code>${escapeHtml(normalized)}</code>) did not return an accessible RSS or reader stream over HTTPS.</p>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-                <button type="button" class="go-btn" data-nav="pure://home">Return to Start Portal</button>
-                <button type="button" class="choice-btn" data-nav="${escapeHtml(fallbackTopic)}">Search "${escapeHtml(fallbackTopic)}" on Wikipedia</button>
+                <button type="button" class="go-btn" data-nav="pure://home">Return to Search Home</button>
+                <button type="button" class="choice-btn" data-nav="https://en.wikipedia.org/wiki/${encodeURIComponent(fallbackTopic)}">Search "${escapeHtml(fallbackTopic)}" on Wikipedia</button>
               </div>
             </div>`;
           tab.html = errHtml;
@@ -1786,6 +1894,17 @@
       document.getElementById("urlForm").addEventListener("submit", function (e) {
         e.preventDefault();
         navigateTo(urlInput.value);
+      });
+
+      document.addEventListener("submit", function (e) {
+        const ddgForm = e.target.closest("form[data-ddg-form]");
+        if (ddgForm) {
+          e.preventDefault();
+          const qInput = ddgForm.querySelector("input[name='q']");
+          if (qInput && qInput.value.trim()) {
+            navigateTo("ddg://" + qInput.value.trim());
+          }
+        }
       });
 
       document.getElementById("homeBrandBtn").addEventListener("click", () => navigateTo("pure://home"));
