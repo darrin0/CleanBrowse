@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PureText — Zero-Media & Profanity-Blocked Browser</title>
+  <title>PureText — Zero-Media &amp; Profanity-Blocked Browser</title>
 
   <!-- Mobile Home-Screen / PWA Support -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -135,6 +135,7 @@
       padding: 4px 8px;
       font-size: 12px;
       font-weight: 700;
+      cursor: pointer;
     }
 
     .stat-media { color: var(--warn); }
@@ -162,7 +163,7 @@
     }
 
     .icon-btn:disabled {
-      opacity: 0.4;
+      opacity: 0.35;
       cursor: not-allowed;
     }
 
@@ -170,7 +171,7 @@
     .nav-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .url-form {
@@ -265,6 +266,7 @@
       padding: 18px;
       margin-bottom: 14px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      overflow-wrap: break-word;
     }
 
     /* Title Bars & Drop-down Menus inside Rendered Pages */
@@ -287,6 +289,7 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 8px;
+      align-items: center;
     }
 
     .rendered-nav-links a {
@@ -428,7 +431,7 @@
 
     .drawer-panel {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       background: var(--surface);
       color: var(--text);
       height: 100%;
@@ -438,17 +441,27 @@
     }
 
     .drawer-section {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
 
     .drawer-section h3 {
       margin: 0 0 8px 0;
-      font-size: 14px;
+      font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
+    }
+
+    .inspector-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      max-height: 130px;
+      overflow-y: auto;
     }
 
     .pill-group {
@@ -526,11 +539,11 @@
       <div class="page-title-label" id="pageTitleLabel">PureText Start Portal</div>
 
       <div class="telemetry-pills">
-        <div class="stat-badge" title="Blocked Media / Redacted Words">
+        <button type="button" class="stat-badge" id="openInspectorPill" title="Open Safety & Filter Inspector">
           <span class="stat-media" id="mediaCount">0</span>
           <span style="opacity:0.35">|</span>
           <span class="stat-words" id="wordCount">0</span>
-        </div>
+        </button>
 
         <button type="button" class="icon-btn primary" id="openDrawerBtn" title="Filter & Reader Settings">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -544,6 +557,12 @@
       <button type="button" class="icon-btn" id="backBtn" title="Back" disabled>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
           <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+
+      <button type="button" class="icon-btn" id="forwardBtn" title="Forward" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <polyline points="9 18 15 12 9 6"/>
         </svg>
       </button>
 
@@ -583,15 +602,22 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v3.1 &bull; Zero Images &bull; Zero Video &bull; Real-Time Profanity &amp; Toxicity Redaction Active
+    PureText Engine v3.2 &bull; Zero Images &bull; Zero Video &bull; Profanity &amp; Keyword Redaction Active
   </footer>
 
-  <!-- Safety & Reader Settings Drawer -->
+  <!-- Safety & Filter Inspector + Reader Settings Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop">
     <aside class="drawer-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <strong style="font-size:17px;">Safety &amp; Reader Settings</strong>
+        <strong style="font-size:17px;">Safety Inspector &amp; Settings</strong>
         <button type="button" class="icon-btn" id="closeDrawerBtn" title="Close">&times;</button>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Current Page Telemetry</h3>
+        <div class="inspector-box" id="inspectorLog">
+          No media or inappropriate words detected on this page yet.
+        </div>
       </div>
 
       <div class="drawer-section">
@@ -638,7 +664,7 @@
         </div>
       </div>
 
-      <div class="drawer-section" style="border-bottom:none;">
+      <div class="drawer-section">
         <h3>Typography &amp; Size</h3>
         <div class="pill-group" id="fontGroup" style="margin-bottom:8px;">
           <button type="button" class="choice-btn" data-val="sans">Sans-Serif</button>
@@ -649,13 +675,19 @@
           <button type="button" class="choice-btn" id="fontUpBtn">A+</button>
         </div>
       </div>
+
+      <div class="drawer-section" style="border-bottom:none;">
+        <button type="button" class="choice-btn" id="resetDefaultsBtn" style="width:100%;color:var(--danger);border-color:var(--danger);">
+          Reset All Settings &amp; Bookmarks
+        </button>
+      </div>
     </aside>
   </div>
 
   <script>
     (function () {
       /* ---------------- PWA Manifest & Icon Setup ---------------- */
-      const svgIcon = `<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><path d="M256 96l144 54v118c0 98-61 186-144 218-83-32-144-120-144-218V150l144-54z" fill="#ffffff"/><text x="256" y="305" font-family="sans-serif" font-size="135" font-weight="900" fill="#1d4ed8" text-anchor="middle">PT</text></svg>`;
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><path d="M256 96l144 54v118c0 98-61 186-144 218-83-32-144-120-144-218V150l144-54z" fill="#ffffff"/><text x="256" y="305" font-family="sans-serif" font-size="135" font-weight="900" fill="#1d4ed8" text-anchor="middle">PT</text></svg>`;
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
       document.getElementById("apple-touch-icon").href = iconUrl;
 
@@ -671,8 +703,8 @@
       document.getElementById("app-manifest").href =
         "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
 
-      /* ---------------- Persistent State ---------------- */
-      const STORAGE_KEY = "puretext_browser_v3_1";
+      /* ---------------- Constants & State ---------------- */
+      const STORAGE_KEY = "puretext_browser_v3_2";
 
       const STRICT_WORDS = [
         "damn", "hell", "crap", "bastard", "bitch", "ass", "asshole", "shit",
@@ -689,32 +721,42 @@
       const DEFAULT_BOOKMARKS = [
         { title: "Start Portal", url: "pure://home" },
         { title: "Fox News (Text)", url: "foxnews.com" },
-        { title: "Wikipedia: Internet", url: "[https://en.wikipedia.org/wiki/Internet](https://en.wikipedia.org/wiki/Internet)" },
-        { title: "World News", url: "pure://news" },
+        { title: "Wikipedia: Internet", url: "https://en.wikipedia.org/wiki/Internet" },
+        { title: "Global Wire", url: "pure://news" },
+        { title: "Tech Blog", url: "pure://tech" },
         { title: "Filter Stress Test", url: "pure://forum" }
       ];
 
-      let state = {
-        sensitivity: "strict",
-        redactionStyle: "badge",
-        mediaMode: "placeholder",
-        theme: "daylight",
-        fontFamily: "sans",
-        fontSize: 16,
-        customWords: ["spoiler", "nsfw"],
-        bookmarks: DEFAULT_BOOKMARKS.slice(),
-        history: [],
-        historyIndex: -1,
-        currentUrl: "pure://home",
-        stats: { media: 0, words: 0 }
-      };
+      function getDefaultState() {
+        return {
+          sensitivity: "strict",
+          redactionStyle: "badge",
+          mediaMode: "placeholder",
+          theme: "daylight",
+          fontFamily: "sans",
+          fontSize: 16,
+          customWords: ["spoiler", "nsfw"],
+          bookmarks: DEFAULT_BOOKMARKS.slice(),
+          history: [],
+          historyIndex: -1,
+          currentUrl: "pure://home",
+          stats: { media: 0, words: 0, mediaItems: [], wordItems: [] }
+        };
+      }
+
+      let state = getDefaultState();
 
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (saved && typeof saved === "object") {
-          state = Object.assign(state, saved);
-          state.history = [];
-          state.historyIndex = -1;
+          state.sensitivity = saved.sensitivity || state.sensitivity;
+          state.redactionStyle = saved.redactionStyle || state.redactionStyle;
+          state.mediaMode = saved.mediaMode || state.mediaMode;
+          state.theme = saved.theme || state.theme;
+          state.fontFamily = saved.fontFamily || state.fontFamily;
+          state.fontSize = Number(saved.fontSize) || state.fontSize;
+          if (Array.isArray(saved.customWords)) state.customWords = saved.customWords;
+          if (Array.isArray(saved.bookmarks) && saved.bookmarks.length) state.bookmarks = saved.bookmarks;
         }
       } catch (e) {}
 
@@ -739,14 +781,16 @@
       const pageTitleLabel = document.getElementById("pageTitleLabel");
       const mediaCountEl = document.getElementById("mediaCount");
       const wordCountEl = document.getElementById("wordCount");
+      const inspectorLogEl = document.getElementById("inspectorLog");
       const bookmarksBar = document.getElementById("bookmarksBar");
       const backBtn = document.getElementById("backBtn");
+      const forwardBtn = document.getElementById("forwardBtn");
       const loaderBar = document.getElementById("loaderBar");
       const starIcon = document.getElementById("starIcon");
 
       /* ---------------- Text Sanitizer ---------------- */
       function escapeHtml(str) {
-        return String(str)
+        return String(str == null ? "" : str)
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
@@ -754,12 +798,19 @@
           .replace(/'/g, "&#39;");
       }
 
+      function recordMediaBlocked(label) {
+        state.stats.media++;
+        if (state.stats.mediaItems.length < 30) {
+          state.stats.mediaItems.push(String(label || "media").slice(0, 45));
+        }
+      }
+
       function getActiveBlocklist() {
         let base = [];
         if (state.sensitivity === "strict") base = STRICT_WORDS;
         else if (state.sensitivity === "moderate") base = MODERATE_WORDS;
         return Array.from(new Set(base.concat(state.customWords)))
-          .map(w => w.trim().toLowerCase())
+          .map(w => String(w || "").trim().toLowerCase())
           .filter(Boolean)
           .sort((a, b) => b.length - a.length);
       }
@@ -775,6 +826,9 @@
 
         return text.replace(regex, function (match) {
           state.stats.words++;
+          if (state.stats.wordItems.length < 30) {
+            state.stats.wordItems.push(match.toLowerCase());
+          }
           if (state.redactionStyle === "asterisks") {
             return "*".repeat(match.length);
           } else if (state.redactionStyle === "bar") {
@@ -787,21 +841,20 @@
       /* ---------------- Zero-Media HTML Sanitizer ---------------- */
       function sanitizeHtmlContent(rawHtml, baseUrl) {
         const parser = new DOMParser();
-        const doc = parser.parseFromString(rawHtml, "text/html");
+        const doc = parser.parseFromString(rawHtml || "", "text/html");
 
-        // Strip active scripts, styles, embeds
         doc.querySelectorAll("script, style, link, meta, noscript, iframe, object, embed, canvas, svg").forEach(el => {
-          if (el.tagName.toLowerCase() === "iframe" || el.tagName.toLowerCase() === "svg" || el.tagName.toLowerCase() === "canvas") {
-            state.stats.media++;
+          const tag = el.tagName.toLowerCase();
+          if (tag === "iframe" || tag === "svg" || tag === "canvas") {
+            recordMediaBlocked(tag);
           }
           el.remove();
         });
 
-        // Strip images, video, audio, picture, source
         doc.querySelectorAll("img, video, audio, picture, source, figure").forEach(el => {
-          state.stats.media++;
+          const label = el.getAttribute("alt") || el.tagName.toLowerCase();
+          recordMediaBlocked(label);
           if (state.mediaMode === "placeholder") {
-            const label = el.getAttribute("alt") || el.tagName.toLowerCase();
             const span = doc.createElement("span");
             span.className = "stripped-media-tag";
             span.textContent = `[Media Blocked: ${label.slice(0, 40)}]`;
@@ -811,23 +864,20 @@
           }
         });
 
-        // Remove inline background images and event handlers
         doc.querySelectorAll("*").forEach(el => {
           if (el.style && el.style.backgroundImage && el.style.backgroundImage !== "none") {
-            state.stats.media++;
+            recordMediaBlocked("css-background-image");
             el.style.backgroundImage = "none";
           }
           Array.from(el.attributes).forEach(attr => {
-            if (attr.name.startsWith("on")) el.removeAttribute(attr.name);
+            if (attr.name.toLowerCase().startsWith("on")) el.removeAttribute(attr.name);
           });
         });
 
-        // Preserve Title Bars (<header>) and Navigation Menus (<nav>) cleanly
         doc.querySelectorAll("header, nav").forEach(el => {
           el.classList.add("rendered-site-header");
         });
 
-        // Style drop-down menus (<select> and <details>)
         doc.querySelectorAll("select").forEach(sel => {
           sel.classList.add("pure-select");
           sel.setAttribute("data-pure-select", "1");
@@ -837,7 +887,6 @@
           det.classList.add("pure-dropdown");
         });
 
-        // Rewrite links to stay inside PureText
         doc.querySelectorAll("a[href]").forEach(a => {
           const href = a.getAttribute("href");
           if (!href || href.startsWith("#") || href.startsWith("javascript:")) {
@@ -845,7 +894,9 @@
             return;
           }
           try {
-            const resolved = new URL(href, baseUrl).href;
+            const resolved = baseUrl && /^https?:/i.test(baseUrl)
+              ? new URL(href, baseUrl).href
+              : href;
             a.setAttribute("href", "#");
             a.setAttribute("data-pure-link", resolved);
           } catch (e) {
@@ -853,7 +904,6 @@
           }
         });
 
-        // Sanitize all text nodes
         const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, null);
         const textNodes = [];
         let node;
@@ -862,7 +912,7 @@
           textNodes.push(node);
         }
         textNodes.forEach(tNode => {
-          const original = tNode.nodeValue;
+          const original = tNode.nodeValue || "";
           const sanitized = sanitizeText(original);
           if (sanitized !== escapeHtml(original)) {
             const wrapper = doc.createElement("span");
@@ -878,49 +928,95 @@
       function renderBuiltInPage(url) {
         if (url === "pure://news") {
           pageTitleLabel.textContent = "PureText Global Wire";
+          recordMediaBlocked("hero-news-video.mp4");
+          recordMediaBlocked("senate-chamber.jpg");
           return `
             <div class="rendered-site-header">
               <h1>PureText Global Wire</h1>
               <div class="rendered-nav-links">
                 <a href="#" data-pure-link="pure://home">Home</a>
+                <a href="#" data-pure-link="pure://tech">Tech Blog</a>
                 <a href="#" data-pure-link="foxnews.com">Fox News Feed</a>
-                <a href="#" data-pure-link="[https://en.wikipedia.org/wiki/Technology](https://en.wikipedia.org/wiki/Technology)">Tech Encyclopedia</a>
+                <a href="#" data-pure-link="https://en.wikipedia.org/wiki/Technology">Wikipedia: Tech</a>
               </div>
             </div>
             <div class="card">
               <div class="article-item">
-                <span class="stripped-media-tag">[Media Blocked: hero-news-video.mp4]</span>
-                <a class="article-link" href="#" data-pure-link="[https://en.wikipedia.org/wiki/Internet](https://en.wikipedia.org/wiki/Internet)">Global Fiber Backbone Expansion Reaches Record Bandwidth</a>
+                ${state.mediaMode === "placeholder" ? '<span class="stripped-media-tag">[Media Blocked: hero-news-video.mp4]</span>' : ''}
+                <a class="article-link" href="#" data-pure-link="https://en.wikipedia.org/wiki/Internet">Global Fiber Backbone Expansion Reaches Record Bandwidth</a>
                 <div class="meta-line">World Infrastructure &bull; Text-Only Edition</div>
                 <p>Engineers across three continents completed final testing on next-generation submarine optical cables, boosting transoceanic capacity while cutting latency.</p>
               </div>
               <div class="article-item">
-                <span class="stripped-media-tag">[Media Blocked: senate-chamber.jpg]</span>
-                <a class="article-link" href="#" data-pure-link="[https://en.wikipedia.org/wiki/Privacy](https://en.wikipedia.org/wiki/Privacy)">Digital Privacy Standards Gain Momentum in New Legislative Session</a>
+                ${state.mediaMode === "placeholder" ? '<span class="stripped-media-tag">[Media Blocked: senate-chamber.jpg]</span>' : ''}
+                <a class="article-link" href="#" data-pure-link="https://en.wikipedia.org/wiki/Privacy">Digital Privacy Standards Gain Momentum in New Legislative Session</a>
                 <div class="meta-line">Policy &amp; Law &bull; Text-Only Edition</div>
                 <p>Lawmakers introduced bipartisan proposals requiring lightweight, tracker-free browsing options and stronger default protections for families.</p>
               </div>
             </div>`;
         }
 
+        if (url === "pure://tech") {
+          pageTitleLabel.textContent = "DevPulse Tech Blog";
+          recordMediaBlocked("architecture-diagram.png");
+          return `
+            <div class="rendered-site-header">
+              <h1>DevPulse Tech Blog</h1>
+              <div class="rendered-nav-links">
+                <a href="#" data-pure-link="pure://home">Home</a>
+                <a href="#" data-pure-link="pure://news">Global Wire</a>
+                <a href="#" data-pure-link="pure://wiki">Wiki Sample</a>
+              </div>
+            </div>
+            <div class="card">
+              <h2 style="margin-top:0;">Why Text-First Web Readers Are Making a Comeback</h2>
+              <div class="meta-line">Engineering &bull; 4 min read</div>
+              ${state.mediaMode === "placeholder" ? '<span class="stripped-media-tag">[Media Blocked: architecture-diagram.png]</span>' : ''}
+              <p>Stripping heavy images, auto-playing video scripts, and third-party ad trackers reduces typical page payloads by more than 90%. Readers get instant page loads, lower battery drain, and focused typography.</p>
+              <details class="pure-dropdown">
+                <summary>View Payload Comparison</summary>
+                <p style="margin:6px 0 0;">Standard news page: ~4.2 MB &bull; PureText page: ~18 KB (text only).</p>
+              </details>
+            </div>`;
+        }
+
+        if (url === "pure://wiki") {
+          pageTitleLabel.textContent = "PureWiki Sample Article";
+          recordMediaBlocked("earth-satellite.jpg");
+          return `
+            <div class="rendered-site-header">
+              <h1>The History of Hypertext</h1>
+              <div class="rendered-nav-links">
+                <a href="#" data-pure-link="pure://home">Home</a>
+                <a href="#" data-pure-link="https://en.wikipedia.org/wiki/Hypertext">Load Live Wikipedia Article &rarr;</a>
+              </div>
+            </div>
+            <div class="card">
+              ${state.mediaMode === "placeholder" ? '<span class="stripped-media-tag">[Media Blocked: earth-satellite.jpg]</span>' : ''}
+              <p>Hypertext is text displayed on a computer or other electronic device with references (hyperlinks) to other text that the reader can immediately access. Before the widespread adoption of high-bandwidth media, early web browsers were primarily text-based readers designed for speed and clarity.</p>
+            </div>`;
+        }
+
         if (url === "pure://forum") {
           pageTitleLabel.textContent = "Unfiltered Forum (Stress Test)";
-          const samplePost1 = sanitizeText("This damn comment section is full of absolute crap and bullshit arguments, though the core engineering post is actually solid.");
+          recordMediaBlocked("user-uploaded-meme.gif");
+          recordMediaBlocked("embedded-clip.webm");
+          const samplePost1 = sanitizeText("This damn comment section is full of absolute crap and bullshit arguments, though the core engineering post is actually solid. Spoiler alert at the end!");
           const samplePost2 = sanitizeText("What the hell happened to the server build? Stop acting like an idiot and check the logs before deploying!");
           return `
             <div class="rendered-site-header">
               <h1>Community Discussion (Filter Stress Test)</h1>
-              <p class="meta-line">Demonstrates real-time media stripping and profanity redaction.</p>
+              <p class="meta-line">Demonstrates real-time media stripping, profanity redaction, and custom keyword blocking ("spoiler").</p>
             </div>
             <div class="card">
               <div class="article-item">
                 <div class="meta-line">Posted by <strong>@net_builder</strong> &bull; 12 mins ago</div>
-                <span class="stripped-media-tag">[Media Blocked: user-uploaded-meme.gif]</span>
+                ${state.mediaMode === "placeholder" ? '<span class="stripped-media-tag">[Media Blocked: user-uploaded-meme.gif]</span>' : ''}
                 <p>${samplePost1}</p>
               </div>
               <div class="article-item">
                 <div class="meta-line">Posted by <strong>@sysadmin_ut</strong> &bull; 4 mins ago</div>
-                <span class="stripped-media-tag">[Media Blocked: embedded-clip.webm]</span>
+                ${state.mediaMode === "placeholder" ? '<span class="stripped-media-tag">[Media Blocked: embedded-clip.webm]</span>' : ''}
                 <p>${samplePost2}</p>
               </div>
             </div>`;
@@ -936,10 +1032,11 @@
               <select class="pure-select" data-pure-select="1" aria-label="Quick Destinations">
                 <option value="">Jump to a destination...</option>
                 <option value="foxnews.com">Fox News (Live Text Feed)</option>
-                <option value="cnn.com">CNN (Live Text Feed)</option>
                 <option value="npr.org">NPR News (Live Text Feed)</option>
-                <option value="[https://en.wikipedia.org/wiki/Internet](https://en.wikipedia.org/wiki/Internet)">Wikipedia: Internet</option>
+                <option value="bbc.com">BBC News (Live Text Feed)</option>
+                <option value="https://en.wikipedia.org/wiki/Internet">Wikipedia: Internet</option>
                 <option value="pure://forum">Filter Stress Test</option>
+                <option value="pure://tech">DevPulse Tech Blog</option>
               </select>
             </div>
           </div>
@@ -951,13 +1048,13 @@
                 <strong>Fox News (Live Text)</strong>
                 <span>Pulls live headlines &amp; summaries with all photos/videos stripped.</span>
               </button>
-              <button type="button" class="portal-tile" data-nav="[https://en.wikipedia.org/wiki/Internet](https://en.wikipedia.org/wiki/Internet)">
+              <button type="button" class="portal-tile" data-nav="https://en.wikipedia.org/wiki/Internet">
                 <strong>Wikipedia Live Reader</strong>
                 <span>Direct CORS article fetch with infobox images removed.</span>
               </button>
               <button type="button" class="portal-tile" data-nav="pure://news">
                 <strong>PureText Global Wire</strong>
-                <span>Sample multi-article reader view with navigation header.</span>
+                <span>Built-in multi-article reader view with navigation header.</span>
               </button>
               <button type="button" class="portal-tile" data-nav="pure://forum">
                 <strong>Profanity Filter Stress Test</strong>
@@ -968,6 +1065,19 @@
       }
 
       /* ---------------- HTTPS-Safe External Fetchers ---------------- */
+      async function fetchWithTimeout(url, ms) {
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), ms || 9000);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(id);
+          return res;
+        } catch (err) {
+          clearTimeout(id);
+          throw err;
+        }
+      }
+
       async function fetchWikipediaArticle(topicOrUrl) {
         let title = topicOrUrl;
         const wikiMatch = topicOrUrl.match(/wikipedia\.org\/wiki\/([^#?]+)/i);
@@ -975,32 +1085,32 @@
           title = decodeURIComponent(wikiMatch[1]).replace(/_/g, " ");
         }
 
-        // First search for best matching page title
-        const searchApi = `[https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=$](https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=$){encodeURIComponent(title)}&format=json&origin=*`;
-        const searchRes = await fetch(searchApi);
+        const searchApi = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(title)}&format=json&origin=*`;
+        const searchRes = await fetchWithTimeout(searchApi, 9000);
         const searchData = await searchRes.json();
-        const hits = searchData?.query?.search || [];
+        const hits = (searchData && searchData.query && searchData.query.search) ? searchData.query.search : [];
         const pageTitle = hits.length ? hits[0].title : title;
 
-        // Fetch parsed HTML via CORS-enabled MediaWiki API
-        const parseApi = `[https://en.wikipedia.org/w/api.php?action=parse&page=$](https://en.wikipedia.org/w/api.php?action=parse&page=$){encodeURIComponent(pageTitle)}&prop=text|displaytitle&format=json&origin=*`;
-        const parseRes = await fetch(parseApi);
+        const parseApi = `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageTitle)}&prop=text|displaytitle&format=json&origin=*`;
+        const parseRes = await fetchWithTimeout(parseApi, 9000);
         const parseData = await parseRes.json();
 
-        if (!parseData?.parse?.text?.["*"]) {
+        if (!parseData || !parseData.parse || !parseData.parse.text || !parseData.parse.text["*"]) {
           throw new Error("Wikipedia article not found.");
         }
 
         const cleanTitle = parseData.parse.title || pageTitle;
         pageTitleLabel.textContent = `${cleanTitle} — Wikipedia`;
 
-        const rawHtml = parseData.parse.text["*"];
-        const sanitizedBody = sanitizeHtmlContent(rawHtml, `[https://en.wikipedia.org/wiki/$](https://en.wikipedia.org/wiki/$){encodeURIComponent(cleanTitle)}`);
+        const sanitizedBody = sanitizeHtmlContent(
+          parseData.parse.text["*"],
+          `https://en.wikipedia.org/wiki/${encodeURIComponent(cleanTitle)}`
+        );
 
         const relatedDropdown = hits.length > 1
           ? `<select class="pure-select" data-pure-select="1">
               <option value="">Related Wikipedia Topics...</option>
-              ${hits.map(h => `<option value="[https://en.wikipedia.org/wiki/$](https://en.wikipedia.org/wiki/$){encodeURIComponent(h.title.replace(/ /g, "_"))}">${escapeHtml(h.title)}</option>`).join("")}
+              ${hits.map(h => `<option value="https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, "_"))}">${escapeHtml(h.title)}</option>`).join("")}
             </select>`
           : "";
 
@@ -1013,23 +1123,48 @@
               ${relatedDropdown}
             </div>
           </div>
-          <div class="card">${sanitizedBody}</div>`; }  async function fetchSiteViaRss(domainOrUrl) { let host = domainOrUrl.replace(/^https?:\/\//i, "").split("/")[0].replace(/^www\./i, "");  // Known direct RSS feeds for major news sites + Google News domain fallback const knownFeeds = { "foxnews.com": "[https://moxie.foxnews.com/google-publisher/latest.xml](https://moxie.foxnews.com/google-publisher/latest.xml)", "cnn.com": "[http://rss.cnn.com/rss/cnn_topstories.rss](http://rss.cnn.com/rss/cnn_topstories.rss)", "npr.org": "[https://feeds.npr.org/1001/rss.xml](https://feeds.npr.org/1001/rss.xml)", "bbc.com": "[https://feeds.bbci.co.uk/news/rss.xml](https://feeds.bbci.co.uk/news/rss.xml)", "bbc.co.uk": "[https://feeds.bbci.co.uk/news/rss.xml](https://feeds.bbci.co.uk/news/rss.xml)", "nytimes.com": "[https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml](https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml)" };  const feedUrl = knownFeeds[host] \vert{}\vert{} `https://news.google.com/rss/search?q=site:${encodeURIComponent(host)}&hl=en-US&gl=US&ceid=US:en`;
-        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;  const res = await fetch(apiUrl); if (!res.ok) throw new Error("Feed unavailable"); const data = await res.json();  if (data.status !== "ok" \vert{}\vert{} !Array.isArray(data.items) \vert{}\vert{} !data.items.length) { throw new Error("No articles returned for " + host); }  pageTitleLabel.textContent = `${host} — PureText Feed`;
+          <div class="card">${sanitizedBody}</div>`;
+      }
+
+      async function fetchSiteViaRss(domainOrUrl) {
+        const host = domainOrUrl.replace(/^https?:\/\//i, "").split("/")[0].replace(/^www\./i, "");
+
+        const knownFeeds = {
+          "foxnews.com": "https://moxie.foxnews.com/google-publisher/latest.xml",
+          "cnn.com": "http://rss.cnn.com/rss/cnn_topstories.rss",
+          "npr.org": "https://feeds.npr.org/1001/rss.xml",
+          "bbc.com": "https://feeds.bbci.co.uk/news/rss.xml",
+          "bbc.co.uk": "https://feeds.bbci.co.uk/news/rss.xml",
+          "nytimes.com": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml"
+        };
+
+        const feedUrl = knownFeeds[host] || `https://news.google.com/rss/search?q=site:${encodeURIComponent(host)}&hl=en-US&gl=US&ceid=US:en`;
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
+
+        const res = await fetchWithTimeout(apiUrl, 9000);
+        if (!res.ok) throw new Error("Feed unavailable");
+        const data = await res.json();
+
+        if (data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
+          throw new Error("No articles returned for " + host);
+        }
+
+        pageTitleLabel.textContent = `${host} — PureText Feed`;
 
         const itemsHtml = data.items.map(item => {
-          state.stats.media++; // Strip thumbnail/enclosure media
+          recordMediaBlocked("article-thumbnail");
           const cleanHeadline = sanitizeText(item.title || "Untitled Story");
           const tempDiv = document.createElement("div");
           tempDiv.innerHTML = item.description || "";
           const plainDesc = (tempDiv.textContent || "").trim();
-          const cleanDesc = sanitizeText(plainDesc || "Open story details or search topic on Wikipedia.");
+          const cleanDesc = sanitizeText(plainDesc || "Tap headline to read text version.");
           const pubDate = item.pubDate ? escapeHtml(item.pubDate) : "Latest";
           const wikiSearchUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent((item.title || "").split(" ").slice(0, 4).join("_"))}`;
 
           return `
             <div class="article-item">
-              <span class="stripped-media-tag">[Media Blocked: article-thumbnail]</span>
-              <a class="article-link" href="#" data-pure-link="${escapeHtml(item.link \vert{}\vert{} "#")}">${cleanHeadline}</a>
+              ${state.mediaMode === "placeholder" ? '<span class="stripped-media-tag">[Media Blocked: article-thumbnail]</span>' : ''}
+              <a class="article-link" href="#" data-pure-link="${escapeHtml(item.link || "#")}">${cleanHeadline}</a>
               <div class="meta-line">${escapeHtml(host)} &bull; ${pubDate}</div>
               <p>${cleanDesc}</p>
               <a href="#" data-pure-link="${wikiSearchUrl}" style="font-size:12px;color:var(--primary);font-weight:600;">Background on Wikipedia &rarr;</a>
@@ -1039,7 +1174,7 @@
         return `
           <div class="rendered-site-header">
             <h1>${escapeHtml(host.toUpperCase())} — Text Edition</h1>
-            <div class="meta-line">Live HTTPS Feed &bull; All images, video players, and trackers stripped</div>
+            <div class="meta-line">Live HTTPS Feed &bull; Images, videos, and trackers stripped</div>
             <div class="rendered-nav-links">
               <a href="#" data-pure-link="pure://home">Home</a>
               <a href="#" data-pure-link="foxnews.com">Fox News</a>
@@ -1047,20 +1182,23 @@
               <a href="#" data-pure-link="bbc.com">BBC</a>
             </div>
           </div>
-          <div class="card">${itemsHtml}</div>`; }  async function fetchArticleSummary(articleUrl) { // Use Wikipedia search if it's a wiki link, otherwise extract readable text via Jina Reader over HTTPS if (/wikipedia\.org/i.test(articleUrl)) { return fetchWikipediaArticle(articleUrl); }  const readerUrl = `https://r.jina.ai/${articleUrl}`;
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 9000);
+          <div class="card">${itemsHtml}</div>`;
+      }
 
+      async function fetchArticleSummary(articleUrl) {
+        if (/wikipedia\.org/i.test(articleUrl)) {
+          return fetchWikipediaArticle(articleUrl);
+        }
+
+        const readerUrl = `https://r.jina.ai/${articleUrl}`;
         try {
-          const res = await fetch(readerUrl, { signal: controller.signal });
-          clearTimeout(timer);
+          const res = await fetchWithTimeout(readerUrl, 9000);
           if (!res.ok) throw new Error("Reader status " + res.status);
           const markdown = await res.text();
 
-          // Convert markdown lines into clean HTML paragraphs while stripping image tags ![...](...)
-          let html = markdown
+          const html = markdown
             .replace(/!\[([^\]]*)\]\([^)]+\)/g, (_, alt) => {
-              state.stats.media++;
+              recordMediaBlocked(alt || "image");
               return state.mediaMode === "placeholder"
                 ? `<span class="stripped-media-tag">[Media Blocked: ${escapeHtml(alt || "image")}]</span>`
                 : "";
@@ -1072,8 +1210,14 @@
             .map(block => {
               const trimmed = block.trim();
               if (!trimmed) return "";
-              if (trimmed.startsWith("# ")) return `<h2>${sanitizeText(trimmed.slice(2))}</h2>`; if (trimmed.startsWith("## ")) return `<h3>${sanitizeText(trimmed.slice(3))}</h3>`;
-              return `<p>${sanitizeText(trimmed)}</p>`; }) .join("");  const host = new URL(articleUrl).hostname; pageTitleLabel.textContent = `${host} — Reader View`;
+              if (trimmed.startsWith("# ")) return `<h2>${sanitizeText(trimmed.slice(2))}</h2>`;
+              if (trimmed.startsWith("## ")) return `<h3>${sanitizeText(trimmed.slice(3))}</h3>`;
+              return `<p>${sanitizeText(trimmed)}</p>`;
+            })
+            .join("");
+
+          const host = new URL(articleUrl).hostname;
+          pageTitleLabel.textContent = `${host} — Reader View`;
 
           return `
             <div class="rendered-site-header">
@@ -1086,20 +1230,17 @@
             </div>
             <div class="card">${html || "<p>No readable text found on this page.</p>"}</div>`;
         } catch (err) {
-          clearTimeout(timer);
-          // Fallback to domain RSS feed if direct article scrape is blocked by site firewall
           return fetchSiteViaRss(articleUrl);
         }
       }
 
       /* ---------------- Core Navigation ---------------- */
       async function navigateTo(rawInput, pushToHistory = true) {
-        const input = (rawInput || "").trim();
+        const input = String(rawInput || "").trim();
         if (!input) return;
 
-        state.stats = { media: 0, words: 0 };
+        state.stats = { media: 0, words: 0, mediaItems: [], wordItems: [] };
         updateStatsUI();
-
         loaderBar.style.width = "45%";
 
         let normalized = input;
@@ -1119,7 +1260,7 @@
           state.history.push(normalized);
           state.historyIndex = state.history.length - 1;
         }
-        backBtn.disabled = state.historyIndex <= 0;
+        updateNavButtons();
         updateStarIcon();
 
         try {
@@ -1141,13 +1282,14 @@
           viewport.innerHTML = renderedHtml;
         } catch (err) {
           pageTitleLabel.textContent = "Connection Notice";
+          const fallbackTopic = normalized.replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[./]/)[0] || "News";
           viewport.innerHTML = `
             <div class="card">
               <h2 style="margin-top:0;color:var(--warn);">Could Not Load External Stream</h2>
               <p>The target site (<code>${escapeHtml(normalized)}</code>) did not return an accessible RSS or reader stream over HTTPS.</p>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
                 <button type="button" class="go-btn" data-nav="pure://home">Return to Start Portal</button>
-                <button type="button" class="choice-btn" data-nav="${escapeHtml(normalized.replace(/^https?:\/\//, "").split(".")[0])}">Search Topic on Wikipedia</button>
+                <button type="button" class="choice-btn" data-nav="${escapeHtml(fallbackTopic)}">Search "${escapeHtml(fallbackTopic)}" on Wikipedia</button>
               </div>
             </div>`;
         } finally {
@@ -1159,9 +1301,24 @@
       }
 
       /* ---------------- UI Updates & Event Listeners ---------------- */
+      function updateNavButtons() {
+        backBtn.disabled = state.historyIndex <= 0;
+        forwardBtn.disabled = state.historyIndex >= state.history.length - 1;
+      }
+
       function updateStatsUI() {
         mediaCountEl.textContent = state.stats.media;
         wordCountEl.textContent = state.stats.words;
+
+        const mediaSummary = state.stats.mediaItems.length
+          ? `<strong>Media Blocked (${state.stats.media}):</strong> ${escapeHtml(Array.from(new Set(state.stats.mediaItems)).join(", "))}`
+          : `<strong>Media Blocked:</strong> 0`;
+
+        const wordSummary = state.stats.wordItems.length
+          ? `<strong>Words Redacted (${state.stats.words}):</strong> ${escapeHtml(Array.from(new Set(state.stats.wordItems)).join(", "))}`
+          : `<strong>Words Redacted:</strong> 0`;
+
+        inspectorLogEl.innerHTML = `<div style="margin-bottom:6px;">${mediaSummary}</div><div>${wordSummary}</div>`;
       }
 
       function applyAppearance() {
@@ -1208,7 +1365,7 @@
         ).join("");
       }
 
-      // Form & Button Events
+      // Form & Navigation Events
       document.getElementById("urlForm").addEventListener("submit", function (e) {
         e.preventDefault();
         navigateTo(urlInput.value);
@@ -1219,6 +1376,13 @@
       backBtn.addEventListener("click", () => {
         if (state.historyIndex > 0) {
           state.historyIndex--;
+          navigateTo(state.history[state.historyIndex], false);
+        }
+      });
+
+      forwardBtn.addEventListener("click", () => {
+        if (state.historyIndex < state.history.length - 1) {
+          state.historyIndex++;
           navigateTo(state.history[state.historyIndex], false);
         }
       });
@@ -1240,7 +1404,6 @@
         updateStarIcon();
       });
 
-      // Delegated clicks for links, tiles, and bookmarks
       document.addEventListener("click", function (e) {
         const navTarget = e.target.closest("[data-nav]");
         if (navTarget) {
@@ -1266,7 +1429,6 @@
         }
       });
 
-      // Delegated change handler for preserved <select> drop-downs
       document.addEventListener("change", function (e) {
         const sel = e.target.closest("select[data-pure-select]");
         if (sel && sel.value) {
@@ -1277,6 +1439,7 @@
       // Drawer Controls
       const drawer = document.getElementById("drawerBackdrop");
       document.getElementById("openDrawerBtn").addEventListener("click", () => drawer.classList.add("open"));
+      document.getElementById("openInspectorPill").addEventListener("click", () => drawer.classList.add("open"));
       document.getElementById("closeDrawerBtn").addEventListener("click", () => drawer.classList.remove("open"));
       drawer.addEventListener("click", e => { if (e.target === drawer) drawer.classList.remove("open"); });
 
@@ -1320,6 +1483,16 @@
           navigateTo(state.currentUrl, false);
         }
         input.value = "";
+      });
+
+      document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = getDefaultState();
+        applyAppearance();
+        renderBookmarks();
+        renderCustomWords();
+        navigateTo("pure://home");
+        drawer.classList.remove("open");
       });
 
       /* ---------------- Boot ---------------- */
