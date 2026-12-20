@@ -589,6 +589,20 @@
       overflow-y: auto;
     }
 
+    .locked-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      width: 100%;
+    }
+
     .pill-group {
       display: flex;
       flex-wrap: wrap;
@@ -610,28 +624,6 @@
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
-    }
-
-    .word-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--danger-bg);
-      color: var(--danger);
-      font-size: 12px;
-      font-weight: 700;
-      margin: 3px;
-    }
-
-    .word-tag button {
-      border: none;
-      background: transparent;
-      color: inherit;
-      font-weight: 900;
-      cursor: pointer;
-      padding: 0;
     }
 
     .loader-bar {
@@ -678,7 +670,7 @@
           </svg>
         </button>
 
-        <button type="button" class="icon-btn primary" id="openDrawerBtn" title="Filter & Reader Settings">
+        <button type="button" class="icon-btn primary" id="openDrawerBtn" title="Inspector & Reader Settings">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
           </svg>
@@ -747,38 +739,27 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v3.5 &bull; Zero Images &bull; Zero Video &bull; Ads &amp; Pop-ups Stripped &bull; Safe Drop-Down Menus
+    PureText Engine v3.6 &bull; Strict Filter Permanently Locked &bull; Zero Images &bull; Zero Video &bull; Ads Stripped
   </footer>
 
-  <!-- Safety & Filter Inspector + Reader Settings Drawer -->
+  <!-- Safety Inspector & Reader Appearance Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop">
     <aside class="drawer-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <strong style="font-size:17px;">Safety Inspector &amp; Settings</strong>
+        <strong style="font-size:17px;">Safety Inspector &amp; Reader</strong>
         <button type="button" class="icon-btn" id="closeDrawerBtn" title="Close">&times;</button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="locked-banner">
+          Strict Profanity, Media &amp; Ad Filtering Permanently On
+        </div>
       </div>
 
       <div class="drawer-section">
         <h3>Current Page Telemetry</h3>
         <div class="inspector-box" id="inspectorLog">
           No media, ads, or inappropriate words detected on this page yet.
-        </div>
-      </div>
-
-      <div class="drawer-section">
-        <h3>Ad &amp; Clutter Blocker</h3>
-        <div class="pill-group" id="adBlockGroup">
-          <button type="button" class="choice-btn" data-val="on">Strip Ads &amp; Pop-ups</button>
-          <button type="button" class="choice-btn" data-val="off">Off</button>
-        </div>
-      </div>
-
-      <div class="drawer-section">
-        <h3>Filter Sensitivity</h3>
-        <div class="pill-group" id="sensitivityGroup">
-          <button type="button" class="choice-btn" data-val="strict">Strict</button>
-          <button type="button" class="choice-btn" data-val="moderate">Moderate</button>
-          <button type="button" class="choice-btn" data-val="custom">Custom Only</button>
         </div>
       </div>
 
@@ -800,15 +781,6 @@
       </div>
 
       <div class="drawer-section">
-        <h3>Custom Blocked Words</h3>
-        <form id="addWordForm" action="javascript:void(0)" style="display:flex;gap:6px;margin-bottom:8px;">
-          <input type="text" id="customWordInput" placeholder="Add word or phrase..." style="flex:1;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);" />
-          <button type="submit" class="go-btn">Add</button>
-        </form>
-        <div id="customWordsList"></div>
-      </div>
-
-      <div class="drawer-section">
         <h3>Reader Paper Theme</h3>
         <div class="pill-group" id="themeGroup">
           <button type="button" class="choice-btn" data-val="daylight">Daylight</button>
@@ -817,7 +789,7 @@
         </div>
       </div>
 
-      <div class="drawer-section">
+      <div class="drawer-section" style="border-bottom:none;">
         <h3>Typography &amp; Size</h3>
         <div class="pill-group" id="fontGroup" style="margin-bottom:8px;">
           <button type="button" class="choice-btn" data-val="sans">Sans-Serif</button>
@@ -827,12 +799,6 @@
           <button type="button" class="choice-btn" id="fontDownBtn">A-</button>
           <button type="button" class="choice-btn" id="fontUpBtn">A+</button>
         </div>
-      </div>
-
-      <div class="drawer-section" style="border-bottom:none;">
-        <button type="button" class="choice-btn" id="resetDefaultsBtn" style="width:100%;color:var(--danger);border-color:var(--danger);">
-          Reset All Settings &amp; Bookmarks
-        </button>
       </div>
     </aside>
   </div>
@@ -856,20 +822,17 @@
       document.getElementById("app-manifest").href =
         "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
 
-      /* ---------------- Constants & State ---------------- */
-      const STORAGE_KEY = "puretext_browser_v3_5";
+      /* ---------------- Hardcoded Strict Filter Constants ---------------- */
+      const STORAGE_KEY = "puretext_browser_v3_6";
 
-      const STRICT_WORDS = [
+      // Permanently locked strictest word list (cannot be disabled in UI or localStorage)
+      const LOCKED_BLOCKLIST = [
         "damn", "hell", "crap", "bastard", "bitch", "ass", "asshole", "shit",
         "fuck", "fucking", "motherfucker", "dick", "piss", "slut", "whore",
         "nigger", "faggot", "retard", "cunt", "cock", "pussy", "bullshit",
-        "goddamn", "jackass", "douche", "douchebag", "scumbag", "idiot", "moron"
-      ];
-
-      const MODERATE_WORDS = [
-        "bastard", "bitch", "asshole", "shit", "fuck", "fucking",
-        "motherfucker", "slut", "whore", "nigger", "faggot", "cunt", "bullshit"
-      ];
+        "goddamn", "jackass", "douche", "douchebag", "scumbag", "idiot", "moron",
+        "spoiler", "nsfw"
+      ].sort((a, b) => b.length - a.length);
 
       const DEFAULT_BOOKMARKS = [
         { title: "Start Portal", url: "pure://home" },
@@ -939,35 +902,25 @@
         };
       }
 
-      function getDefaultState() {
-        return {
-          sensitivity: "strict",
-          redactionStyle: "badge",
-          mediaMode: "placeholder",
-          adBlock: "on",
-          theme: "daylight",
-          fontFamily: "sans",
-          fontSize: 16,
-          customWords: ["spoiler", "nsfw"],
-          bookmarks: DEFAULT_BOOKMARKS.slice(),
-          tabs: [],
-          activeTabId: null
-        };
-      }
-
-      let state = getDefaultState();
+      let state = {
+        redactionStyle: "badge",
+        mediaMode: "placeholder",
+        theme: "daylight",
+        fontFamily: "sans",
+        fontSize: 16,
+        bookmarks: DEFAULT_BOOKMARKS.slice(),
+        tabs: [],
+        activeTabId: null
+      };
 
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (saved && typeof saved === "object") {
-          state.sensitivity = saved.sensitivity || state.sensitivity;
           state.redactionStyle = saved.redactionStyle || state.redactionStyle;
           state.mediaMode = saved.mediaMode || state.mediaMode;
-          state.adBlock = saved.adBlock || state.adBlock;
           state.theme = saved.theme || state.theme;
           state.fontFamily = saved.fontFamily || state.fontFamily;
           state.fontSize = Number(saved.fontSize) || state.fontSize;
-          if (Array.isArray(saved.customWords)) state.customWords = saved.customWords;
           if (Array.isArray(saved.bookmarks) && saved.bookmarks.length) state.bookmarks = saved.bookmarks;
         }
       } catch (e) {}
@@ -975,14 +928,11 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            sensitivity: state.sensitivity,
             redactionStyle: state.redactionStyle,
             mediaMode: state.mediaMode,
-            adBlock: state.adBlock,
             theme: state.theme,
             fontFamily: state.fontFamily,
             fontSize: state.fontSize,
-            customWords: state.customWords,
             bookmarks: state.bookmarks
           }));
         } catch (e) {}
@@ -1047,27 +997,17 @@
         }
       }
 
-      function getActiveBlocklist() {
-        let base = [];
-        if (state.sensitivity === "strict") base = STRICT_WORDS;
-        else if (state.sensitivity === "moderate") base = MODERATE_WORDS;
-        return Array.from(new Set(base.concat(state.customWords)))
-          .map(w => String(w || "").trim().toLowerCase())
-          .filter(Boolean)
-          .sort((a, b) => b.length - a.length);
-      }
+      const STRICT_REGEX = new RegExp(
+        "\\b(" + LOCKED_BLOCKLIST.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b",
+        "gi"
+      );
 
       function sanitizeText(rawText) {
         if (!rawText) return "";
         const tab = getActiveTab();
-        const words = getActiveBlocklist();
-        let text = escapeHtml(rawText);
-        if (!words.length) return text;
+        const text = escapeHtml(rawText);
 
-        const escapedWords = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-        const regex = new RegExp("\\b(" + escapedWords.join("|") + ")\\b", "gi");
-
-        return text.replace(regex, function (match) {
+        return text.replace(STRICT_REGEX, function (match) {
           if (tab) {
             tab.stats.words++;
             if (tab.stats.wordItems.length < 30) {
@@ -1095,13 +1035,11 @@
           el.remove();
         });
 
-        if (state.adBlock === "on") {
-          doc.querySelectorAll(AD_TAG_SELECTORS).forEach(el => {
-            const label = el.tagName.toLowerCase() + (el.id ? "#" + el.id : "");
-            recordAdBlocked(label);
-            el.remove();
-          });
-        }
+        doc.querySelectorAll(AD_TAG_SELECTORS).forEach(el => {
+          const label = el.tagName.toLowerCase() + (el.id ? "#" + el.id : "");
+          recordAdBlocked(label);
+          el.remove();
+        });
 
         doc.querySelectorAll("img, video, audio, picture, source, figure").forEach(el => {
           const label = el.getAttribute("alt") || el.tagName.toLowerCase();
@@ -1336,7 +1274,7 @@
           return `
             <div class="rendered-site-header">
               <h1>Community Discussion (Filter Stress Test)</h1>
-              <p class="meta-line">Demonstrates real-time media stripping, ad removal, profanity redaction, and custom keyword blocking ("spoiler").</p>
+              <p class="meta-line">Strict filtering is permanently active—testing media stripping, ad removal, and profanity redaction.</p>
             </div>
             <div class="card">
               <div class="article-item">
@@ -1356,7 +1294,7 @@
         return `
           <div class="rendered-site-header">
             <h1>PureText Reader Browser</h1>
-            <p class="meta-line">Zero images. Zero video. Ads &amp; pop-ups stripped. Safe text-only drop-down menus, Tabs, and Find in Page built in.</p>
+            <p class="meta-line">Zero images. Zero video. Ads stripped. Strict profanity filter permanently locked.</p>
             <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
               <select class="pure-select" data-pure-select="1" aria-label="Quick Destinations">
                 <option value="">Jump to a destination...</option>
@@ -1387,7 +1325,7 @@
               </button>
               <button type="button" class="portal-tile" data-nav="pure://forum">
                 <strong>Profanity Filter Stress Test</strong>
-                <span>Test Strict, Moderate, and Custom keyword redaction live.</span>
+                <span>Verify strict profanity &amp; media blocking live.</span>
               </button>
             </div>
           </div>`;
@@ -1464,7 +1402,6 @@
       }
 
       function isAdOrClutterLine(line) {
-        if (state.adBlock !== "on") return false;
         const trimmed = line.trim();
         if (!trimmed) return false;
         if (AD_LINE_PATTERNS.some(rx => rx.test(trimmed))) {
@@ -1600,14 +1537,12 @@
           const trimmed = blocks[i];
           if (isAdOrClutterLine(trimmed)) continue;
 
-          // Detect standalone menu titles like "* Categories", "* Coupons", "* Community Forums"
           const titleOnlyMatch = trimmed.match(/^\*\s*([A-Za-z0-9 &/'-]{2,35})$/);
           if (titleOnlyMatch && !/\]\(http/.test(trimmed)) {
             pendingMenuTitle = titleOnlyMatch[1].trim();
             continue;
           }
 
-          // Collapse link-dense blocks (4+ links) into an interactive text-only drop-down
           const links = extractMarkdownLinks(trimmed);
           const asteriskCount = (trimmed.match(/\*\s*\[/g) || []).length;
           if (links.length >= 4 && (asteriskCount >= 2 || pendingMenuTitle)) {
@@ -1663,9 +1598,7 @@
 
       function switchToTab(tabId) {
         const current = getActiveTab();
-        if (current) {
-          current.scrollY = window.scrollY;
-        }
+        if (current) current.scrollY = window.scrollY;
         const target = state.tabs.find(t => t.id === tabId);
         if (!target) return;
 
@@ -1821,12 +1754,6 @@
         if (state.fontFamily === "serif") document.body.classList.add("font-serif");
         document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
 
-        document.querySelectorAll("#adBlockGroup .choice-btn").forEach(b => {
-          b.classList.toggle("active", b.dataset.val === state.adBlock);
-        });
-        document.querySelectorAll("#sensitivityGroup .choice-btn").forEach(b => {
-          b.classList.toggle("active", b.dataset.val === state.sensitivity);
-        });
         document.querySelectorAll("#redactionGroup .choice-btn").forEach(b => {
           b.classList.toggle("active", b.dataset.val === state.redactionStyle);
         });
@@ -1856,14 +1783,6 @@
         starIcon.setAttribute("stroke", isSaved ? "#f59e0b" : "currentColor");
       }
 
-      function renderCustomWords() {
-        const container = document.getElementById("customWordsList");
-        container.innerHTML = state.customWords.map((w, idx) =>
-          `<span class="word-tag">${escapeHtml(w)} <button type="button" data-remove-word="${idx}">&times;</button></span>`
-        ).join("");
-      }
-
-      // Form & Nav Events
       document.getElementById("urlForm").addEventListener("submit", function (e) {
         e.preventDefault();
         navigateTo(urlInput.value);
@@ -1907,7 +1826,6 @@
         updateStarIcon();
       });
 
-      // Find in Page Events
       document.getElementById("toggleFindBtn").addEventListener("click", () => {
         findBar.classList.toggle("open");
         if (findBar.classList.contains("open")) {
@@ -1944,7 +1862,6 @@
         focusFindMatch();
       });
 
-      // Delegated Clicks (Tabs, Links, Bookmarks, Words)
       document.addEventListener("click", function (e) {
         if (e.target.closest("#newTabBtn")) {
           addNewTab("pure://home");
@@ -1975,17 +1892,6 @@
         if (linkTarget) {
           e.preventDefault();
           navigateTo(linkTarget.getAttribute("data-pure-link"));
-          return;
-        }
-
-        const removeWordBtn = e.target.closest("[data-remove-word]");
-        if (removeWordBtn) {
-          const idx = Number(removeWordBtn.getAttribute("data-remove-word"));
-          state.customWords.splice(idx, 1);
-          saveState();
-          renderCustomWords();
-          const tab = getActiveTab();
-          if (tab) navigateTo(tab.url, false);
         }
       });
 
@@ -1996,7 +1902,6 @@
         }
       });
 
-      // Drawer Controls
       const drawer = document.getElementById("drawerBackdrop");
       document.getElementById("openDrawerBtn").addEventListener("click", () => drawer.classList.add("open"));
       document.getElementById("openInspectorPill").addEventListener("click", () => drawer.classList.add("open"));
@@ -2015,8 +1920,6 @@
         });
       }
 
-      bindOptionGroup("adBlockGroup", "adBlock", true);
-      bindOptionGroup("sensitivityGroup", "sensitivity", true);
       bindOptionGroup("redactionGroup", "redactionStyle", true);
       bindOptionGroup("mediaModeGroup", "mediaMode", true);
       bindOptionGroup("themeGroup", "theme", false);
@@ -2034,34 +1937,9 @@
         applyAppearance();
       });
 
-      document.getElementById("addWordForm").addEventListener("submit", e => {
-        e.preventDefault();
-        const input = document.getElementById("customWordInput");
-        const word = input.value.trim().toLowerCase();
-        if (word && !state.customWords.includes(word)) {
-          state.customWords.push(word);
-          saveState();
-          renderCustomWords();
-          const tab = getActiveTab();
-          if (tab) navigateTo(tab.url, false);
-        }
-        input.value = "";
-      });
-
-      document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
-        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        state = getDefaultState();
-        applyAppearance();
-        renderBookmarks();
-        renderCustomWords();
-        addNewTab("pure://home");
-        drawer.classList.remove("open");
-      });
-
       /* ---------------- Boot ---------------- */
       applyAppearance();
       renderBookmarks();
-      renderCustomWords();
       addNewTab("pure://home");
     })();
   </script>
