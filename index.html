@@ -121,7 +121,7 @@
     .telemetry-pills {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -133,13 +133,14 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 4px 8px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .stat-media { color: var(--warn); }
     .stat-words { color: var(--danger); }
+    .stat-ads { color: #7c3aed; }
 
     .icon-btn {
       display: inline-flex;
@@ -209,6 +210,130 @@
       padding: 6px 14px;
       font-size: 13px;
       font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Find in Page Bar */
+    .find-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .find-bar.open {
+      display: flex;
+    }
+
+    .find-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .find-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    mark.find-hit {
+      background: #fef08a;
+      color: #0f172a;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    mark.find-hit.current {
+      background: #f97316;
+      color: #ffffff;
+      outline: 2px solid #c2410c;
+    }
+
+    /* Tabs Bar */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 6px 10px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tab-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 170px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tab-item.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .tab-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 115px;
+    }
+
+    .tab-close {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      opacity: 0.75;
+    }
+
+    .tab-close:hover { opacity: 1; }
+
+    .new-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -460,7 +585,7 @@
       border-radius: 10px;
       padding: 10px;
       font-size: 12px;
-      max-height: 130px;
+      max-height: 150px;
       overflow-y: auto;
     }
 
@@ -539,10 +664,18 @@
       <div class="page-title-label" id="pageTitleLabel">PureText Start Portal</div>
 
       <div class="telemetry-pills">
-        <button type="button" class="stat-badge" id="openInspectorPill" title="Open Safety & Filter Inspector">
+        <button type="button" class="stat-badge" id="openInspectorPill" title="Open Safety & Filter Inspector (Media | Words | Ads)">
           <span class="stat-media" id="mediaCount">0</span>
           <span style="opacity:0.35">|</span>
           <span class="stat-words" id="wordCount">0</span>
+          <span style="opacity:0.35">|</span>
+          <span class="stat-ads" id="adCount">0</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="toggleFindBtn" title="Find in Page">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
         </button>
 
         <button type="button" class="icon-btn primary" id="openDrawerBtn" title="Filter & Reader Settings">
@@ -591,9 +724,21 @@
         </svg>
       </button>
     </div>
+
+    <!-- Find in Page Toolbar -->
+    <div class="find-bar" id="findBar">
+      <input type="text" id="findInput" class="find-input" placeholder="Find on this page..." autocomplete="off" />
+      <span class="find-count" id="findCount">0 / 0</span>
+      <button type="button" class="icon-btn" id="findPrevBtn" title="Previous match" style="width:30px;height:30px;">&#9650;</button>
+      <button type="button" class="icon-btn" id="findNextBtn" title="Next match" style="width:30px;height:30px;">&#9660;</button>
+      <button type="button" class="icon-btn" id="closeFindBtn" title="Close Find" style="width:30px;height:30px;">&times;</button>
+    </div>
   </header>
 
   <div class="loader-bar" id="loaderBar"></div>
+
+  <!-- Tabs Bar -->
+  <div class="tabs-bar" id="tabsBar"></div>
 
   <!-- Bookmarks Bar -->
   <nav class="bookmarks-bar" id="bookmarksBar"></nav>
@@ -602,7 +747,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v3.3 &bull; Zero Images &bull; Zero Video &bull; Profanity &amp; Keyword Redaction Active
+    PureText Engine v3.4 &bull; Zero Images &bull; Zero Video &bull; Ads &amp; Pop-ups Stripped &bull; Profanity Redacted
   </footer>
 
   <!-- Safety & Filter Inspector + Reader Settings Drawer -->
@@ -616,7 +761,15 @@
       <div class="drawer-section">
         <h3>Current Page Telemetry</h3>
         <div class="inspector-box" id="inspectorLog">
-          No media or inappropriate words detected on this page yet.
+          No media, ads, or inappropriate words detected on this page yet.
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Ad &amp; Clutter Blocker</h3>
+        <div class="pill-group" id="adBlockGroup">
+          <button type="button" class="choice-btn" data-val="on">Strip Ads &amp; Pop-ups</button>
+          <button type="button" class="choice-btn" data-val="off">Off</button>
         </div>
       </div>
 
@@ -704,7 +857,7 @@
         "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
 
       /* ---------------- Constants & State ---------------- */
-      const STORAGE_KEY = "puretext_browser_v3_3";
+      const STORAGE_KEY = "puretext_browser_v3_4";
 
       const STRICT_WORDS = [
         "damn", "hell", "crap", "bastard", "bitch", "ass", "asshole", "shit",
@@ -728,20 +881,79 @@
         { title: "Filter Stress Test", url: "pure://forum" }
       ];
 
+      // Selectors for ads, trackers, cookie banners, popups, newsletters, and sidebars
+      const AD_TAG_SELECTORS = [
+        "aside",
+        "ins.adsbygoogle",
+        "[aria-label*='advertisement' i]",
+        "[aria-label*='sponsored' i]",
+        "[data-ad]",
+        "[data-ad-slot]",
+        "[data-ad-unit]",
+        "[data-testid*='ad-' i]",
+        "[class*='advert']",
+        "[class*='ad-slot']",
+        "[class*='ad-container']",
+        "[class*='ad-banner']",
+        "[class*='ad-wrapper']",
+        "[class*='adsbox']",
+        "[class*='sponsored']",
+        "[class*='promo-box']",
+        "[class*='newsletter']",
+        "[class*='cookie-banner']",
+        "[class*='cookie-consent']",
+        "[class*='onetrust']",
+        "[class*='paywall']",
+        "[class*='taboola']",
+        "[class*='outbrain']",
+        "[class*='social-share']",
+        "[class*='share-bar']",
+        "[class*='related-links']",
+        "[id*='google_ads']",
+        "[id*='ad-container']",
+        "[id*='ad-slot']",
+        "[id*='taboola']",
+        "[id*='outbrain']",
+        "[id*='cookie-banner']",
+        "[id*='onetrust']",
+        "[id*='newsletter']"
+      ].join(", ");
+
+      // Line patterns stripped from Markdown / Reader views
+      const AD_LINE_PATTERNS = [
+        /^\s*(advertisement|sponsored content|promoted|paid content|ad)\s*$/i,
+        /\b(subscribe to our newsletter|sign up for our newsletter|get the latest updates delivered)\b/i,
+        /\b(we use cookies|accept all cookies|manage cookie preferences|privacy preferences)\b/i,
+        /\b(follow us on|share this article|click here to subscribe|download our app)\b/i,
+        /\b(outbrain|taboola|doubleclick|googlesyndication)\b/i
+      ];
+
+      function createTab(initialUrl = "pure://home") {
+        return {
+          id: "tab_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          title: "New Tab",
+          url: initialUrl,
+          history: [],
+          historyIndex: -1,
+          html: "",
+          scrollY: 0,
+          stats: { media: 0, words: 0, ads: 0, mediaItems: [], wordItems: [], adItems: [] }
+        };
+      }
+
       function getDefaultState() {
         return {
           sensitivity: "strict",
           redactionStyle: "badge",
           mediaMode: "placeholder",
+          adBlock: "on",
           theme: "daylight",
           fontFamily: "sans",
           fontSize: 16,
           customWords: ["spoiler", "nsfw"],
           bookmarks: DEFAULT_BOOKMARKS.slice(),
-          history: [],
-          historyIndex: -1,
-          currentUrl: "pure://home",
-          stats: { media: 0, words: 0, mediaItems: [], wordItems: [] }
+          tabs: [],
+          activeTabId: null
         };
       }
 
@@ -753,6 +965,7 @@
           state.sensitivity = saved.sensitivity || state.sensitivity;
           state.redactionStyle = saved.redactionStyle || state.redactionStyle;
           state.mediaMode = saved.mediaMode || state.mediaMode;
+          state.adBlock = saved.adBlock || state.adBlock;
           state.theme = saved.theme || state.theme;
           state.fontFamily = saved.fontFamily || state.fontFamily;
           state.fontSize = Number(saved.fontSize) || state.fontSize;
@@ -767,6 +980,7 @@
             sensitivity: state.sensitivity,
             redactionStyle: state.redactionStyle,
             mediaMode: state.mediaMode,
+            adBlock: state.adBlock,
             theme: state.theme,
             fontFamily: state.fontFamily,
             fontSize: state.fontSize,
@@ -776,20 +990,32 @@
         } catch (e) {}
       }
 
+      function getActiveTab() {
+        return state.tabs.find(t => t.id === state.activeTabId) || state.tabs[0];
+      }
+
       /* ---------------- DOM References ---------------- */
       const viewport = document.getElementById("viewport");
       const urlInput = document.getElementById("urlInput");
       const pageTitleLabel = document.getElementById("pageTitleLabel");
       const mediaCountEl = document.getElementById("mediaCount");
       const wordCountEl = document.getElementById("wordCount");
+      const adCountEl = document.getElementById("adCount");
       const inspectorLogEl = document.getElementById("inspectorLog");
+      const tabsBar = document.getElementById("tabsBar");
       const bookmarksBar = document.getElementById("bookmarksBar");
       const backBtn = document.getElementById("backBtn");
       const forwardBtn = document.getElementById("forwardBtn");
       const loaderBar = document.getElementById("loaderBar");
       const starIcon = document.getElementById("starIcon");
 
-      /* ---------------- Text Sanitizer ---------------- */
+      const findBar = document.getElementById("findBar");
+      const findInput = document.getElementById("findInput");
+      const findCountEl = document.getElementById("findCount");
+      let findMatches = [];
+      let findIndex = -1;
+
+      /* ---------------- Sanitization Helpers ---------------- */
       function escapeHtml(str) {
         return String(str == null ? "" : str)
           .replace(/&/g, "&amp;")
@@ -800,9 +1026,20 @@
       }
 
       function recordMediaBlocked(label) {
-        state.stats.media++;
-        if (state.stats.mediaItems.length < 30) {
-          state.stats.mediaItems.push(String(label || "media").slice(0, 45));
+        const tab = getActiveTab();
+        if (!tab) return;
+        tab.stats.media++;
+        if (tab.stats.mediaItems.length < 30) {
+          tab.stats.mediaItems.push(String(label || "media").slice(0, 45));
+        }
+      }
+
+      function recordAdBlocked(label) {
+        const tab = getActiveTab();
+        if (!tab) return;
+        tab.stats.ads++;
+        if (tab.stats.adItems.length < 30) {
+          tab.stats.adItems.push(String(label || "ad/clutter").slice(0, 45));
         }
       }
 
@@ -818,6 +1055,7 @@
 
       function sanitizeText(rawText) {
         if (!rawText) return "";
+        const tab = getActiveTab();
         const words = getActiveBlocklist();
         let text = escapeHtml(rawText);
         if (!words.length) return text;
@@ -826,9 +1064,11 @@
         const regex = new RegExp("\\b(" + escapedWords.join("|") + ")\\b", "gi");
 
         return text.replace(regex, function (match) {
-          state.stats.words++;
-          if (state.stats.wordItems.length < 30) {
-            state.stats.wordItems.push(match.toLowerCase());
+          if (tab) {
+            tab.stats.words++;
+            if (tab.stats.wordItems.length < 30) {
+              tab.stats.wordItems.push(match.toLowerCase());
+            }
           }
           if (state.redactionStyle === "asterisks") {
             return "*".repeat(match.length);
@@ -839,11 +1079,11 @@
         });
       }
 
-      /* ---------------- Zero-Media HTML Sanitizer ---------------- */
       function sanitizeHtmlContent(rawHtml, baseUrl) {
         const parser = new DOMParser();
         const doc = parser.parseFromString(rawHtml || "", "text/html");
 
+        // Remove active scripts, styles, embeds
         doc.querySelectorAll("script, style, link, meta, noscript, iframe, object, embed, canvas, svg").forEach(el => {
           const tag = el.tagName.toLowerCase();
           if (tag === "iframe" || tag === "svg" || tag === "canvas") {
@@ -852,6 +1092,16 @@
           el.remove();
         });
 
+        // Strip ads, pop-ups, cookie banners, sidebars, newsletter widgets
+        if (state.adBlock === "on") {
+          doc.querySelectorAll(AD_TAG_SELECTORS).forEach(el => {
+            const label = el.tagName.toLowerCase() + (el.id ? "#" + el.id : "");
+            recordAdBlocked(label);
+            el.remove();
+          });
+        }
+
+        // Strip media tags
         doc.querySelectorAll("img, video, audio, picture, source, figure").forEach(el => {
           const label = el.getAttribute("alt") || el.tagName.toLowerCase();
           recordMediaBlocked(label);
@@ -865,6 +1115,7 @@
           }
         });
 
+        // Remove inline background images and event handlers
         doc.querySelectorAll("*").forEach(el => {
           if (el.style && el.style.backgroundImage && el.style.backgroundImage !== "none") {
             recordMediaBlocked("css-background-image");
@@ -925,12 +1176,89 @@
         return doc.body.innerHTML;
       }
 
+      /* ---------------- Find in Page ---------------- */
+      function clearFindHighlights() {
+        findMatches = [];
+        findIndex = -1;
+        viewport.querySelectorAll("mark.find-hit").forEach(mark => {
+          const parent = mark.parentNode;
+          if (parent) {
+            parent.replaceChild(document.createTextNode(mark.textContent), mark);
+            parent.normalize();
+          }
+        });
+        findCountEl.textContent = "0 / 0";
+      }
+
+      function runFindInPage(query) {
+        clearFindHighlights();
+        const term = String(query || "").trim();
+        if (!term) return;
+
+        const lowerTerm = term.toLowerCase();
+        const walker = document.createTreeWalker(viewport, NodeFilter.SHOW_TEXT, null);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+          if (!n.nodeValue || !n.nodeValue.toLowerCase().includes(lowerTerm)) continue;
+          const p = n.parentElement;
+          if (p && (p.tagName === "SCRIPT" || p.tagName === "STYLE" || p.tagName === "MARK")) continue;
+          nodes.push(n);
+        }
+
+        nodes.forEach(textNode => {
+          const text = textNode.nodeValue;
+          const lower = text.toLowerCase();
+          let start = 0;
+          let idx;
+          const frag = document.createDocumentFragment();
+          while ((idx = lower.indexOf(lowerTerm, start)) !== -1) {
+            if (idx > start) {
+              frag.appendChild(document.createTextNode(text.slice(start, idx)));
+            }
+            const mark = document.createElement("mark");
+            mark.className = "find-hit";
+            mark.textContent = text.slice(idx, idx + term.length);
+            frag.appendChild(mark);
+            findMatches.push(mark);
+            start = idx + term.length;
+          }
+          if (start < text.length) {
+            frag.appendChild(document.createTextNode(text.slice(start)));
+          }
+          textNode.replaceWith(frag);
+        });
+
+        if (findMatches.length) {
+          findIndex = 0;
+          focusFindMatch();
+        }
+      }
+
+      function focusFindMatch() {
+        findMatches.forEach((m, i) => m.classList.toggle("current", i === findIndex));
+        if (findMatches[findIndex]) {
+          findMatches[findIndex].scrollIntoView({ behavior: "smooth", block: "center" });
+          findCountEl.textContent = `${findIndex + 1} / ${findMatches.length}`;
+        } else {
+          findCountEl.textContent = "0 / 0";
+        }
+      }
+
       /* ---------------- Built-In Simulated Pages ---------------- */
+      function setTabTitle(title) {
+        const tab = getActiveTab();
+        if (tab) tab.title = title;
+        pageTitleLabel.textContent = title;
+        renderTabs();
+      }
+
       function renderBuiltInPage(url) {
         if (url === "pure://news") {
-          pageTitleLabel.textContent = "PureText Global Wire";
+          setTabTitle("Global Wire");
           recordMediaBlocked("hero-news-video.mp4");
           recordMediaBlocked("senate-chamber.jpg");
+          recordAdBlocked("sponsored-banner");
           return `
             <div class="rendered-site-header">
               <h1>PureText Global Wire</h1>
@@ -958,7 +1286,7 @@
         }
 
         if (url === "pure://tech") {
-          pageTitleLabel.textContent = "DevPulse Tech Blog";
+          setTabTitle("DevPulse Tech Blog");
           recordMediaBlocked("architecture-diagram.png");
           return `
             <div class="rendered-site-header">
@@ -973,7 +1301,7 @@
               <h2 style="margin-top:0;">Why Text-First Web Readers Are Making a Comeback</h2>
               <div class="meta-line">Engineering &bull; 4 min read</div>
               ${state.mediaMode === "placeholder" ? '<span class="stripped-media-tag">[Media Blocked: architecture-diagram.png]</span>' : ''}
-              <p>Stripping heavy images, auto-playing video scripts, and third-party ad trackers reduces typical page payloads by more than 90%. Readers get instant page loads, lower battery drain, and focused typography.</p>
+              <p>Stripping heavy images, auto-playing video scripts, ads, and third-party trackers reduces typical page payloads by more than 90%. Readers get instant page loads, lower battery drain, and focused typography.</p>
               <details class="pure-dropdown">
                 <summary>View Payload Comparison</summary>
                 <p style="margin:6px 0 0;">Standard news page: ~4.2 MB &bull; PureText page: ~18 KB (text only).</p>
@@ -982,7 +1310,7 @@
         }
 
         if (url === "pure://wiki") {
-          pageTitleLabel.textContent = "PureWiki Sample Article";
+          setTabTitle("PureWiki Sample");
           recordMediaBlocked("earth-satellite.jpg");
           return `
             <div class="rendered-site-header">
@@ -999,15 +1327,16 @@
         }
 
         if (url === "pure://forum") {
-          pageTitleLabel.textContent = "Unfiltered Forum (Stress Test)";
+          setTabTitle("Filter Stress Test");
           recordMediaBlocked("user-uploaded-meme.gif");
           recordMediaBlocked("embedded-clip.webm");
+          recordAdBlocked("div#ad-banner");
           const samplePost1 = sanitizeText("This damn comment section is full of absolute crap and bullshit arguments, though the core engineering post is actually solid. Spoiler alert at the end!");
           const samplePost2 = sanitizeText("What the hell happened to the server build? Stop acting like an idiot and check the logs before deploying!");
           return `
             <div class="rendered-site-header">
               <h1>Community Discussion (Filter Stress Test)</h1>
-              <p class="meta-line">Demonstrates real-time media stripping, profanity redaction, and custom keyword blocking ("spoiler").</p>
+              <p class="meta-line">Demonstrates real-time media stripping, ad removal, profanity redaction, and custom keyword blocking ("spoiler").</p>
             </div>
             <div class="card">
               <div class="article-item">
@@ -1023,11 +1352,11 @@
             </div>`;
         }
 
-        pageTitleLabel.textContent = "PureText Start Portal";
+        setTabTitle("Start Portal");
         return `
           <div class="rendered-site-header">
             <h1>PureText Reader Browser</h1>
-            <p class="meta-line">Zero images. Zero video. Title bars and drop-down menus preserved. Profanity and custom keywords blocked automatically.</p>
+            <p class="meta-line">Zero images. Zero video. Ads &amp; pop-ups stripped. Tabs &amp; Find in Page built in. Profanity and custom keywords blocked.</p>
             <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
               <select class="pure-select" data-pure-select="1" aria-label="Quick Destinations">
                 <option value="">Jump to a destination...</option>
@@ -1094,6 +1423,17 @@
         return out;
       }
 
+      function isAdOrClutterLine(line) {
+        if (state.adBlock !== "on") return false;
+        const trimmed = line.trim();
+        if (!trimmed) return false;
+        if (AD_LINE_PATTERNS.some(rx => rx.test(trimmed))) {
+          recordAdBlocked(trimmed.slice(0, 35));
+          return true;
+        }
+        return false;
+      }
+
       async function fetchWikipediaArticle(topicOrUrl) {
         let title = topicOrUrl;
         const wikiMatch = topicOrUrl.match(/wikipedia\.org\/wiki\/([^#?]+)/i);
@@ -1116,7 +1456,7 @@
         }
 
         const cleanTitle = parseData.parse.title || pageTitle;
-        pageTitleLabel.textContent = `${cleanTitle} — Wikipedia`;
+        setTabTitle(`${cleanTitle} — Wiki`);
 
         const sanitizedBody = sanitizeHtmlContent(
           parseData.parse.text["*"],
@@ -1168,7 +1508,7 @@
           return fetchArticleSummary(domainOrUrl);
         }
 
-        pageTitleLabel.textContent = `${host} — PureText Feed`;
+        setTabTitle(host);
 
         const itemsHtml = data.items.map(item => {
           recordMediaBlocked("article-thumbnail");
@@ -1191,7 +1531,7 @@
         return `
           <div class="rendered-site-header">
             <h1>${escapeHtml(host.toUpperCase())} — Text Edition</h1>
-            <div class="meta-line">Direct HTTPS Feed &bull; Images, videos, and trackers stripped</div>
+            <div class="meta-line">Direct HTTPS Feed &bull; Images, videos, ads, and trackers stripped</div>
             <div class="rendered-nav-links">
               <a href="#" data-pure-link="pure://home">Home</a>
               <a href="#" data-pure-link="foxnews.com">Fox News</a>
@@ -1216,7 +1556,7 @@
           .split(/\n{2,}/)
           .map(block => {
             const trimmed = block.trim();
-            if (!trimmed) return "";
+            if (!trimmed || isAdOrClutterLine(trimmed)) return "";
             if (trimmed.startsWith("# ")) return `<h2>${formatMarkdownBlock(trimmed.slice(2))}</h2>`;
             if (trimmed.startsWith("## ")) return `<h3>${formatMarkdownBlock(trimmed.slice(3))}</h3>`;
             if (trimmed.startsWith("### ")) return `<h4>${formatMarkdownBlock(trimmed.slice(4))}</h4>`;
@@ -1225,7 +1565,7 @@
           .join("");
 
         const host = new URL(articleUrl).hostname;
-        pageTitleLabel.textContent = `${host} — Reader View`;
+        setTabTitle(`${host}`);
 
         return `
           <div class="rendered-site-header">
@@ -1239,12 +1579,72 @@
           <div class="card">${html || "<p>No readable text found on this page.</p>"}</div>`;
       }
 
+      /* ---------------- Tabs Management ---------------- */
+      function renderTabs() {
+        tabsBar.innerHTML = state.tabs.map(t => {
+          const isActive = t.id === state.activeTabId;
+          const canClose = state.tabs.length > 1;
+          return `
+            <div class="tab-item ${isActive ? "active" : ""}" data-switch-tab="${t.id}">
+              <span class="tab-title">${escapeHtml(t.title)}</span>
+              ${canClose ? `<button type="button" class="tab-close" data-close-tab="${t.id}" title="Close tab">&times;</button>` : ""}
+            </div>`;
+        }).join("") + `<button type="button" class="new-tab-btn" id="newTabBtn" title="New Tab">+</button>`;
+      }
+
+      function switchToTab(tabId) {
+        const current = getActiveTab();
+        if (current) {
+          current.scrollY = window.scrollY;
+        }
+        const target = state.tabs.find(t => t.id === tabId);
+        if (!target) return;
+
+        clearFindHighlights();
+        state.activeTabId = target.id;
+        urlInput.value = target.url;
+        pageTitleLabel.textContent = target.title;
+        viewport.innerHTML = target.html;
+        updateNavButtons();
+        updateStarIcon();
+        updateStatsUI();
+        renderTabs();
+        window.scrollTo(0, target.scrollY || 0);
+      }
+
+      function addNewTab(url = "pure://home") {
+        const current = getActiveTab();
+        if (current) current.scrollY = window.scrollY;
+        const tab = createTab(url);
+        state.tabs.push(tab);
+        state.activeTabId = tab.id;
+        renderTabs();
+        navigateTo(url, true);
+      }
+
+      function closeTab(tabId) {
+        if (state.tabs.length <= 1) return;
+        const idx = state.tabs.findIndex(t => t.id === tabId);
+        if (idx === -1) return;
+        state.tabs.splice(idx, 1);
+        if (state.activeTabId === tabId) {
+          const nextTab = state.tabs[Math.max(0, idx - 1)];
+          switchToTab(nextTab.id);
+        } else {
+          renderTabs();
+        }
+      }
+
       /* ---------------- Core Navigation ---------------- */
       async function navigateTo(rawInput, pushToHistory = true) {
         const input = String(rawInput || "").trim();
         if (!input) return;
 
-        state.stats = { media: 0, words: 0, mediaItems: [], wordItems: [] };
+        const tab = getActiveTab();
+        if (!tab) return;
+
+        clearFindHighlights();
+        tab.stats = { media: 0, words: 0, ads: 0, mediaItems: [], wordItems: [], adItems: [] };
         updateStatsUI();
         loaderBar.style.width = "45%";
 
@@ -1257,13 +1657,13 @@
           normalized = "https://" + input;
         }
 
-        state.currentUrl = normalized;
+        tab.url = normalized;
         urlInput.value = normalized;
 
         if (pushToHistory) {
-          state.history = state.history.slice(0, state.historyIndex + 1);
-          state.history.push(normalized);
-          state.historyIndex = state.history.length - 1;
+          tab.history = tab.history.slice(0, tab.historyIndex + 1);
+          tab.history.push(normalized);
+          tab.historyIndex = tab.history.length - 1;
         }
         updateNavButtons();
         updateStarIcon();
@@ -1284,11 +1684,16 @@
             }
           }
 
-          viewport.innerHTML = renderedHtml;
+          tab.html = renderedHtml;
+          tab.scrollY = 0;
+          if (state.activeTabId === tab.id) {
+            viewport.innerHTML = renderedHtml;
+            window.scrollTo(0, 0);
+          }
         } catch (err) {
-          pageTitleLabel.textContent = "Connection Notice";
+          setTabTitle("Connection Notice");
           const fallbackTopic = normalized.replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[./]/)[0] || "News";
-          viewport.innerHTML = `
+          const errHtml = `
             <div class="card">
               <h2 style="margin-top:0;color:var(--warn);">Could Not Load External Stream</h2>
               <p>The target site (<code>${escapeHtml(normalized)}</code>) did not return an accessible RSS or reader stream over HTTPS.</p>
@@ -1297,33 +1702,47 @@
                 <button type="button" class="choice-btn" data-nav="${escapeHtml(fallbackTopic)}">Search "${escapeHtml(fallbackTopic)}" on Wikipedia</button>
               </div>
             </div>`;
+          tab.html = errHtml;
+          if (state.activeTabId === tab.id) viewport.innerHTML = errHtml;
         } finally {
           loaderBar.style.width = "100%";
           setTimeout(() => { loaderBar.style.width = "0%"; }, 250);
           updateStatsUI();
-          window.scrollTo(0, 0);
+          renderTabs();
         }
       }
 
       /* ---------------- UI Updates & Event Listeners ---------------- */
       function updateNavButtons() {
-        backBtn.disabled = state.historyIndex <= 0;
-        forwardBtn.disabled = state.historyIndex >= state.history.length - 1;
+        const tab = getActiveTab();
+        if (!tab) return;
+        backBtn.disabled = tab.historyIndex <= 0;
+        forwardBtn.disabled = tab.historyIndex >= tab.history.length - 1;
       }
 
       function updateStatsUI() {
-        mediaCountEl.textContent = state.stats.media;
-        wordCountEl.textContent = state.stats.words;
+        const tab = getActiveTab();
+        const stats = tab ? tab.stats : { media: 0, words: 0, ads: 0, mediaItems: [], wordItems: [], adItems: [] };
+        mediaCountEl.textContent = stats.media;
+        wordCountEl.textContent = stats.words;
+        adCountEl.textContent = stats.ads;
 
-        const mediaSummary = state.stats.mediaItems.length
-          ? `<strong>Media Blocked (${state.stats.media}):</strong> ${escapeHtml(Array.from(new Set(state.stats.mediaItems)).join(", "))}`
+        const mediaSummary = stats.mediaItems.length
+          ? `<strong>Media Blocked (${stats.media}):</strong> ${escapeHtml(Array.from(new Set(stats.mediaItems)).join(", "))}`
           : `<strong>Media Blocked:</strong> 0`;
 
-        const wordSummary = state.stats.wordItems.length
-          ? `<strong>Words Redacted (${state.stats.words}):</strong> ${escapeHtml(Array.from(new Set(state.stats.wordItems)).join(", "))}`
+        const wordSummary = stats.wordItems.length
+          ? `<strong>Words Redacted (${stats.words}):</strong> ${escapeHtml(Array.from(new Set(stats.wordItems)).join(", "))}`
           : `<strong>Words Redacted:</strong> 0`;
 
-        inspectorLogEl.innerHTML = `<div style="margin-bottom:6px;">${mediaSummary}</div><div>${wordSummary}</div>`;
+        const adSummary = stats.adItems.length
+          ? `<strong>Ads / Clutter Stripped (${stats.ads}):</strong> ${escapeHtml(Array.from(new Set(stats.adItems)).join(", "))}`
+          : `<strong>Ads / Clutter Stripped:</strong> 0`;
+
+        inspectorLogEl.innerHTML =
+          `<div style="margin-bottom:6px;">${mediaSummary}</div>` +
+          `<div style="margin-bottom:6px;">${wordSummary}</div>` +
+          `<div>${adSummary}</div>`;
       }
 
       function applyAppearance() {
@@ -1333,6 +1752,9 @@
         if (state.fontFamily === "serif") document.body.classList.add("font-serif");
         document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
 
+        document.querySelectorAll("#adBlockGroup .choice-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.val === state.adBlock);
+        });
         document.querySelectorAll("#sensitivityGroup .choice-btn").forEach(b => {
           b.classList.toggle("active", b.dataset.val === state.sensitivity);
         });
@@ -1358,7 +1780,9 @@
       }
 
       function updateStarIcon() {
-        const isSaved = state.bookmarks.some(b => b.url.toLowerCase() === state.currentUrl.toLowerCase());
+        const tab = getActiveTab();
+        const url = tab ? tab.url.toLowerCase() : "";
+        const isSaved = state.bookmarks.some(b => b.url.toLowerCase() === url);
         starIcon.setAttribute("fill", isSaved ? "#f59e0b" : "none");
         starIcon.setAttribute("stroke", isSaved ? "#f59e0b" : "currentColor");
       }
@@ -1370,6 +1794,7 @@
         ).join("");
       }
 
+      // Form & Nav Events
       document.getElementById("urlForm").addEventListener("submit", function (e) {
         e.preventDefault();
         navigateTo(urlInput.value);
@@ -1378,37 +1803,98 @@
       document.getElementById("homeBrandBtn").addEventListener("click", () => navigateTo("pure://home"));
 
       backBtn.addEventListener("click", () => {
-        if (state.historyIndex > 0) {
-          state.historyIndex--;
-          navigateTo(state.history[state.historyIndex], false);
+        const tab = getActiveTab();
+        if (tab && tab.historyIndex > 0) {
+          tab.historyIndex--;
+          navigateTo(tab.history[tab.historyIndex], false);
         }
       });
 
       forwardBtn.addEventListener("click", () => {
-        if (state.historyIndex < state.history.length - 1) {
-          state.historyIndex++;
-          navigateTo(state.history[state.historyIndex], false);
+        const tab = getActiveTab();
+        if (tab && tab.historyIndex < tab.history.length - 1) {
+          tab.historyIndex++;
+          navigateTo(tab.history[tab.historyIndex], false);
         }
       });
 
       document.getElementById("reloadBtn").addEventListener("click", () => {
-        navigateTo(state.currentUrl, false);
+        const tab = getActiveTab();
+        if (tab) navigateTo(tab.url, false);
       });
 
       document.getElementById("bookmarkToggleBtn").addEventListener("click", () => {
-        const idx = state.bookmarks.findIndex(b => b.url.toLowerCase() === state.currentUrl.toLowerCase());
+        const tab = getActiveTab();
+        if (!tab) return;
+        const idx = state.bookmarks.findIndex(b => b.url.toLowerCase() === tab.url.toLowerCase());
         if (idx >= 0) {
           state.bookmarks.splice(idx, 1);
         } else {
-          const label = (pageTitleLabel.textContent || state.currentUrl).slice(0, 22);
-          state.bookmarks.push({ title: label, url: state.currentUrl });
+          const label = (tab.title || tab.url).slice(0, 22);
+          state.bookmarks.push({ title: label, url: tab.url });
         }
         saveState();
         renderBookmarks();
         updateStarIcon();
       });
 
+      // Find in Page Events
+      document.getElementById("toggleFindBtn").addEventListener("click", () => {
+        findBar.classList.toggle("open");
+        if (findBar.classList.contains("open")) {
+          findInput.focus();
+          if (findInput.value) runFindInPage(findInput.value);
+        } else {
+          clearFindHighlights();
+        }
+      });
+
+      document.getElementById("closeFindBtn").addEventListener("click", () => {
+        findBar.classList.remove("open");
+        clearFindHighlights();
+      });
+
+      findInput.addEventListener("input", () => runFindInPage(findInput.value));
+      findInput.addEventListener("keydown", e => {
+        if (e.key === "Enter" && findMatches.length) {
+          e.preventDefault();
+          findIndex = (findIndex + (e.shiftKey ? -1 : 1) + findMatches.length) % findMatches.length;
+          focusFindMatch();
+        }
+      });
+
+      document.getElementById("findNextBtn").addEventListener("click", () => {
+        if (!findMatches.length) return;
+        findIndex = (findIndex + 1) % findMatches.length;
+        focusFindMatch();
+      });
+
+      document.getElementById("findPrevBtn").addEventListener("click", () => {
+        if (!findMatches.length) return;
+        findIndex = (findIndex - 1 + findMatches.length) % findMatches.length;
+        focusFindMatch();
+      });
+
+      // Delegated Clicks (Tabs, Links, Bookmarks, Words)
       document.addEventListener("click", function (e) {
+        if (e.target.closest("#newTabBtn")) {
+          addNewTab("pure://home");
+          return;
+        }
+
+        const closeBtn = e.target.closest("[data-close-tab]");
+        if (closeBtn) {
+          e.stopPropagation();
+          closeTab(closeBtn.getAttribute("data-close-tab"));
+          return;
+        }
+
+        const switchBtn = e.target.closest("[data-switch-tab]");
+        if (switchBtn) {
+          switchToTab(switchBtn.getAttribute("data-switch-tab"));
+          return;
+        }
+
         const navTarget = e.target.closest("[data-nav]");
         if (navTarget) {
           e.preventDefault();
@@ -1429,7 +1915,8 @@
           state.customWords.splice(idx, 1);
           saveState();
           renderCustomWords();
-          navigateTo(state.currentUrl, false);
+          const tab = getActiveTab();
+          if (tab) navigateTo(tab.url, false);
         }
       });
 
@@ -1440,6 +1927,7 @@
         }
       });
 
+      // Drawer Controls
       const drawer = document.getElementById("drawerBackdrop");
       document.getElementById("openDrawerBtn").addEventListener("click", () => drawer.classList.add("open"));
       document.getElementById("openInspectorPill").addEventListener("click", () => drawer.classList.add("open"));
@@ -1453,10 +1941,12 @@
           state[stateKey] = btn.dataset.val;
           saveState();
           applyAppearance();
-          if (reRenderPage) navigateTo(state.currentUrl, false);
+          const tab = getActiveTab();
+          if (reRenderPage && tab) navigateTo(tab.url, false);
         });
       }
 
+      bindOptionGroup("adBlockGroup", "adBlock", true);
       bindOptionGroup("sensitivityGroup", "sensitivity", true);
       bindOptionGroup("redactionGroup", "redactionStyle", true);
       bindOptionGroup("mediaModeGroup", "mediaMode", true);
@@ -1483,7 +1973,8 @@
           state.customWords.push(word);
           saveState();
           renderCustomWords();
-          navigateTo(state.currentUrl, false);
+          const tab = getActiveTab();
+          if (tab) navigateTo(tab.url, false);
         }
         input.value = "";
       });
@@ -1494,7 +1985,7 @@
         applyAppearance();
         renderBookmarks();
         renderCustomWords();
-        navigateTo("pure://home");
+        addNewTab("pure://home");
         drawer.classList.remove("open");
       });
 
@@ -1502,7 +1993,7 @@
       applyAppearance();
       renderBookmarks();
       renderCustomWords();
-      navigateTo("pure://home");
+      addNewTab("pure://home");
     })();
   </script>
 </body>
