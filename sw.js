@@ -1,5 +1,5 @@
 // Cache identifier and static app shell assets for offline PureText startup
-const CACHE_NAME = "puretext-shell-v2";
+const CACHE_NAME = "puretext-shell-v3";
 const APP_SHELL_URLS = [
   "./",
   "./index.html",
@@ -39,7 +39,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then((networkRes) => {
         if (networkRes && networkRes.ok) {
           const copy = networkRes.clone();

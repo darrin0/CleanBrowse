@@ -518,11 +518,236 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 12px;
-      background: var(--surface);
-      margin: 8px 0;
+      background: var(--surface-alt);
+      margin: 10px 0;
     }
 
     details.pure-dropdown summary {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    details.pure-dropdown summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.pure-dropdown summary::after {
+      content: "+";
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    details.pure-dropdown[open] summary::after {
+      content: "\2212";
+    }
+
+    details.pure-nav-collapse {
+      margin: 0 0 14px 0;
+      background: var(--surface-alt);
+    }
+
+    details.pure-code-dropdown {
+      border-style: dashed;
+      background: var(--surface-alt);
+    }
+
+    details.pure-code-dropdown summary {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Clean Transition Dividers & Section Breaks */
+    hr.pure-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+      opacity: 0.85;
+    }
+
+    .pure-section-break {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 22px 0 14px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .pure-section-break::before,
+    .pure-section-break::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Forum & Q&A Post / Reply Hierarchy */
+    .pure-op-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 8px 0 16px;
+    }
+
+    .pure-role-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .pure-role-pill.reply {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .pure-comment-card {
+      padding: 12px 14px;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .pure-comment-card.pure-depth-1 {
+      margin-left: 16px;
+      border-left: 3px solid var(--primary);
+      background: var(--surface-alt);
+    }
+
+    .pure-comment-card.pure-depth-2 {
+      margin-left: 30px;
+      border-left: 3px solid var(--text-muted);
+    }
+
+    .pure-comment-card.pure-depth-3 {
+      margin-left: 42px;
+      border-left: 3px dashed var(--border);
+      background: var(--surface-alt);
+    }
+
+    .pure-comment-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pure-comment-author {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .pure-comment-body p:first-child { margin-top: 0; }
+    .pure-comment-body p:last-child { margin-bottom: 0; }
+
+    /* Article Body Rhythm */
+    .pure-article-body h2,
+    .pure-article-body h3 {
+      margin: 18px 0 8px;
+      line-height: 1.3;
+    }
+
+    .pure-article-body p {
+      margin: 0 0 13px;
+    }
+
+    .pure-article-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 13px;
+      display: block;
+      overflow-x: auto;
+    }
+
+    .pure-article-body th,
+    .pure-article-body td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .pure-article-body th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    .pure-feed-item {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pure-feed-item:last-child {
+      border-bottom: none;
+    }
+
+    .pure-feed-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pure-feed-actions a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .pure-feed-actions a:hover {
+      text-decoration: underline;
+    }
+
+    .pure-jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pure-jump-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1195,7 +1420,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v4.0 &bull; DuckDuckGo Lite Search &bull; Strict Filter Permanently Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
+    PureText Engine v5.0 &bull; Clean Articles &amp; Forums &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
   <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
@@ -1276,6 +1501,15 @@
         <div class="pill-group" id="mediaModeGroup">
           <button type="button" class="choice-btn" data-val="placeholder">Show [Media Blocked]</button>
           <button type="button" class="choice-btn" data-val="remove">Strip Completely</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Code Snippets</h3>
+        <div class="pill-group" id="codeModeGroup">
+          <button type="button" class="choice-btn" data-val="hide">Hide Code</button>
+          <button type="button" class="choice-btn" data-val="collapse">Dropdown</button>
+          <button type="button" class="choice-btn" data-val="show">Show</button>
         </div>
       </div>
 
@@ -1383,13 +1617,22 @@
         "[class*='newsletter']",
         "[class*='cookie-banner']",
         "[class*='cookie-consent']",
+        "[class*='consent-modal']",
+        "[class*='privacy-center']",
+        "[class*='ethyca']",
         "[class*='onetrust']",
         "[class*='paywall']",
+        "[class*='signup-modal']",
+        "[class*='login-wall']",
         "[class*='taboola']",
         "[class*='outbrain']",
         "[class*='social-share']",
         "[class*='share-bar']",
         "[class*='related-links']",
+        ".mw-editsection",
+        ".mw-jump-link",
+        ".printfooter",
+        ".sistersitebox",
         "[id*='google_ads']",
         "[id*='ad-container']",
         "[id*='ad-slot']",
@@ -1401,11 +1644,18 @@
       ].join(", ");
 
       const AD_LINE_PATTERNS = [
-        /^\s*(advertisement|sponsored content|promoted|paid content|ad)\s*$/i,
+        /^\s*(advertisement|sponsored content|promoted|paid content|ad|report this ad)\s*$/i,
+        /^\s*(skip to (main )?content|skip navigation|jump to navigation|jump to search)\s*$/i,
+        /^\s*(watch live|sign in|log in|sign up|create account|continue with (google|github|apple|facebook)|sign up with (google|github|apple))\s*$/i,
+        /^\s*(already have an account\??|forgot password\??|by clicking .*(terms of service|privacy policy))\s*$/i,
+        /^\s*(hyperlight|day & night|dark mode|light mode)\s*$/i,
         /\b(subscribe to our newsletter|sign up for our newsletter|get the latest updates delivered)\b/i,
-        /\b(we use cookies|accept all cookies|manage cookie preferences|privacy preferences)\b/i,
+        /\b(we use cookies|accept all cookies|reject all cookies|manage cookie preferences|privacy preferences|your privacy choices|confirm my choices|do not sell or share my personal information)\b/i,
+        /\b(essential cookies|functional cookies|analytics cookies|targeted advertising|social media cookies|ethyca|onetrust)\b/i,
         /\b(follow us on|share this article|click here to subscribe|download our app)\b/i,
-        /\b(outbrain|taboola|doubleclick|googlesyndication)\b/i
+        /\b(outbrain|taboola|doubleclick|googlesyndication|tw_pid_src|order_quantity=|t\.co\/i\/adsct|ads-twitter\.com)\b/i,
+        /^\s*<\s*(iframe|script|style|noscript)\b/i,
+        /^\s*\{\s*"@(context|type)"\s*:/i
       ];
 
       function createTab(initialUrl = "pure://home") {
@@ -1425,6 +1675,7 @@
       let state = {
         redactionStyle: "badge",
         mediaMode: "placeholder",
+        codeMode: "hide",
         theme: "daylight",
         fontFamily: "sans",
         fontSize: 16,
@@ -1461,6 +1712,7 @@
         if (saved && typeof saved === "object") {
           state.redactionStyle = saved.redactionStyle || state.redactionStyle;
           state.mediaMode = saved.mediaMode || state.mediaMode;
+          state.codeMode = ["hide", "collapse", "show"].includes(saved.codeMode) ? saved.codeMode : state.codeMode;
           state.theme = saved.theme || state.theme;
           state.fontFamily = saved.fontFamily || state.fontFamily;
           state.fontSize = Number(saved.fontSize) || state.fontSize;
@@ -1493,6 +1745,7 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             redactionStyle: state.redactionStyle,
             mediaMode: state.mediaMode,
+            codeMode: state.codeMode,
             theme: state.theme,
             fontFamily: state.fontFamily,
             fontSize: state.fontSize,
@@ -1628,12 +1881,67 @@
         return (doc.body && doc.body.textContent ? doc.body.textContent : "").trim();
       }
 
-      // Parse fetched HTML into an isolated DOM, strip scripts/forms/ads/media/inline styles, rewrite links, and censor text nodes
-      function sanitizeHtmlContent(rawHtml, baseUrl) {
+      function looksLikeRawCodeOrTracking(text) {
+        const t = String(text || "").trim();
+        if (!t) return false;
+        if (/^\s*<\s*(iframe|script|style|noscript|svg|object|embed)\b/i.test(t)) return true;
+        if (/^\s*\{\s*"[^"]+"\s*:\s*/.test(t) && t.endsWith("}")) return true;
+        if (/(tw_pid_src|order_quantity=|t\.co\/i\/adsct|ads-twitter\.com|googletagmanager|doubleclick\.net)/i.test(t)) return true;
+        if (/^\s*(function\s+\w+\s*\(|const\s+\w+\s*=|let\s+\w+\s*=|var\s+\w+\s*=|import\s+.+\s+from\s+|#include\s*<)/m.test(t)) return true;
+        return false;
+      }
+
+      function renderCodeSnippetHtml(rawCode, labelHint = "") {
+        const clean = String(rawCode || "").trim();
+        if (!clean) return "";
+        // Always strip leaked HTML/tracking/script noise regardless of codeMode
+        if (/^\s*<\s*(iframe|script|style|noscript)\b/i.test(clean) || /(tw_pid_src|order_quantity=|googletagmanager)/i.test(clean)) {
+          recordAdBlocked("raw-html/script");
+          return "";
+        }
+        const lineCount = clean.split("\n").length;
+        if (state.codeMode === "hide") {
+          recordAdBlocked("code-snippet");
+          return "";
+        }
+        if (state.codeMode === "collapse") {
+          const title = labelHint ? `Code Snippet — ${labelHint} (${lineCount} lines)` : `Code Snippet (${lineCount} line${lineCount === 1 ? "" : "s"})`;
+          return `
+            <details class="pure-dropdown pure-code-dropdown">
+              <summary>${escapeHtml(title)}</summary>
+              <pre class="pure-code-block"><code>${sanitizeText(clean)}</code></pre>
+            </details>`;
+        }
+        return `<pre class="pure-code-block"><code>${sanitizeText(clean)}</code></pre>`;
+      }
+
+      function buildSectionJumpBar(sections, opts = {}) {
+        const pills = [];
+        if (opts.articleAnchor) {
+          pills.push(`<button type="button" class="pure-jump-pill" data-pure-jump="${escapeHtml(opts.articleAnchor)}">&darr; Main Content</button>`);
+        }
+        if (opts.repliesAnchor) {
+          pills.push(`<button type="button" class="pure-jump-pill" data-pure-jump="${escapeHtml(opts.repliesAnchor)}">&darr; Replies${opts.replyCount ? ` (${opts.replyCount})` : ""}</button>`);
+        }
+        if (Array.isArray(sections) && sections.length >= 2) {
+          const optsHtml = sections.slice(0, 35).map(s =>
+            `<option value="${escapeHtml(s.id)}">${escapeHtml(s.label.slice(0, 60))}</option>`
+          ).join("");
+          pills.push(`
+            <select class="pure-select" data-pure-jump-select="1" style="padding:4px 10px;font-size:12px;" aria-label="Jump to section">
+              <option value="">Jump to section (${sections.length})...</option>
+              ${optsHtml}
+            </select>`);
+        }
+        return pills.length ? `<div class="pure-jump-bar">${pills.join("")}</div>` : "";
+      }
+
+      // Parse fetched HTML into an isolated DOM, strip scripts/forms/ads/media/code clutter, consolidate nav/link lists into dropdowns, and add section dividers
+      function sanitizeHtmlContent(rawHtml, baseUrl, opts = {}) {
         const parser = new DOMParser();
         const doc = parser.parseFromString(rawHtml || "", "text/html");
 
-        doc.querySelectorAll("script, style, link, meta, noscript, iframe, object, embed, canvas, svg, form, input, button, textarea, base").forEach(el => {
+        doc.querySelectorAll("script, style, link, meta, noscript, iframe, object, embed, canvas, svg, form, input, button, textarea, base, template").forEach(el => {
           const tag = el.tagName.toLowerCase();
           if (tag === "iframe" || tag === "svg" || tag === "canvas") {
             recordMediaBlocked(tag);
@@ -1647,13 +1955,58 @@
           el.remove();
         });
 
-        doc.querySelectorAll("img, video, audio, picture, source, figure").forEach(el => {
-          const label = el.getAttribute("alt") || el.tagName.toLowerCase();
-          recordMediaBlocked(label);
-          if (state.mediaMode === "placeholder") {
+        // For full external HTML pages (not Wikipedia API fragments), prefer <article> / <main> and fold header/nav links into a dropdown
+        let rootEl = doc.body;
+        const collectedNavLinks = [];
+        if (opts.extractMain) {
+          doc.querySelectorAll("header a[href], nav a[href]").forEach(a => {
+            const label = (a.textContent || "").replace(/\s+/g, " ").trim();
+            const href = a.getAttribute("href") || "";
+            if (!label || label.length > 42 || !href || href.startsWith("#") || /^\s*javascript:/i.test(href)) return;
+            try {
+              const resolved = new URL(href, baseUrl).href;
+              if (!collectedNavLinks.some(l => l.href === resolved)) {
+                collectedNavLinks.push({ label, href: resolved });
+              }
+            } catch (e) {}
+          });
+          const mainCandidate = doc.querySelector("article, main, [role='main'], .post-content, .article-body, .entry-content");
+          if (mainCandidate && (mainCandidate.textContent || "").trim().length > 260) {
+            rootEl = mainCandidate;
+          } else {
+            doc.querySelectorAll("header, nav, footer").forEach(el => el.remove());
+          }
+        }
+
+        // Handle code blocks (<pre>, syntax-highlighted divs) according to state.codeMode
+        rootEl.querySelectorAll("pre, .mw-highlight, .highlight").forEach(el => {
+          const rawCode = (el.textContent || "").trim();
+          if (!rawCode) {
+            el.remove();
+            return;
+          }
+          const replacementHtml = renderCodeSnippetHtml(rawCode);
+          if (!replacementHtml) {
+            el.remove();
+          } else {
+            const holder = doc.createElement("div");
+            holder.innerHTML = replacementHtml;
+            el.replaceWith(...Array.from(holder.childNodes));
+          }
+        });
+
+        // Strip tiny decorative icons and replace substantive media according to state.mediaMode
+        rootEl.querySelectorAll("img, video, audio, picture, source, figure").forEach(el => {
+          const tag = el.tagName.toLowerCase();
+          const alt = (el.getAttribute("alt") || "").trim();
+          const w = Number(el.getAttribute("width")) || 0;
+          const h = Number(el.getAttribute("height")) || 0;
+          const isTinyIcon = tag === "img" && ((w > 0 && w <= 32) || (h > 0 && h <= 32) || (!alt && el.closest("a, td, th, li")));
+          recordMediaBlocked(alt || tag);
+          if (state.mediaMode === "placeholder" && !isTinyIcon && !el.closest("a")) {
             const span = doc.createElement("span");
             span.className = "stripped-media-tag";
-            span.textContent = `[Media Blocked: ${label.slice(0, 40)}]`;
+            span.textContent = `[Media Blocked: ${(alt || tag).slice(0, 40)}]`;
             el.replaceWith(span);
           } else {
             el.remove();
@@ -1661,7 +2014,7 @@
         });
 
         const forbiddenAttrs = new Set(["style", "formaction", "srcdoc", "xlink:href", "ping", "srcset", "action", "poster"]);
-        doc.querySelectorAll("*").forEach(el => {
+        rootEl.querySelectorAll("*").forEach(el => {
           const rawStyle = el.getAttribute("style") || "";
           if (/background(-image)?\s*:[^;]*url\s*\(/i.test(rawStyle)) {
             recordMediaBlocked("css-background-image");
@@ -1674,20 +2027,8 @@
           });
         });
 
-        doc.querySelectorAll("header, nav").forEach(el => {
-          el.classList.add("rendered-site-header");
-        });
-
-        doc.querySelectorAll("select").forEach(sel => {
-          sel.classList.add("pure-select");
-          sel.setAttribute("data-pure-select", "1");
-        });
-
-        doc.querySelectorAll("details").forEach(det => {
-          det.classList.add("pure-dropdown");
-        });
-
-        doc.querySelectorAll("a[href]").forEach(a => {
+        // Rewrite links safely before collapsing link lists
+        rootEl.querySelectorAll("a[href]").forEach(a => {
           const href = a.getAttribute("href");
           if (!href || href.startsWith("#") || /^\s*(javascript|data|vbscript):/i.test(href)) {
             a.removeAttribute("href");
@@ -1704,7 +2045,88 @@
           }
         });
 
-        const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, null);
+        // Consolidate Wikipedia navboxes, references, category lists, and heavy <nav> blocks into dropdowns
+        rootEl.querySelectorAll("nav, .navbox, .vertical-navbox, .reflist, .mw-references-wrap, .catlinks, #catlinks").forEach(el => {
+          if (el.closest("details")) return;
+          const isRef = el.classList.contains("reflist") || el.classList.contains("mw-references-wrap");
+          const isCat = el.classList.contains("catlinks") || el.id === "catlinks";
+          const linkCount = el.querySelectorAll("a[data-pure-link]").length;
+          const itemCount = el.querySelectorAll("li").length;
+          const label = isRef
+            ? `References (${itemCount || linkCount})`
+            : (isCat ? `Categories (${linkCount})` : `Related Links & Navigation (${linkCount || itemCount})`);
+          const det = doc.createElement("details");
+          det.className = "pure-dropdown";
+          const sum = doc.createElement("summary");
+          sum.textContent = label;
+          det.appendChild(sum);
+          const clone = el.cloneNode(true);
+          det.appendChild(clone);
+          el.replaceWith(det);
+        });
+
+        // Consolidate long link-heavy <ul>/<ol> lists (5+ short link items) into neat closed dropdowns
+        rootEl.querySelectorAll("ul, ol").forEach(listEl => {
+          if (listEl.closest("details, table")) return;
+          const items = Array.from(listEl.children).filter(c => c.tagName === "LI");
+          if (items.length < 5) return;
+          const linkItems = items.filter(li => {
+            const a = li.querySelector("a[data-pure-link]");
+            const txt = (li.textContent || "").trim();
+            return a && txt.length <= 95;
+          });
+          if (linkItems.length >= Math.max(4, Math.floor(items.length * 0.72))) {
+            const prevHeading = listEl.previousElementSibling && /^H[2-5]$/.test(listEl.previousElementSibling.tagName)
+              ? (listEl.previousElementSibling.textContent || "").trim()
+              : "Links & Topics";
+            const det = doc.createElement("details");
+            det.className = "pure-dropdown";
+            const sum = doc.createElement("summary");
+            sum.textContent = `${prevHeading} (${items.length} items)`;
+            det.appendChild(sum);
+            det.appendChild(listEl.cloneNode(true));
+            listEl.replaceWith(det);
+          }
+        });
+
+        rootEl.querySelectorAll("select").forEach(sel => {
+          sel.classList.add("pure-select");
+          sel.setAttribute("data-pure-select", "1");
+        });
+
+        rootEl.querySelectorAll("details").forEach(det => {
+          det.classList.add("pure-dropdown");
+        });
+
+        // Add clean transition lines (<hr class="pure-divider">) and jump anchors before major <h2> sections
+        const sections = [];
+        let secIdx = 0;
+        rootEl.querySelectorAll("h2").forEach(h2 => {
+          if (h2.closest("details")) return;
+          const label = (h2.textContent || "").replace(/\[edit[^\]]*\]/gi, "").trim();
+          if (!label) return;
+          secIdx += 1;
+          const anchorId = `pure-sec-${secIdx}`;
+          h2.setAttribute("id", anchorId);
+          sections.push({ id: anchorId, label });
+          if (secIdx > 1) {
+            const hr = doc.createElement("hr");
+            hr.className = "pure-divider";
+            h2.parentNode && h2.parentNode.insertBefore(hr, h2);
+          }
+        });
+
+        // Remove empty clutter paragraphs & privacy notices
+        rootEl.querySelectorAll("p, div").forEach(el => {
+          if (el.children.length === 0) {
+            const txt = (el.textContent || "").trim();
+            if (txt && (isAdOrClutterLine(txt) || looksLikeRawCodeOrTracking(txt))) {
+              el.remove();
+            }
+          }
+        });
+
+        const walker = doc.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
         const textNodes = [];
         let node;
         while ((node = walker.nextNode())) {
@@ -1721,7 +2143,15 @@
           }
         });
 
-        return doc.body.innerHTML;
+        const navDropdown = collectedNavLinks.length >= 3
+          ? buildSafeDropdown("Site Navigation", collectedNavLinks.slice(0, 35), "pure-nav-collapse")
+          : "";
+        const html = `${navDropdown}<div class="pure-article-body">${rootEl.innerHTML}</div>`;
+
+        if (opts.returnMeta) {
+          return { html, sections };
+        }
+        return html;
       }
 
       /* ---------------- Find in Page ---------------- */
@@ -2145,13 +2575,22 @@
         }
       }
 
-      // Render sanitized inline Markdown (images stripped, links rewritten, plus **bold**, *italic*, and `code`)
+      // Render sanitized inline Markdown cleanly (zero @@PTTOK leaks, supports quoted link titles, nested image-links, _italic_, ~~strike~~, and codeMode)
       function formatMarkdownBlock(block) {
-        let raw = decodeHtmlEntities(block.trim());
-        raw = raw.replace(/^\s*-\s*\[[ xX]\]\s*/g, "");
-        raw = raw.replace(/\[\s*\]\(https?:\/\/[^)]+\)/g, "");
+        let raw = decodeHtmlEntities(String(block || "").trim());
 
-        // Temporarily protect links and images before applying inline text styling
+        // Strip checkbox/task-list prefixes & raw javascript: pseudo-links
+        raw = raw.replace(/^\s*(?:\d+\.\s*)?[-*+]\s*\[[ xX]\]\s*/g, "");
+        raw = raw.replace(/\[([^\]]*)\]\(\s*javascript:[^)]*\)/gi, "$1");
+        raw = raw.replace(/\[\s*\]\([^)]+\)/g, "");
+        raw = raw.replace(/\[edit(?:\s*\|\s*edit source)?\]/gi, "");
+
+        // Fix concatenated author/timestamp spacing common in scraped forums (e.g. "ISNIT2 hours ago", "user2026-12-21")
+        raw = raw.replace(/([a-zA-Z])(\d+\s+(?:second|minute|hour|day|week|month|year)s?\s+ago\b)/g, "$1 \u2022 $2");
+        raw = raw.replace(/([a-zA-Z])(20\d{2}-\d{2}-\d{2}\b)/g, "$1 \u2022 $2");
+        raw = raw.replace(/(\d{2}:\d{2}:\d{2})(\d+\s+comments?\b)/gi, "$1 \u2022 $2");
+
+        // Handle image-inside-link patterns FIRST (`[![alt](imgUrl)](linkUrl "title")`) so no token nests inside another token!
         const tokens = [];
         const stash = (html) => {
           const id = `@@PTTOK${tokens.length}@@`;
@@ -2159,61 +2598,103 @@
           return id;
         };
 
-        raw = raw.replace(/!\[([^\]]*)\]\([^)]+\)/g, (_, alt) => {
-          recordMediaBlocked(alt || "image");
-          return stash(
-            state.mediaMode === "placeholder"
-              ? `<span class="stripped-media-tag">[Media Blocked: ${escapeHtml(alt || "image")}]</span>`
-              : ""
-          );
-        });
-
-        raw = raw.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, text, href) => {
-          const cleanLabel = sanitizeText(decodeHtmlEntities(text));
+        raw = raw.replace(/\[\s*!\[([^\]]*)\]\([^)]+\)\s*\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/g, (_, alt, href) => {
+          recordMediaBlocked(alt || "linked-image");
+          const cleanAlt = String(alt || "").trim();
+          // Skip purely decorative "Image 1" / avatar links
+          if (!cleanAlt || /^image\s*\d*$/i.test(cleanAlt) || /avatar|icon|logo|arrow/i.test(cleanAlt)) {
+            return "";
+          }
           const safeHref = href.replace(/"/g, "&quot;");
-          return stash(`<a href="#" data-pure-link="${safeHref}">${cleanLabel}</a>`);
+          return stash(`<a href="#" data-pure-link="${safeHref}">${sanitizeText(cleanAlt)}</a>`);
         });
 
+        // Standalone Markdown images (`![alt](url "title")`) — suppress noisy "Image N" decorative badges
+        raw = raw.replace(/!\[([^\]]*)\]\([^)]+\)/g, (_, alt) => {
+          const cleanAlt = String(alt || "").trim();
+          recordMediaBlocked(cleanAlt || "image");
+          if (state.mediaMode !== "placeholder" || !cleanAlt || /^image\s*\d*$/i.test(cleanAlt)) {
+            return "";
+          }
+          return stash(`<span class="stripped-media-tag">[Media Blocked: ${escapeHtml(cleanAlt.slice(0, 40))}]</span>`);
+        });
+
+        // Markdown links supporting optional quoted title attribute: `[label](https://... "tooltip")`
+        raw = raw.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/g, (_, text, href) => {
+          const cleanLabel = decodeHtmlEntities(text).replace(/@@PTTOK\d+@@/g, "").trim();
+          if (!cleanLabel) return "";
+          const safeHref = href.replace(/"/g, "&quot;");
+          return stash(`<a href="#" data-pure-link="${safeHref}">${sanitizeText(cleanLabel)}</a>`);
+        });
+
+        // Inline backtick code spans: hide leaked HTML/scripts always; otherwise respect state.codeMode
         raw = raw.replace(/`([^`\n]+)`/g, (_, code) => {
-          return stash(`<code class="pure-code-inline">${sanitizeText(code)}</code>`);
+          const c = String(code || "").trim();
+          if (!c || /^\s*<\s*(iframe|script|style)\b/i.test(c)) {
+            recordAdBlocked("inline-html/code");
+            return "";
+          }
+          if (state.codeMode === "hide" && (c.length > 28 || /[;{}()=<>]/.test(c))) {
+            recordAdBlocked("inline-code");
+            return "";
+          }
+          return stash(`<code class="pure-code-inline">${sanitizeText(c)}</code>`);
         });
 
         let out = sanitizeText(raw);
         out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/__([^_]+)__/g, "<strong>$1</strong>");
         out = out.replace(/(^|[^\*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
-        out = out.replace(/@@PTTOK(\d+)@@/g, (_, idx) => tokens[Number(idx)] || "");
-        return out;
+        out = out.replace(/(^|\s)_([^_\n]+)_(?=\s|[.,!?;:]|$)/g, "$1<em>$2</em>");
+        out = out.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+
+        // Expand stashed HTML tokens iteratively so NO @@PTTOK token can ever leak!
+        for (let pass = 0; pass < 3 && out.includes("@@PTTOK"); pass++) {
+          out = out.replace(/@@PTTOK(\d+)@@/g, (_, idx) => tokens[Number(idx)] || "");
+        }
+        out = out.replace(/@@PTTOK\d+@@/g, "");
+        return out.trim();
       }
 
       function extractMarkdownLinks(text) {
         const links = [];
-        const rx = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+        const rx = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/g;
         let m;
-        while ((m = rx.exec(text)) !== null) {
-          const label = decodeHtmlEntities(m[1]).trim();
+        while ((m = rx.exec(String(text || ""))) !== null) {
+          const label = decodeHtmlEntities(m[1]).replace(/!\[[^\]]*\]\([^)]+\)/g, "").trim();
           const href = m[2].trim();
-          if (label && !label.startsWith("!")) {
-            links.push({ label, href });
+          if (label && !label.startsWith("!") && !/^image\s*\d*$/i.test(label) && !/tw_pid_src|adsct|doubleclick/i.test(href)) {
+            if (!links.some(l => l.href === href && l.label === label)) {
+              links.push({ label, href });
+            }
           }
         }
         return links;
       }
 
-      function buildSafeDropdown(title, links) {
-        const cleanTitle = sanitizeText(decodeHtmlEntities(title || "Menu"));
-        const optionsHtml = links.map(l =>
-          `<option value="${escapeHtml(l.href)}">${escapeHtml(l.label)}</option>`
+      function buildSafeDropdown(title, links, extraClass = "") {
+        const deduped = [];
+        const seen = new Set();
+        for (const l of (links || [])) {
+          if (!l || !l.href || !l.label || seen.has(l.href)) continue;
+          seen.add(l.href);
+          deduped.push(l);
+        }
+        if (!deduped.length) return "";
+        const cleanTitle = sanitizeText(decodeHtmlEntities(title || "Links"));
+        const optionsHtml = deduped.map(l =>
+          `<option value="${escapeHtml(l.href)}">${escapeHtml(l.label.slice(0, 65))}</option>`
         ).join("");
-        const listHtml = links.map(l =>
-          `<a href="#" data-pure-link="${escapeHtml(l.href)}" style="display:inline-block;margin:4px 6px 4px 0;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-alt);color:var(--primary);text-decoration:none;font-size:13px;">${sanitizeText(l.label)}</a>`
+        const listHtml = deduped.slice(0, 45).map(l =>
+          `<a href="#" data-pure-link="${escapeHtml(l.href)}" style="display:inline-block;margin:4px 6px 4px 0;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--primary);text-decoration:none;font-size:13px;">${sanitizeText(l.label)}</a>`
         ).join("");
 
         return `
-          <details class="pure-dropdown">
-            <summary>${cleanTitle} (${links.length} links)</summary>
+          <details class="pure-dropdown ${extraClass}">
+            <summary>${cleanTitle} (${deduped.length} links)</summary>
             <div style="margin-top:8px;">
               <select class="pure-select" data-pure-select="1" style="margin-bottom:8px;width:100%;">
-                <option value="">Jump to an item in ${escapeHtml(title || "Menu")}...</option>
+                <option value="">Jump to an item in ${escapeHtml(title || "Links")}...</option>
                 ${optionsHtml}
               </select>
               <div style="display:flex;flex-wrap:wrap;">${listHtml}</div>
@@ -2222,10 +2703,20 @@
       }
 
       function isAdOrClutterLine(line) {
-        const trimmed = line.trim();
+        const trimmed = String(line || "").trim();
         if (!trimmed) return false;
         if (AD_LINE_PATTERNS.some(rx => rx.test(trimmed))) {
           recordAdBlocked(trimmed.slice(0, 35));
+          return true;
+        }
+        // Filter privacy preference toggle dumps (e.g., "Social Media [x] On", "Analytics [ ] Off")
+        if (/^[-*+]?\s*(?:[A-Za-z &/]{3,35})\s*\[[xX ]\]\s*(?:On|Off)\b/i.test(trimmed)) {
+          recordAdBlocked("privacy-toggle");
+          return true;
+        }
+        // Filter raw tracking query strings / pixel URLs
+        if (/(?:tw_pid_src=|order_quantity=|ads-twitter\.com|t\.co\/i\/adsct)/i.test(trimmed)) {
+          recordAdBlocked("tracking-pixel");
           return true;
         }
         return false;
@@ -2256,9 +2747,10 @@
         const cleanTitle = parseData.parse.title || pageTitle;
         setTabTitle(`${cleanTitle} — Wiki`);
 
-        const sanitizedBody = sanitizeHtmlContent(
+        const { html: sanitizedBody, sections } = sanitizeHtmlContent(
           parseData.parse.text["*"],
-          `https://en.wikipedia.org/wiki/${encodeURIComponent(cleanTitle)}`
+          `https://en.wikipedia.org/wiki/${encodeURIComponent(cleanTitle)}`,
+          { returnMeta: true }
         );
 
         const relatedDropdown = hits.length > 1
@@ -2276,8 +2768,247 @@
               <a href="#" data-pure-link="pure://home">Search Home</a>
               ${relatedDropdown}
             </div>
+            ${buildSectionJumpBar(sections)}
           </div>
           <div class="card">${sanitizedBody}</div>`;
+      }
+
+      // --- Native Structured Forum Readers (Hacker News & Reddit) ---
+      function formatRelativeTimeUnix(unixSec) {
+        if (!unixSec) return "";
+        const diffSec = Math.max(0, Math.floor(Date.now() / 1000 - unixSec));
+        if (diffSec < 60) return `${diffSec}s ago`;
+        if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+        if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+        return `${Math.floor(diffSec / 86400)}d ago`;
+      }
+
+      function renderNestedCommentTree(children, depth = 0, maxCount = { n: 0 }) {
+        if (!Array.isArray(children) || !children.length || maxCount.n >= 90) return "";
+        const clampedDepth = Math.min(3, depth);
+        const out = [];
+        for (const c of children) {
+          if (maxCount.n >= 90) break;
+          if (!c || (!c.text && !c.body)) continue;
+          maxCount.n += 1;
+          const author = c.author || "anonymous";
+          const when = c.created_at_i ? formatRelativeTimeUnix(c.created_at_i) : (c.created_utc ? formatRelativeTimeUnix(c.created_utc) : "");
+          const scoreTxt = typeof c.score === "number" ? ` &bull; ${c.score} pts` : "";
+          const bodyHtml = c.isHtml
+            ? sanitizeHtmlContent(c.text || "", "https://news.ycombinator.com")
+            : renderMarkdownDocument(c.body || "", { skipNavCollapse: true }).html;
+          if (!bodyHtml.replace(/<[^>]*>/g, "").trim()) continue;
+          const nestedHtml = renderNestedCommentTree(c.children || [], depth + 1, maxCount);
+          const childCount = Array.isArray(c.children) ? c.children.filter(x => x && (x.text || x.body)).length : 0;
+          const repliesBlock = nestedHtml
+            ? (depth >= 2 && childCount > 0
+                ? `<details class="pure-dropdown" style="margin-top:8px;"><summary>View ${childCount} nested repl${childCount === 1 ? "y" : "ies"}</summary>${nestedHtml}</details>`
+                : nestedHtml)
+            : "";
+
+          out.push(`
+            <div class="pure-comment-card pure-depth-${clampedDepth}">
+              <div class="pure-comment-meta">
+                <span class="pure-comment-author">${sanitizeText(author)}</span>
+                ${when ? `<span>&bull; ${escapeHtml(when)}</span>` : ""}
+                ${scoreTxt}
+                ${depth === 0 ? `<span class="pure-role-pill reply" style="margin:0 0 0 auto;">Reply</span>` : ""}
+              </div>
+              <div class="pure-comment-body">${bodyHtml}</div>
+              ${repliesBlock}
+            </div>`);
+        }
+        return out.join("");
+      }
+
+      async function fetchHackerNewsPage(articleUrl) {
+        const urlObj = new URL(articleUrl);
+        const itemId = urlObj.searchParams.get("id");
+
+        // 1. HN Discussion Thread -> Structured OP Card + Nested Replies Tree (via Algolia HN CORS API)
+        if (itemId && /^\d+$/.test(itemId)) {
+          const res = await fetchWithTimeout(`https://hn.algolia.com/api/v1/items/${encodeURIComponent(itemId)}`, 9000);
+          if (!res.ok) throw new Error("HN item status " + res.status);
+          const item = await res.json();
+          const title = item.title || "Hacker News Thread";
+          setTabTitle(`${title.slice(0, 32)} — HN`);
+
+          const normalizeHnKids = (arr) => (arr || [])
+            .filter(k => k && k.text)
+            .map(k => ({
+              author: k.author || "user",
+              created_at_i: k.created_at_i,
+              text: k.text,
+              isHtml: true,
+              children: normalizeHnKids(k.children)
+            }));
+
+          const kids = normalizeHnKids(item.children);
+          const opTextHtml = item.text ? sanitizeHtmlContent(item.text, articleUrl) : "";
+          const commentsHtml = renderNestedCommentTree(kids, 0, { n: 0 });
+          const totalReplies = kids.length;
+
+          return `
+            <div class="rendered-site-header">
+              <h1>${sanitizeText(title)}</h1>
+              <div class="meta-line">Hacker News &bull; by <strong>${sanitizeText(item.author || "user")}</strong> &bull; ${item.points || 0} points &bull; ${formatRelativeTimeUnix(item.created_at_i)}</div>
+              <div class="rendered-nav-links">
+                <a href="#" data-pure-link="https://news.ycombinator.com">&larr; HN Front Page</a>
+                ${item.url ? `<a href="#" data-pure-link="${escapeHtml(item.url)}">Read Linked Article &rarr;</a>` : ""}
+                <a href="#" data-pure-link="pure://home">Search Home</a>
+              </div>
+              ${buildSectionJumpBar([], { repliesAnchor: totalReplies ? "pure-replies" : "" , replyCount: totalReplies })}
+            </div>
+            <div class="card">
+              <div class="pure-op-card">
+                <div class="pure-role-pill">Original Post</div>
+                <h2 style="margin:0 0 6px;font-size:18px;">${sanitizeText(title)}</h2>
+                ${item.url ? `<div class="meta-line" style="margin-bottom:8px;"><a href="#" data-pure-link="${escapeHtml(item.url)}">${escapeHtml(item.url)}</a></div>` : ""}
+                ${opTextHtml || `<p class="meta-line" style="margin:0;">Tap "Read Linked Article" above to open the source article, or read the discussion below.</p>`}
+              </div>
+              <div id="pure-replies" class="pure-section-break">Discussion &amp; Replies (${totalReplies} top-level)</div>
+              ${commentsHtml || `<p class="meta-line">No comments yet.</p>`}
+            </div>`;
+        }
+
+        // 2. HN Front Page -> Clean Story Cards with Transition Lines & Comment Links
+        const listRes = await fetchWithTimeout("https://hacker-news.firebaseio.com/v0/topstories.json", 9000);
+        if (!listRes.ok) throw new Error("HN frontpage status " + listRes.status);
+        const ids = (await listRes.json() || []).slice(0, 28);
+        const stories = (await Promise.all(
+          ids.map(id =>
+            fetchWithTimeout(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, 7000)
+              .then(r => r.ok ? r.json() : null)
+              .catch(() => null)
+          )
+        )).filter(s => s && s.title);
+
+        setTabTitle("Hacker News");
+        const itemsHtml = stories.map((s, idx) => {
+          const threadUrl = `https://news.ycombinator.com/item?id=${s.id}`;
+          const targetUrl = s.url || threadUrl;
+          let domain = "news.ycombinator.com";
+          try { if (s.url) domain = new URL(s.url).hostname.replace(/^www\./, ""); } catch (e) {}
+          const commentCount = Number(s.descendants) || 0;
+          return `
+            <div class="pure-feed-item">
+              <a class="article-link" href="#" data-pure-link="${escapeHtml(targetUrl)}">${idx + 1}. ${sanitizeText(s.title)}</a>
+              <div class="pure-feed-actions">
+                <span>${escapeHtml(domain)}</span>
+                <span>&bull; ${s.score || 0} pts</span>
+                <span>&bull; by ${sanitizeText(s.by || "user")}</span>
+                <span>&bull; ${formatRelativeTimeUnix(s.time)}</span>
+                <span>&bull;</span>
+                <a href="#" data-pure-link="${escapeHtml(threadUrl)}">${commentCount} comment${commentCount === 1 ? "" : "s"} &rarr;</a>
+              </div>
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="rendered-site-header">
+            <h1>Hacker News — Clean Reader</h1>
+            <div class="meta-line">Direct CORS API &bull; Structured stories &amp; threaded comments</div>
+            <div class="rendered-nav-links">
+              <a href="#" data-pure-link="pure://home">Search Home</a>
+              <a href="#" data-pure-link="https://lobste.rs">Lobsters</a>
+            </div>
+          </div>
+          <div class="card">${itemsHtml}</div>`;
+      }
+
+      async function fetchRedditPage(articleUrl) {
+        const cleanUrl = articleUrl
+          .replace(/^https?:\/\/(?:old\.|www\.|m\.)?reddit\.com/i, "https://www.reddit.com")
+          .replace(/\/+$/, "");
+        const jsonUrl = `${cleanUrl.split("?")[0]}.json?limit=25&raw_json=1`;
+
+        const res = await fetchWithTimeout(jsonUrl, 8500);
+        if (!res.ok) throw new Error("Reddit JSON status " + res.status);
+        const data = await res.json();
+
+        // Thread view returns [postListing, commentListing]
+        if (Array.isArray(data) && data.length >= 2) {
+          const post = data[0]?.data?.children?.[0]?.data;
+          if (!post) throw new Error("Missing Reddit post");
+          const sub = post.subreddit_name_prefixed || "r/reddit";
+          setTabTitle(`${(post.title || "Thread").slice(0, 30)} — ${sub}`);
+
+          const extractComments = (listing) => {
+            const arr = listing?.data?.children || [];
+            return arr
+              .filter(c => c && c.kind === "t1" && c.data && c.data.body && c.data.body !== "[deleted]" && c.data.body !== "[removed]")
+              .map(c => ({
+                author: c.data.author || "user",
+                created_utc: c.data.created_utc,
+                score: c.data.score,
+                body: c.data.body,
+                isHtml: false,
+                children: c.data.replies && typeof c.data.replies === "object" ? extractComments(c.data.replies) : []
+              }));
+          };
+
+          const comments = extractComments(data[1]);
+          const opBody = post.selftext ? renderMarkdownDocument(post.selftext, { skipNavCollapse: true }).html : "";
+          const commentsHtml = renderNestedCommentTree(comments, 0, { n: 0 });
+          const externalLink = post.url && !/reddit\.com/i.test(post.url) ? post.url : "";
+
+          return `
+            <div class="rendered-site-header">
+              <h1>${sanitizeText(post.title || "Reddit Thread")}</h1>
+              <div class="meta-line">${escapeHtml(sub)} &bull; by u/${sanitizeText(post.author || "user")} &bull; ${post.score || 0} pts &bull; ${formatRelativeTimeUnix(post.created_utc)}</div>
+              <div class="rendered-nav-links">
+                <a href="#" data-pure-link="https://www.reddit.com/${escapeHtml(sub)}">&larr; Back to ${escapeHtml(sub)}</a>
+                ${externalLink ? `<a href="#" data-pure-link="${escapeHtml(externalLink)}">Open Linked Article &rarr;</a>` : ""}
+                <a href="#" data-pure-link="pure://home">Search Home</a>
+              </div>
+              ${buildSectionJumpBar([], { repliesAnchor: comments.length ? "pure-replies" : "", replyCount: comments.length })}
+            </div>
+            <div class="card">
+              <div class="pure-op-card">
+                <div class="pure-role-pill">Original Post</div>
+                <h2 style="margin:0 0 8px;font-size:18px;">${sanitizeText(post.title || "")}</h2>
+                ${opBody || `<p class="meta-line" style="margin:0;">${externalLink ? "External link post — tap Open Linked Article above or read the discussion below." : "No body text."}</p>`}
+              </div>
+              <div id="pure-replies" class="pure-section-break">Comments &amp; Replies (${comments.length} top-level)</div>
+              ${commentsHtml || `<p class="meta-line">No readable comments found.</p>`}
+            </div>`;
+        }
+
+        // Subreddit / Feed listing
+        const posts = (data?.data?.children || [])
+          .map(c => c && c.data)
+          .filter(p => p && p.title && !p.over_18);
+        if (!posts.length) throw new Error("Empty Reddit feed");
+
+        const subTitle = posts[0].subreddit_name_prefixed || "Reddit";
+        setTabTitle(`${subTitle} — Clean`);
+
+        const itemsHtml = posts.map(p => {
+          const threadUrl = `https://www.reddit.com${p.permalink}`;
+          const preview = p.selftext ? sanitizeText(p.selftext.slice(0, 180)) + (p.selftext.length > 180 ? "..." : "") : "";
+          return `
+            <div class="pure-feed-item">
+              <a class="article-link" href="#" data-pure-link="${escapeHtml(threadUrl)}">${sanitizeText(p.title)}</a>
+              <div class="pure-feed-actions">
+                <span>${p.score || 0} pts</span>
+                <span>&bull; u/${sanitizeText(p.author || "user")}</span>
+                <span>&bull; ${formatRelativeTimeUnix(p.created_utc)}</span>
+                <span>&bull;</span>
+                <a href="#" data-pure-link="${escapeHtml(threadUrl)}">${p.num_comments || 0} comments &rarr;</a>
+              </div>
+              ${preview ? `<p style="margin:6px 0 0;font-size:14px;color:var(--text-muted);">${preview}</p>` : ""}
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="rendered-site-header">
+            <h1>${escapeHtml(subTitle)} — Clean Forum</h1>
+            <div class="meta-line">Direct JSON Feed &bull; NSFW posts, images, and clutter stripped</div>
+            <div class="rendered-nav-links">
+              <a href="#" data-pure-link="pure://home">Search Home</a>
+            </div>
+          </div>
+          <div class="card">${itemsHtml}</div>`;
       }
 
       // Parse raw RSS/Atom XML into normalized headline items without loading remote images
@@ -2293,7 +3024,7 @@
         }));
       }
 
-      // Load curated news/deal homepages via Custom Worker -> rss2json -> AllOrigins XML -> Article reader fallback
+      // Load curated news/deal/tech homepages via Custom Worker -> rss2json -> AllOrigins XML -> Article reader fallback
       async function fetchSiteViaRss(domainOrUrl) {
         const host = domainOrUrl.replace(/^https?:\/\//i, "").split("/")[0].replace(/^www\./i, "").toLowerCase();
 
@@ -2304,6 +3035,11 @@
           "bbc.com": "https://feeds.bbci.co.uk/news/rss.xml",
           "bbc.co.uk": "https://feeds.bbci.co.uk/news/rss.xml",
           "nytimes.com": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
+          "theguardian.com": "https://www.theguardian.com/us/rss",
+          "espn.com": "https://www.espn.com/espn/rss/news",
+          "arstechnica.com": "https://feeds.arstechnica.com/arstechnica/index",
+          "apnews.com": "https://feedx.net/rss/ap.xml",
+          "lobste.rs": "https://lobste.rs/rss",
           "slickdeals.net": "https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1"
         };
 
@@ -2355,17 +3091,15 @@
         const itemsHtml = items.map(item => {
           recordMediaBlocked("article-thumbnail");
           const cleanHeadline = sanitizeText(decodeHtmlEntities(item.title || "Untitled Story"));
-          // Safe DOMParser text extraction prevents hidden <img> network loads inside RSS descriptions
           const plainDesc = htmlToPlainTextSafe(item.description || "");
           const cleanDesc = sanitizeText(plainDesc || "Tap headline to read text version.");
           const pubDate = item.pubDate ? escapeHtml(item.pubDate) : "Latest";
 
           return `
             <div class="article-item">
-              ${state.mediaMode === "placeholder" ? '<span class="stripped-media-tag">[Media Blocked: article-thumbnail]</span>' : ''}
               <a class="article-link" href="#" data-pure-link="${escapeHtml(item.link || "#")}">${cleanHeadline}</a>
               <div class="meta-line">${escapeHtml(host)} &bull; ${pubDate}</div>
-              <p>${cleanDesc}</p>
+              <p style="margin:6px 0 0;">${cleanDesc}</p>
             </div>`;
         }).join("");
 
@@ -2375,19 +3109,48 @@
             <div class="meta-line">Direct HTTPS Feed &bull; Images, videos, ads, and trackers stripped</div>
             <div class="rendered-nav-links">
               <a href="#" data-pure-link="pure://home">Search Home</a>
-              <a href="#" data-pure-link="foxnews.com">Fox News</a>
-              <a href="#" data-pure-link="slickdeals.net">Slickdeals</a>
               <a href="#" data-pure-link="npr.org">NPR</a>
+              <a href="#" data-pure-link="bbc.com">BBC</a>
+              <a href="#" data-pure-link="theguardian.com">Guardian</a>
+              <a href="#" data-pure-link="espn.com">ESPN</a>
             </div>
           </div>
           <div class="card">${itemsHtml}</div>`;
       }
 
-      // Render multi-block Markdown (fenced code blocks, headings, lists, blockquotes, paragraphs, and safe nav dropdowns)
-      function renderMarkdownDocument(markdown) {
+      // Render multi-block Markdown cleanly: strips Jina headers & privacy/signup walls, hides/collapses code snippets,
+      // consolidates pre-content nav & long link lists into dropdowns, adds transition dividers, and structures forums/articles!
+      function renderMarkdownDocument(markdown, opts = {}) {
+        const rawLines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
+        let extractedTitle = "";
+        let extractedPublished = "";
+
+        // 1. Strip r.jina.ai metadata preamble (`Title:`, `URL Source:`, `Published Time:`, `Warning:`, `Markdown Content:`)
+        let startIdx = 0;
+        for (let i = 0; i < Math.min(18, rawLines.length); i++) {
+          const l = rawLines[i].trim();
+          if (/^Title:\s*(.*)$/i.test(l)) {
+            extractedTitle = l.replace(/^Title:\s*/i, "").trim();
+            startIdx = i + 1;
+          } else if (/^URL Source:\s*/i.test(l) || /^Warning:\s*/i.test(l)) {
+            startIdx = i + 1;
+          } else if (/^Published Time:\s*(.*)$/i.test(l)) {
+            extractedPublished = l.replace(/^Published Time:\s*/i, "").trim();
+            startIdx = i + 1;
+          } else if (/^Markdown Content:\s*$/i.test(l)) {
+            startIdx = i + 1;
+            break;
+          } else if (l === "" && startIdx > 0) {
+            startIdx = i + 1;
+          } else if (startIdx > 0 && l !== "") {
+            break;
+          }
+        }
+
+        const lines = rawLines.slice(startIdx);
         const blocks = [];
-        const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
         let inCode = false;
+        let codeLang = "";
         let codeBuf = [];
         let paraBuf = [];
 
@@ -2398,51 +3161,177 @@
           }
         };
 
-        for (const line of lines) {
-          if (line.trim().startsWith("```")) {
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const tLine = line.trim();
+
+          if (tLine.startsWith("```")) {
             if (inCode) {
-              blocks.push({ type: "code", content: codeBuf.join("\n") });
+              blocks.push({ type: "code", lang: codeLang, content: codeBuf.join("\n") });
               codeBuf = [];
+              codeLang = "";
               inCode = false;
             } else {
               flushPara();
+              codeLang = tLine.slice(3).trim();
               inCode = true;
             }
             continue;
           }
           if (inCode) {
             codeBuf.push(line);
-          } else if (line.trim() === "") {
+            continue;
+          }
+          // Setext headings (`Heading\n====` or `Heading\n----`)
+          if (paraBuf.length === 1 && (/^={3,}\s*$/.test(tLine) || /^-{3,}\s*$/.test(tLine))) {
+            const headingText = paraBuf.pop().trim();
+            const level = tLine.startsWith("=") ? 1 : 2;
+            blocks.push({ type: "heading", level, content: headingText });
+            continue;
+          }
+          // Explicit horizontal rule (`---`, `***`, `___`)
+          if (/^(?:---+|\*\*\*+|___+)\s*$/.test(tLine)) {
+            flushPara();
+            blocks.push({ type: "hr" });
+            continue;
+          }
+          // Single-line ATX heading (`#` through `######`)
+          const atxMatch = tLine.match(/^(#{1,6})\s+(.+)$/);
+          if (atxMatch) {
+            flushPara();
+            blocks.push({ type: "heading", level: atxMatch[1].length, content: atxMatch[2].trim() });
+            continue;
+          }
+          if (tLine === "") {
             flushPara();
           } else {
             paraBuf.push(line);
           }
         }
-        if (inCode && codeBuf.length) blocks.push({ type: "code", content: codeBuf.join("\n") });
+        if (inCode && codeBuf.length) blocks.push({ type: "code", lang: codeLang, content: codeBuf.join("\n") });
         flushPara();
 
+        const isForumUrl = opts.url && /(\/questions\/\d+|\/s\/[a-z0-9]+|\/comments\/|\/thread|\/topic|\/t\/|\/item\?id=)/i.test(opts.url);
+        const preContentNavLinks = [];
+        let seenMainContent = Boolean(opts.skipNavCollapse);
+        let inRepliesSection = false;
+        let opOpened = false;
+        let opClosed = false;
+        let replyCount = 0;
+
         const outputParts = [];
+        const sections = [];
+        let secIdx = 0;
         let pendingMenuTitle = null;
 
+        const startOpIfForum = () => {
+          if (isForumUrl && !opOpened) {
+            opOpened = true;
+            outputParts.push(`<div class="pure-op-card"><div class="pure-role-pill">Post / Question</div>`);
+          }
+        };
+
+        const closeOpIfOpen = () => {
+          if (opOpened && !opClosed) {
+            opClosed = true;
+            outputParts.push(`</div>`);
+          }
+        };
+
         for (const blk of blocks) {
+          if (blk.type === "hr") {
+            if (seenMainContent) {
+              outputParts.push(`<hr class="pure-divider" />`);
+            }
+            continue;
+          }
+
           if (blk.type === "code") {
-            outputParts.push(`<pre class="pure-code-block"><code>${sanitizeText(blk.content)}</code></pre>`);
+            if (!seenMainContent && looksLikeRawCodeOrTracking(blk.content)) {
+              recordAdBlocked("pre-content-code");
+              continue;
+            }
+            const codeHtml = renderCodeSnippetHtml(blk.content, blk.lang);
+            if (codeHtml) outputParts.push(codeHtml);
+            continue;
+          }
+
+          if (blk.type === "heading") {
+            const hClean = blk.content.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+            if (!hClean || isAdOrClutterLine(hClean)) continue;
+
+            // Detect forum Answers / Comments section headers
+            if (isForumUrl && /^(?:\d+\s+)?(?:answers?|comments?|replies|discussion|responses)\b/i.test(hClean)) {
+              closeOpIfOpen();
+              seenMainContent = true;
+              inRepliesSection = true;
+              outputParts.push(`<div id="pure-replies" class="pure-section-break">${sanitizeText(hClean)}</div>`);
+              continue;
+            }
+
+            // Skip short menu/site-name headings before main content starts
+            if (!seenMainContent && blk.level >= 3 && hClean.length < 28) {
+              pendingMenuTitle = hClean;
+              continue;
+            }
+
+            seenMainContent = true;
+            startOpIfForum();
+            const tag = blk.level === 1 ? "h2" : (blk.level === 2 ? "h2" : (blk.level === 3 ? "h3" : "h4"));
+            if (blk.level <= 2 && !inRepliesSection) {
+              secIdx += 1;
+              const anchorId = `pure-sec-${secIdx}`;
+              sections.push({ id: anchorId, label: hClean });
+              if (secIdx > 1) outputParts.push(`<hr class="pure-divider" />`);
+              outputParts.push(`<${tag} id="${anchorId}">${formatMarkdownBlock(blk.content)}</${tag}>`);
+            } else {
+              outputParts.push(`<${tag}>${formatMarkdownBlock(blk.content)}</${tag}>`);
+            }
             continue;
           }
 
           const trimmed = blk.content;
-          if (!trimmed || isAdOrClutterLine(trimmed)) continue;
+          if (!trimmed || isAdOrClutterLine(trimmed) || looksLikeRawCodeOrTracking(trimmed)) continue;
 
-          const titleOnlyMatch = trimmed.match(/^\*\s*([A-Za-z0-9 &/'-]{2,35})$/);
-          if (titleOnlyMatch && !/\]\(http/.test(trimmed)) {
-            pendingMenuTitle = titleOnlyMatch[1].trim();
+          // Filter multi-line Ethyca / Cookie / Signup blocks if >50% of lines are clutter
+          const subLines = trimmed.split("\n").map(l => l.trim()).filter(Boolean);
+          const clutterHits = subLines.filter(l => isAdOrClutterLine(l)).length;
+          if (subLines.length >= 2 && clutterHits / subLines.length >= 0.5) {
+            recordAdBlocked("boilerplate-block");
             continue;
           }
 
           const links = extractMarkdownLinks(trimmed);
-          const asteriskCount = (trimmed.match(/\*\s*\[/g) || []).length;
-          if (links.length >= 4 && (asteriskCount >= 2 || pendingMenuTitle)) {
-            outputParts.push(buildSafeDropdown(pendingMenuTitle || "Menu", links));
+          const plainWithoutLinks = trimmed
+            .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, "")
+            .replace(/[-*+#>\d.\s|•·/]+/g, "")
+            .trim();
+          const isLinkHeavyBlock = links.length >= 3 && plainWithoutLinks.length < Math.max(35, links.length * 10);
+
+          // Before main article/post starts, fold navigation links into ONE top dropdown instead of dumping menus above content
+          if (!seenMainContent) {
+            if (isLinkHeavyBlock || (links.length >= 1 && plainWithoutLinks.length < 25)) {
+              preContentNavLinks.push(...links);
+              continue;
+            }
+            // Short standalone label before a menu
+            if (subLines.length === 1 && trimmed.length < 35 && !/[.!?]$/.test(trimmed)) {
+              pendingMenuTitle = trimmed.replace(/^[-*+]+\s*/, "");
+              continue;
+            }
+            // Substantive prose starts here -> mark main content begun!
+            if (trimmed.length >= 55) {
+              seenMainContent = true;
+              startOpIfForum();
+            } else {
+              continue;
+            }
+          }
+
+          // Consolidate link-heavy lists / tag clouds / related links into sleek closed dropdowns
+          if (isLinkHeavyBlock && links.length >= 4) {
+            outputParts.push(buildSafeDropdown(pendingMenuTitle || "Related Links & Topics", links));
             pendingMenuTitle = null;
             continue;
           }
@@ -2452,8 +3341,6 @@
             pendingMenuTitle = null;
           }
 
-          const subLines = trimmed.split("\n").map(l => l.trim()).filter(Boolean);
-
           // Blockquotes
           if (subLines.every(l => l.startsWith(">"))) {
             const quoteText = subLines.map(l => l.replace(/^>\s?/, "")).join(" ");
@@ -2461,58 +3348,128 @@
             continue;
           }
 
-          // Unordered bullet lists
-          if (subLines.length >= 1 && subLines.every(l => /^[-*+]\s+/.test(l))) {
-            const liHtml = subLines
-              .map(l => `<li>${formatMarkdownBlock(l.replace(/^[-*+]\s+/, ""))}</li>`)
-              .join("");
-            outputParts.push(`<ul class="pure-list">${liHtml}</ul>`);
-            continue;
-          }
+          // Unordered or ordered lists: collapse long short-item lists (6+ items) or link-lists (4+ links) into dropdowns
+          const isUl = subLines.length >= 1 && subLines.every(l => /^[-*+]\s+/.test(l));
+          const isOl = subLines.length >= 1 && subLines.every(l => /^\d+\.\s+/.test(l));
+          if (isUl || isOl) {
+            const cleanItems = subLines
+              .map(l => l.replace(isUl ? /^[-*+]\s+/ : /^\d+\.\s+/, "").trim())
+              .filter(l => l && !isAdOrClutterLine(l));
+            if (!cleanItems.length) continue;
 
-          // Ordered numbered lists
-          if (subLines.length >= 1 && subLines.every(l => /^\d+\.\s+/.test(l))) {
-            const liHtml = subLines
-              .map(l => `<li>${formatMarkdownBlock(l.replace(/^\d+\.\s+/, ""))}</li>`)
-              .join("");
-            outputParts.push(`<ol class="pure-list">${liHtml}</ol>`);
-            continue;
-          }
+            const listLinks = extractMarkdownLinks(cleanItems.join("\n"));
+            const avgLen = cleanItems.reduce((acc, s) => acc + s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").length, 0) / cleanItems.length;
 
-          if (trimmed.startsWith("# ")) outputParts.push(`<h2>${formatMarkdownBlock(trimmed.slice(2))}</h2>`);
-          else if (trimmed.startsWith("## ")) outputParts.push(`<h3>${formatMarkdownBlock(trimmed.slice(3))}</h3>`);
-          else if (trimmed.startsWith("### ")) outputParts.push(`<h4>${formatMarkdownBlock(trimmed.slice(4))}</h4>`);
-          else {
-            const formatted = formatMarkdownBlock(trimmed);
-            if (formatted.replace(/<[^>]*>/g, "").trim()) {
-              outputParts.push(`<p>${formatted}</p>`);
+            if (listLinks.length >= 4 && avgLen <= 80) {
+              outputParts.push(buildSafeDropdown("Links & Topics", listLinks));
+              continue;
             }
+
+            const tagName = isUl ? "ul" : "ol";
+            const liHtml = cleanItems.map(item => `<li>${formatMarkdownBlock(item)}</li>`).join("");
+            if (cleanItems.length >= 7 && avgLen <= 65) {
+              outputParts.push(`
+                <details class="pure-dropdown">
+                  <summary>List (${cleanItems.length} items)</summary>
+                  <${tagName} class="pure-list" style="margin-top:8px;">${liHtml}</${tagName}>
+                </details>`);
+            } else {
+              outputParts.push(`<${tagName} class="pure-list">${liHtml}</${tagName}>`);
+            }
+            continue;
+          }
+
+          // Forum thread reply cards when inside replies section (or detected timestamped reply block)
+          const looksLikeReplyMeta = isForumUrl && (
+            inRepliesSection ||
+            /\b(?:\d+\s+(?:min|minute|hour|day|month|year)s?\s+ago|answered\s+[A-Z][a-z]{2}\s+\d+|20\d{2}-\d{2}-\d{2})\b/i.test(trimmed)
+          );
+
+          if (looksLikeReplyMeta) {
+            if (!inRepliesSection) {
+              closeOpIfOpen();
+              inRepliesSection = true;
+              outputParts.push(`<div id="pure-replies" class="pure-section-break">Discussion &amp; Replies</div>`);
+            }
+            const formattedReply = formatMarkdownBlock(trimmed);
+            if (formattedReply.replace(/<[^>]*>/g, "").trim()) {
+              replyCount += 1;
+              outputParts.push(`
+                <div class="pure-comment-card pure-depth-0">
+                  <div class="pure-comment-body"><p>${formattedReply}</p></div>
+                </div>`);
+            }
+            continue;
+          }
+
+          // Standard clean prose paragraph
+          const formatted = formatMarkdownBlock(trimmed);
+          if (formatted.replace(/<[^>]*>/g, "").trim()) {
+            outputParts.push(`<p>${formatted}</p>`);
           }
         }
 
-        return outputParts.join("");
+        closeOpIfOpen();
+
+        const navDropdown = (!opts.skipNavCollapse && preContentNavLinks.length >= 3)
+          ? buildSafeDropdown("Site Navigation", preContentNavLinks.slice(0, 40), "pure-nav-collapse")
+          : "";
+
+        return {
+          title: extractedTitle,
+          publishedTime: extractedPublished,
+          sections,
+          replyCount,
+          hasRepliesAnchor: inRepliesSection,
+          html: `${navDropdown}<div class="pure-article-body">${outputParts.join("")}</div>`
+        };
       }
 
-      // Fetch arbitrary web pages via Custom Proxy (sanitized HTML) -> r.jina.ai (Markdown) -> AllOrigins (sanitized HTML)
+      // Fetch arbitrary web pages via Native Forum Readers -> Custom Proxy -> r.jina.ai -> AllOrigins sanitized HTML
       async function fetchArticleSummary(articleUrl) {
         if (/wikipedia\.org/i.test(articleUrl)) {
           return fetchWikipediaArticle(articleUrl);
         }
+        if (/news\.ycombinator\.com/i.test(articleUrl)) {
+          try {
+            return await fetchHackerNewsPage(articleUrl);
+          } catch (e) {}
+        }
+        if (/(?:^https?:\/\/)?(?:old\.|www\.|m\.)?reddit\.com/i.test(articleUrl)) {
+          try {
+            return await fetchRedditPage(articleUrl);
+          } catch (e) {}
+        }
 
         const host = new URL(articleUrl).hostname;
         let bodyHtml = "";
+        let pageTitle = host;
+        let publishedTime = "";
+        let sections = [];
+        let hasRepliesAnchor = false;
+        let replyCount = 0;
         let sourceNote = "";
 
         // 1. Custom proxy/worker if configured
         const customUrl = buildCustomProxyUrl(articleUrl);
         if (customUrl) {
           try {
-            const res = await fetchWithTimeout(customUrl, 9000);
+            const res = await fetchWithTimeout(customUrl, 10000);
             if (res.ok) {
               const raw = await res.text();
-              bodyHtml = /<html|<body|<p\b|<div\b/i.test(raw)
-                ? sanitizeHtmlContent(raw, articleUrl)
-                : renderMarkdownDocument(raw);
+              if (/<html|<body|<p\b|<div\b/i.test(raw)) {
+                const parsed = sanitizeHtmlContent(raw, articleUrl, { extractMain: true, returnMeta: true });
+                bodyHtml = parsed.html;
+                sections = parsed.sections;
+              } else {
+                const parsed = renderMarkdownDocument(raw, { url: articleUrl });
+                bodyHtml = parsed.html;
+                if (parsed.title) pageTitle = parsed.title;
+                publishedTime = parsed.publishedTime;
+                sections = parsed.sections;
+                hasRepliesAnchor = parsed.hasRepliesAnchor;
+                replyCount = parsed.replyCount;
+              }
               sourceNote = "Custom Proxy";
             }
           } catch (e) {}
@@ -2522,11 +3479,19 @@
         if (!bodyHtml) {
           try {
             const readerUrl = `https://r.jina.ai/${articleUrl}`;
-            const res = await fetchWithTimeout(readerUrl, 9000);
+            const res = await fetchWithTimeout(readerUrl, 12000);
             if (res.ok) {
               const markdown = await res.text();
-              bodyHtml = renderMarkdownDocument(markdown);
-              sourceNote = "r.jina.ai Reader";
+              const parsed = renderMarkdownDocument(markdown, { url: articleUrl });
+              if (parsed.html.replace(/<[^>]*>/g, "").trim().length > 40) {
+                bodyHtml = parsed.html;
+                if (parsed.title) pageTitle = parsed.title;
+                publishedTime = parsed.publishedTime;
+                sections = parsed.sections;
+                hasRepliesAnchor = parsed.hasRepliesAnchor;
+                replyCount = parsed.replyCount;
+                sourceNote = "r.jina.ai Reader";
+              }
             }
           } catch (e) {}
         }
@@ -2534,22 +3499,33 @@
         // 3. Fallback raw HTML proxy sanitized strictly in-browser
         if (!bodyHtml) {
           const aoUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(articleUrl)}`;
-          const res = await fetchWithTimeout(aoUrl, 9000);
+          const res = await fetchWithTimeout(aoUrl, 11000);
           if (!res.ok) throw new Error("Fallback proxy status " + res.status);
-          bodyHtml = sanitizeHtmlContent(await res.text(), articleUrl);
+          const rawHtml = await res.text();
+          const parsed = sanitizeHtmlContent(rawHtml, articleUrl, { extractMain: true, returnMeta: true });
+          bodyHtml = parsed.html;
+          sections = parsed.sections;
           sourceNote = "AllOrigins Sanitized HTML";
         }
 
-        setTabTitle(`${host}`);
+        const displayTitle = pageTitle || host;
+        setTabTitle(displayTitle.slice(0, 42));
+
+        const metaBits = [host, publishedTime, sourceNote].filter(Boolean).map(escapeHtml).join(" &bull; ");
+        const jumpBar = buildSectionJumpBar(sections, {
+          repliesAnchor: hasRepliesAnchor ? "pure-replies" : "",
+          replyCount
+        });
 
         return `
           <div class="rendered-site-header">
-            <h1>${escapeHtml(host)}</h1>
-            <div class="meta-line">${escapeHtml(articleUrl)} &bull; ${escapeHtml(sourceNote)}</div>
+            <h1>${sanitizeText(displayTitle)}</h1>
+            <div class="meta-line">${metaBits}</div>
             <div class="rendered-nav-links">
               <a href="#" data-pure-link="https://${escapeHtml(host)}">&larr; Back to ${escapeHtml(host)}</a>
               <a href="#" data-pure-link="pure://home">Search Home</a>
             </div>
+            ${jumpBar}
           </div>
           <div class="card">${bodyHtml || "<p>No readable text found on this page.</p>"}</div>`;
       }
@@ -2685,11 +3661,12 @@
             renderedHtml = await fetchWikipediaArticle(normalized);
           } else {
             const urlObj = new URL(normalized);
-            const hasDeepPath = urlObj.pathname && urlObj.pathname !== "/" && urlObj.pathname.length > 1;
-            if (hasDeepPath) {
-              renderedHtml = await fetchArticleSummary(normalized);
-            } else {
+            const cleanPath = (urlObj.pathname || "/").replace(/\/+$/, "") || "/";
+            const isShallowSectionRoot = cleanPath === "/" || /^\/(news|us|uk|world|home)$/i.test(cleanPath);
+            if (isShallowSectionRoot) {
               renderedHtml = await fetchSiteViaRss(normalized);
+            } else {
+              renderedHtml = await fetchArticleSummary(normalized);
             }
           }
 
@@ -2870,6 +3847,9 @@
         });
         document.querySelectorAll("#mediaModeGroup .choice-btn").forEach(b => {
           b.classList.toggle("active", b.dataset.val === state.mediaMode);
+        });
+        document.querySelectorAll("#codeModeGroup .choice-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.val === state.codeMode);
         });
         document.querySelectorAll("#themeGroup .choice-btn").forEach(b => {
           b.classList.toggle("active", b.dataset.val === state.theme);
@@ -3200,6 +4180,14 @@
           return;
         }
 
+        const jumpBtn = e.target.closest("[data-pure-jump]");
+        if (jumpBtn) {
+          e.preventDefault();
+          const targetEl = document.getElementById(jumpBtn.getAttribute("data-pure-jump"));
+          if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+
         const linkTarget = e.target.closest("[data-pure-link]");
         if (linkTarget) {
           e.preventDefault();
@@ -3208,6 +4196,13 @@
       });
 
       document.addEventListener("change", function (e) {
+        const jumpSel = e.target.closest("select[data-pure-jump-select]");
+        if (jumpSel && jumpSel.value) {
+          const targetEl = document.getElementById(jumpSel.value);
+          if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          jumpSel.value = "";
+          return;
+        }
         const sel = e.target.closest("select[data-pure-select]");
         if (sel && sel.value) {
           navigateTo(sel.value);
@@ -3238,6 +4233,7 @@
 
       bindOptionGroup("redactionGroup", "redactionStyle", true);
       bindOptionGroup("mediaModeGroup", "mediaMode", true);
+      bindOptionGroup("codeModeGroup", "codeMode", true);
       bindOptionGroup("themeGroup", "theme", false);
       bindOptionGroup("fontGroup", "fontFamily", false);
 
