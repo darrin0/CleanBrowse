@@ -1,0 +1,18 @@
+{
+  "name": "PureText Browser",
+  "short_name": "PureText",
+  "description": "Zero-media, ad-stripped, profanity-blocked text-only web browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231d4ed8'/%3E%3Cpath d='M256 96l144 54v118c0 98-61 186-144 218-83-32-144-120-144-218V150l144-54z' fill='%23ffffff'/%3E%3Ctext x='256' y='305' font-family='sans-serif' font-size='135' font-weight='900' fill='%231d4ed8' text-anchor='middle'%3EPT%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

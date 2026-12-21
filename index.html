@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PureText — Zero-Media &amp; Profanity-Blocked Browser</title>
 
-  <!-- Mobile Home-Screen / PWA Support -->
+  <!-- Mobile Home-Screen / Static PWA Support -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="PureText" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1d4ed8" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
-  <link id="app-manifest" rel="manifest" href="" />
+  <link rel="manifest" href="./manifest.json" />
 
   <style>
     /* Theme palettes (Daylight default, Sepia, Night) and reader typography variables */
@@ -29,6 +29,8 @@
       --danger-bg: #fef2f2;
       --warn: #d97706;
       --warn-bg: #fffbeb;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
       --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-size: 16px;
     }
@@ -51,6 +53,7 @@
       --text-muted: #94a3b8;
       --danger-bg: #450a0a;
       --warn-bg: #451a03;
+      --success-bg: #052e16;
     }
 
     body.font-serif {
@@ -162,6 +165,12 @@
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
+    }
+
+    .icon-btn.saved-active {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success);
     }
 
     .icon-btn:disabled {
@@ -419,6 +428,46 @@
       overflow-wrap: break-word;
     }
 
+    /* Rendered Markdown Formatting */
+    .pure-quote {
+      margin: 10px 0;
+      padding: 8px 14px;
+      border-left: 3px solid var(--primary);
+      background: var(--surface-alt);
+      border-radius: 0 8px 8px 0;
+      color: var(--text-muted);
+    }
+
+    .pure-code-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .pure-code-block {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 10px 0;
+    }
+
+    .pure-list {
+      margin: 8px 0 10px 20px;
+      padding: 0;
+    }
+
+    .pure-list li {
+      margin-bottom: 4px;
+    }
+
     /* Title Bars & Drop-down Menus inside Rendered Pages */
     .rendered-site-header {
       background: var(--surface-alt);
@@ -538,6 +587,14 @@
       margin-bottom: 6px;
     }
 
+    .pagination-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
     .portal-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -581,7 +638,7 @@
 
     .drawer-panel {
       width: 100%;
-      max-width: 390px;
+      max-width: 410px;
       background: var(--surface);
       color: var(--text);
       height: 100%;
@@ -602,6 +659,86 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
+    }
+
+    .drawer-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 6px;
+    }
+
+    .drawer-input:focus {
+      border-color: var(--primary);
+    }
+
+    .manager-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+
+    .manager-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .manager-row-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .manager-row-title {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .manager-row-sub {
+      color: var(--text-muted);
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .manager-row-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn.danger {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: var(--danger-bg);
     }
 
     .inspector-box {
@@ -664,6 +801,21 @@
       color: var(--text-muted);
       padding: 16px;
     }
+
+    .toast-note {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--surface);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 80;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -689,13 +841,21 @@
           <span class="stat-ads" id="adCount">0</span>
         </button>
 
-        <button type="button" class="icon-btn" id="toggleFindBtn" title="Find in Page">
+        <button type="button" class="icon-btn" id="saveOfflineBtn" title="Save Page for Offline Reading">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="toggleFindBtn" title="Find in Page (Ctrl+F or /)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
         </button>
 
-        <button type="button" class="icon-btn primary" id="openDrawerBtn" title="Inspector & Reader Settings">
+        <button type="button" class="icon-btn primary" id="openDrawerBtn" title="Inspector, Bookmarks & Reader Settings">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
           </svg>
@@ -727,7 +887,7 @@
           type="text"
           id="urlInput"
           class="url-input"
-          placeholder="Search DuckDuckGo or enter URL..."
+          placeholder="Search DuckDuckGo or enter URL... (Ctrl+L)"
           autocomplete="off"
           autocapitalize="none"
           spellcheck="false"
@@ -748,7 +908,7 @@
       <span class="find-count" id="findCount">0 / 0</span>
       <button type="button" class="icon-btn" id="findPrevBtn" title="Previous match" style="width:30px;height:30px;">&#9650;</button>
       <button type="button" class="icon-btn" id="findNextBtn" title="Next match" style="width:30px;height:30px;">&#9660;</button>
-      <button type="button" class="icon-btn" id="closeFindBtn" title="Close Find" style="width:30px;height:30px;">&times;</button>
+      <button type="button" class="icon-btn" id="closeFindBtn" title="Close Find (Esc)" style="width:30px;height:30px;">&times;</button>
     </div>
   </header>
 
@@ -764,15 +924,17 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v3.7 &bull; DuckDuckGo Lite Search &bull; Strict Filter Permanently Locked &bull; Zero Media
+    PureText Engine v4.0 &bull; DuckDuckGo Lite Search &bull; Strict Filter Permanently Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
-  <!-- Safety Inspector & Reader Appearance Drawer -->
+  <div class="toast-note" id="toastNote"></div>
+
+  <!-- Safety Inspector, Bookmarks, Offline Shelf & Reader Appearance Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop">
     <aside class="drawer-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <strong style="font-size:17px;">Safety Inspector &amp; Reader</strong>
-        <button type="button" class="icon-btn" id="closeDrawerBtn" title="Close">&times;</button>
+        <button type="button" class="icon-btn" id="closeDrawerBtn" title="Close (Esc)">&times;</button>
       </div>
 
       <div class="drawer-section">
@@ -786,6 +948,45 @@
         <div class="inspector-box" id="inspectorLog">
           No media, ads, or inappropriate words detected on this page yet.
         </div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Extra Custom Blocked Words (Optional)</h3>
+        <input type="text" id="customWordsInput" class="drawer-input" placeholder="Comma-separated (e.g. spoiler, gambling)" autocomplete="off" />
+        <div class="pill-group">
+          <button type="button" class="choice-btn" id="saveCustomWordsBtn">Save Words</button>
+          <button type="button" class="choice-btn" id="toggleSpoilerWordBtn">Block "spoiler"</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Custom Proxy / Worker URL (Optional)</h3>
+        <input type="url" id="customProxyInput" class="drawer-input" placeholder="https://your-worker.workers.dev" autocomplete="off" />
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="choice-btn" id="saveProxyBtn">Save Proxy</button>
+          <button type="button" class="choice-btn" id="clearProxyBtn">Use Defaults</button>
+        </div>
+        <div class="meta-line" style="margin-top:6px;margin-bottom:0;">
+          Tried first for RSS &amp; web fetches; falls back automatically to r.jina.ai, rss2json, and AllOrigins.
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h3 style="margin:0;">Offline Saved Articles</h3>
+          <button type="button" class="mini-btn" id="openSavedShelfBtn">Open Shelf</button>
+        </div>
+        <div class="manager-list" id="savedArticlesList"></div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Bookmark Manager</h3>
+        <div style="display:flex;gap:4px;margin-bottom:6px;">
+          <input type="text" id="newBmTitle" class="drawer-input" style="margin-bottom:0;" placeholder="Title" />
+          <input type="text" id="newBmUrl" class="drawer-input" style="margin-bottom:0;" placeholder="URL" />
+          <button type="button" class="mini-btn" id="addBookmarkManualBtn">+ Add</button>
+        </div>
+        <div class="manager-list" id="bookmarkManagerList"></div>
       </div>
 
       <div class="drawer-section">
@@ -830,36 +1031,57 @@
 
   <script>
     (function () {
-      /* ---------------- PWA Manifest & Icon Setup ---------------- */
+      /* ---------------- PWA Icon & Service Worker Registration ---------------- */
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><path d="M256 96l144 54v118c0 98-61 186-144 218-83-32-144-120-144-218V150l144-54z" fill="#ffffff"/><text x="256" y="305" font-family="sans-serif" font-size="135" font-weight="900" fill="#1d4ed8" text-anchor="middle">PT</text></svg>`;
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
       document.getElementById("apple-touch-icon").href = iconUrl;
 
-      const manifestObj = {
-        name: "PureText Browser",
-        short_name: "PureText",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#f8fafc",
-        theme_color: "#1d4ed8",
-        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
-      };
-      document.getElementById("app-manifest").href =
-        "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
 
       /* ---------------- Hardcoded Strict Filter Constants ---------------- */
-      const STORAGE_KEY = "puretext_browser_v3_7";
+      const STORAGE_KEY = "puretext_browser_v4_0";
+      const OFFLINE_ARTICLES_KEY = "puretext_offline_articles_v1";
 
-      const LOCKED_BLOCKLIST = [
-        "damn", "hell", "crap", "bastard", "bitch", "ass", "asshole", "shit",
-        "fuck", "fucking", "motherfucker", "dick", "piss", "slut", "whore",
-        "nigger", "faggot", "retard", "cunt", "cock", "pussy", "bullshit",
-        "goddamn", "jackass", "douche", "douchebag", "scumbag", "idiot", "moron",
-        "spoiler", "nsfw"
-      ].sort((a, b) => b.length - a.length);
+      // Stem- and inflection-aware profanity pattern list (permanently locked on)
+      const LOCKED_PATTERN_SOURCES = [
+        "motherf[\\*u@]ck(?:er|ers|ing|in|ed|s)?",
+        "f[\\*u@]ck(?:er|ers|ing|in|ed|s|wit)?",
+        "bullsh[\\*i1]t(?:ting|ter|ters|ted|s)?",
+        "sh[\\*i1]t(?:ty|tier|tiest|ting|ted|head|heads|hole|holes|s)?",
+        "b[\\*i1]tch(?:es|ing|in|ed|y|ier|iest)?",
+        "assh[\\*o0]le(?:s)?",
+        "jackass(?:es)?",
+        "ass(?:es)?",
+        "goddamn(?:ed|it)?",
+        "damn(?:ed|it|ing)?",
+        "crap(?:py|pier|piest)?",
+        "bastard(?:s)?",
+        "piss(?:ed|ing|y)?",
+        "slut(?:s|ty|tier)?",
+        "whore(?:s|d|ing)?",
+        "nigger(?:s)?",
+        "fagg?ot(?:s|ry)?",
+        "fag(?:s)?",
+        "retard(?:ed|s)?",
+        "c[\\*u@]nt(?:s)?",
+        "cock(?:s|sucker|suckers)?",
+        "dick(?:s|head|heads)?",
+        "puss(?:y|ies)",
+        "douche(?:bag|bags)?",
+        "scumbag(?:s)?",
+        "idiot(?:s|ic)?",
+        "moron(?:s|ic)?",
+        "hell",
+        "nsfw"
+      ];
 
       const DEFAULT_BOOKMARKS = [
         { title: "Search Home", url: "pure://home" },
+        { title: "Offline Shelf", url: "pure://saved" },
         { title: "Fox News (Text)", url: "foxnews.com" },
         { title: "Slickdeals", url: "slickdeals.net" },
         { title: "Wikipedia: Internet", url: "https://en.wikipedia.org/wiki/Internet" },
@@ -917,9 +1139,10 @@
           id: "tab_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
           title: "Search",
           url: initialUrl,
-          history: [],
-          historyIndex: -1,
+          history: [initialUrl],
+          historyIndex: 0,
           html: "",
+          loaded: false,
           scrollY: 0,
           stats: { media: 0, words: 0, ads: 0, mediaItems: [], wordItems: [], adItems: [] }
         };
@@ -931,10 +1154,33 @@
         theme: "daylight",
         fontFamily: "sans",
         fontSize: 16,
+        customProxyUrl: "",
+        customBlockedWords: [],
         bookmarks: DEFAULT_BOOKMARKS.slice(),
         tabs: [],
         activeTabId: null
       };
+
+      let savedArticles = [];
+
+      function loadSavedArticles() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(OFFLINE_ARTICLES_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed.filter(a => a && a.url && a.html) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function persistSavedArticles() {
+        try {
+          localStorage.setItem(OFFLINE_ARTICLES_KEY, JSON.stringify(savedArticles.slice(0, 30)));
+        } catch (e) {
+          showToast("Storage full — remove an old saved article first.");
+        }
+      }
+
+      savedArticles = loadSavedArticles();
 
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -944,7 +1190,27 @@
           state.theme = saved.theme || state.theme;
           state.fontFamily = saved.fontFamily || state.fontFamily;
           state.fontSize = Number(saved.fontSize) || state.fontSize;
+          state.customProxyUrl = typeof saved.customProxyUrl === "string" ? saved.customProxyUrl : "";
+          if (Array.isArray(saved.customBlockedWords)) {
+            state.customBlockedWords = saved.customBlockedWords.filter(Boolean);
+          }
           if (Array.isArray(saved.bookmarks) && saved.bookmarks.length) state.bookmarks = saved.bookmarks;
+          if (Array.isArray(saved.tabs) && saved.tabs.length) {
+            state.tabs = saved.tabs.slice(0, 12).map(t => ({
+              id: t.id || ("tab_" + Math.random().toString(36).slice(2, 9)),
+              title: t.title || "Tab",
+              url: t.url || "pure://home",
+              history: Array.isArray(t.history) && t.history.length ? t.history.slice(-30) : [t.url || "pure://home"],
+              historyIndex: typeof t.historyIndex === "number" ? t.historyIndex : 0,
+              html: "",
+              loaded: false,
+              scrollY: Number(t.scrollY) || 0,
+              stats: { media: 0, words: 0, ads: 0, mediaItems: [], wordItems: [], adItems: [] }
+            }));
+            state.activeTabId = state.tabs.some(t => t.id === saved.activeTabId)
+              ? saved.activeTabId
+              : state.tabs[0].id;
+          }
         }
       } catch (e) {}
 
@@ -956,7 +1222,18 @@
             theme: state.theme,
             fontFamily: state.fontFamily,
             fontSize: state.fontSize,
-            bookmarks: state.bookmarks
+            customProxyUrl: state.customProxyUrl,
+            customBlockedWords: state.customBlockedWords,
+            bookmarks: state.bookmarks,
+            activeTabId: state.activeTabId,
+            tabs: state.tabs.map(t => ({
+              id: t.id,
+              title: t.title,
+              url: t.url,
+              history: (t.history || []).slice(-30),
+              historyIndex: Math.min(Math.max(0, t.historyIndex || 0), Math.max(0, (t.history || []).length - 1)),
+              scrollY: t.scrollY || 0
+            }))
           }));
         } catch (e) {}
       }
@@ -979,12 +1256,30 @@
       const forwardBtn = document.getElementById("forwardBtn");
       const loaderBar = document.getElementById("loaderBar");
       const starIcon = document.getElementById("starIcon");
+      const saveOfflineBtn = document.getElementById("saveOfflineBtn");
+      const toastNote = document.getElementById("toastNote");
+      const customProxyInput = document.getElementById("customProxyInput");
+      const customWordsInput = document.getElementById("customWordsInput");
+      const toggleSpoilerWordBtn = document.getElementById("toggleSpoilerWordBtn");
+      const savedArticlesListEl = document.getElementById("savedArticlesList");
+      const bookmarkManagerListEl = document.getElementById("bookmarkManagerList");
 
       const findBar = document.getElementById("findBar");
       const findInput = document.getElementById("findInput");
       const findCountEl = document.getElementById("findCount");
       let findMatches = [];
       let findIndex = -1;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        if (!toastNote) return;
+        toastNote.textContent = msg;
+        toastNote.style.display = "block";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastNote.style.display = "none";
+        }, 2200);
+      }
 
       /* ---------------- Sanitization Helpers ---------------- */
       function escapeHtml(str) {
@@ -1020,18 +1315,24 @@
         }
       }
 
-      const STRICT_REGEX = new RegExp(
-        "\\b(" + LOCKED_BLOCKLIST.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b",
-        "gi"
-      );
+      function buildStrictRegex() {
+        const customEscaped = (state.customBlockedWords || [])
+          .map(w => String(w || "").trim().toLowerCase())
+          .filter(Boolean)
+          .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+        const combined = [...LOCKED_PATTERN_SOURCES, ...customEscaped];
+        return new RegExp("\\b(" + combined.join("|") + ")\\b", "gi");
+      }
 
-      // Escape raw text and redact any word matching the permanently locked profanity/keyword blocklist
+      let activeStrictRegex = buildStrictRegex();
+
+      // Escape raw text and redact any word matching the locked profanity patterns + optional custom words
       function sanitizeText(rawText) {
         if (!rawText) return "";
         const tab = getActiveTab();
         const text = escapeHtml(rawText);
 
-        return text.replace(STRICT_REGEX, function (match) {
+        return text.replace(activeStrictRegex, function (match) {
           if (tab) {
             tab.stats.words++;
             if (tab.stats.wordItems.length < 30) {
@@ -1047,12 +1348,18 @@
         });
       }
 
-      // Parse fetched HTML into an isolated DOM, strip scripts/ads/media, rewrite links for in-app navigation, and censor text nodes
+      // Safely extract plain text from HTML snippets (such as RSS descriptions) without triggering image/media network requests
+      function htmlToPlainTextSafe(rawHtml) {
+        const doc = new DOMParser().parseFromString(rawHtml || "", "text/html");
+        return (doc.body && doc.body.textContent ? doc.body.textContent : "").trim();
+      }
+
+      // Parse fetched HTML into an isolated DOM, strip scripts/forms/ads/media/inline styles, rewrite links, and censor text nodes
       function sanitizeHtmlContent(rawHtml, baseUrl) {
         const parser = new DOMParser();
         const doc = parser.parseFromString(rawHtml || "", "text/html");
 
-        doc.querySelectorAll("script, style, link, meta, noscript, iframe, object, embed, canvas, svg").forEach(el => {
+        doc.querySelectorAll("script, style, link, meta, noscript, iframe, object, embed, canvas, svg, form, input, button, textarea, base").forEach(el => {
           const tag = el.tagName.toLowerCase();
           if (tag === "iframe" || tag === "svg" || tag === "canvas") {
             recordMediaBlocked(tag);
@@ -1079,13 +1386,17 @@
           }
         });
 
+        const forbiddenAttrs = new Set(["style", "formaction", "srcdoc", "xlink:href", "ping", "srcset", "action", "poster"]);
         doc.querySelectorAll("*").forEach(el => {
-          if (el.style && el.style.backgroundImage && el.style.backgroundImage !== "none") {
+          const rawStyle = el.getAttribute("style") || "";
+          if (/background(-image)?\s*:[^;]*url\s*\(/i.test(rawStyle)) {
             recordMediaBlocked("css-background-image");
-            el.style.backgroundImage = "none";
           }
           Array.from(el.attributes).forEach(attr => {
-            if (attr.name.toLowerCase().startsWith("on")) el.removeAttribute(attr.name);
+            const lowerName = attr.name.toLowerCase();
+            if (lowerName.startsWith("on") || forbiddenAttrs.has(lowerName)) {
+              el.removeAttribute(attr.name);
+            }
           });
         });
 
@@ -1104,7 +1415,7 @@
 
         doc.querySelectorAll("a[href]").forEach(a => {
           const href = a.getAttribute("href");
-          if (!href || href.startsWith("#") || href.startsWith("javascript:")) {
+          if (!href || href.startsWith("#") || /^\s*(javascript|data|vbscript):/i.test(href)) {
             a.removeAttribute("href");
             return;
           }
@@ -1209,7 +1520,20 @@
         }
       }
 
-      /* ---------------- DuckDuckGo Lite Search ---------------- */
+      /* ---------------- Custom Worker / Proxy Helper ---------------- */
+      function buildCustomProxyUrl(targetUrl) {
+        const base = (state.customProxyUrl || "").trim();
+        if (!base) return "";
+        if (base.includes("{url}")) {
+          return base.replace("{url}", encodeURIComponent(targetUrl));
+        }
+        if (base.includes("?")) {
+          return `${base}${base.endsWith("=") ? "" : "&url="}${encodeURIComponent(targetUrl)}`;
+        }
+        return `${base.replace(/\/+$/, "")}/?url=${encodeURIComponent(targetUrl)}`;
+      }
+
+      /* ---------------- DuckDuckGo Lite Search (with Pagination) ---------------- */
       function buildSearchBoxHtml(prefill = "") {
         return `
           <form class="ddg-search-box" data-ddg-form="1" action="javascript:void(0)">
@@ -1227,52 +1551,111 @@
           </form>`;
       }
 
-      // Query DuckDuckGo Lite through r.jina.ai to retrieve text-only search results and unwrap redirect URLs
-      async function fetchDuckDuckGoSearch(query) {
-        const cleanQuery = String(query || "").trim();
+      function parseDdgSpec(rawSpec) {
+        const str = String(rawSpec || "").trim();
+        const pageMatch = str.match(/^page=(\d+)&q=(.*)$/i);
+        if (pageMatch) {
+          return {
+            page: Math.max(1, Number(pageMatch[1]) || 1),
+            query: decodeURIComponent(pageMatch[2] || "").trim()
+          };
+        }
+        return { page: 1, query: str };
+      }
+
+      // Query DuckDuckGo Lite (custom proxy or r.jina.ai) to retrieve paginated text-only search results
+      async function fetchDuckDuckGoSearch(spec) {
+        const { page, query: cleanQuery } = parseDdgSpec(spec);
         if (!cleanQuery) return renderBuiltInPage("pure://home");
 
-        setTabTitle(`Search: ${cleanQuery}`);
-        const ddgUrl = `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery)}`;
-        const readerUrl = `https://r.jina.ai/${ddgUrl}`;
+        setTabTitle(page > 1 ? `Search (p.${page}): ${cleanQuery}` : `Search: ${cleanQuery}`);
+        const offset = (page - 1) * 30;
+        const ddgUrl = offset > 0
+          ? `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery)}&s=${offset}&dc=${offset + 1}`
+          : `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery)}`;
 
-        const res = await fetchWithTimeout(readerUrl, 10000);
-        if (!res.ok) throw new Error("DuckDuckGo search status " + res.status);
-        const markdown = await res.text();
+        let resultsHtml = [];
+        const customUrl = buildCustomProxyUrl(ddgUrl);
+        let parsedViaHtml = false;
 
-        const blocks = markdown.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
-        const resultsHtml = [];
-
-        for (const block of blocks) {
-          if (isAdOrClutterLine(block)) continue;
-          const links = extractMarkdownLinks(block);
-          if (links.length) {
-            const first = links[0];
-            let targetHref = first.href;
-            // Unwrap DuckDuckGo redirect URLs (uddg=...)
-            const uddgMatch = targetHref.match(/[?&]uddg=([^&]+)/i);
-            if (uddgMatch) {
-              try { targetHref = decodeURIComponent(uddgMatch[1]); } catch (e) {}
+        if (customUrl) {
+          try {
+            const res = await fetchWithTimeout(customUrl, 9000);
+            if (res.ok) {
+              const htmlText = await res.text();
+              const doc = new DOMParser().parseFromString(htmlText, "text/html");
+              const resultLinks = Array.from(doc.querySelectorAll("a.result-link, td a[href]"));
+              resultLinks.forEach(a => {
+                let targetHref = a.getAttribute("href") || "";
+                const uddgMatch = targetHref.match(/[?&]uddg=([^&]+)/i);
+                if (uddgMatch) {
+                  try { targetHref = decodeURIComponent(uddgMatch[1]); } catch (e) {}
+                }
+                if (!/^https?:/i.test(targetHref) || /duckduckgo\.com\/(lite|html|settings)/i.test(targetHref)) return;
+                const label = (a.textContent || "").trim();
+                if (!label) return;
+                const snippetEl = a.closest("tr")?.nextElementSibling?.querySelector(".result-snippet");
+                const snippet = snippetEl ? (snippetEl.textContent || "").trim() : "";
+                resultsHtml.push(`
+                  <div class="article-item">
+                    <a class="article-link" href="#" data-pure-link="${escapeHtml(targetHref)}">${sanitizeText(label)}</a>
+                    <div class="meta-line">${escapeHtml(targetHref)}</div>
+                    ${snippet ? `<p style="margin:4px 0 0;">${sanitizeText(snippet)}</p>` : ""}
+                  </div>`);
+              });
+              parsedViaHtml = resultsHtml.length > 0;
             }
-            if (/duckduckgo\.com\/(lite|html|settings)/i.test(targetHref)) continue;
+          } catch (e) {}
+        }
 
-            const plainSnippet = block
-              .replace(/\[([^\]]+)\]\([^)]+\)/g, "")
-              .replace(/^\d+\.\s*/, "")
-              .trim();
+        if (!parsedViaHtml) {
+          const readerUrl = `https://r.jina.ai/${ddgUrl}`;
+          const res = await fetchWithTimeout(readerUrl, 10000);
+          if (!res.ok) throw new Error("DuckDuckGo search status " + res.status);
+          const markdown = await res.text();
 
-            resultsHtml.push(`
-              <div class="article-item">
-                <a class="article-link" href="#" data-pure-link="${escapeHtml(targetHref)}">${sanitizeText(first.label)}</a>
-                <div class="meta-line">${escapeHtml(targetHref)}</div>
-                ${plainSnippet ? `<p style="margin:4px 0 0;">${sanitizeText(decodeHtmlEntities(plainSnippet))}</p>` : ""}
-              </div>`);
+          const blocks = markdown.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
+          const seen = new Set();
+
+          for (const block of blocks) {
+            if (isAdOrClutterLine(block)) continue;
+            const links = extractMarkdownLinks(block);
+            if (links.length) {
+              const first = links[0];
+              let targetHref = first.href;
+              const uddgMatch = targetHref.match(/[?&]uddg=([^&]+)/i);
+              if (uddgMatch) {
+                try { targetHref = decodeURIComponent(uddgMatch[1]); } catch (e) {}
+              }
+              if (/duckduckgo\.com\/(lite|html|settings)/i.test(targetHref)) continue;
+              if (seen.has(targetHref)) continue;
+              seen.add(targetHref);
+
+              const plainSnippet = block
+                .replace(/\[([^\]]+)\]\([^)]+\)/g, "")
+                .replace(/^\d+\.\s*/, "")
+                .trim();
+
+              resultsHtml.push(`
+                <div class="article-item">
+                  <a class="article-link" href="#" data-pure-link="${escapeHtml(targetHref)}">${sanitizeText(first.label)}</a>
+                  <div class="meta-line">${escapeHtml(targetHref)}</div>
+                  ${plainSnippet ? `<p style="margin:4px 0 0;">${sanitizeText(decodeHtmlEntities(plainSnippet))}</p>` : ""}
+                </div>`);
+            }
           }
         }
 
+        const prevNav = page > 1
+          ? `<button type="button" class="choice-btn" data-nav="ddg://page=${page - 1}&q=${encodeURIComponent(cleanQuery)}">&larr; Previous Page</button>`
+          : `<span></span>`;
+        const nextNav = resultsHtml.length > 0
+          ? `<button type="button" class="choice-btn" data-nav="ddg://page=${page + 1}&q=${encodeURIComponent(cleanQuery)}">Next Page &rarr;</button>`
+          : `<span></span>`;
+
         return `
           <div class="rendered-site-header">
-            <h1>DuckDuckGo Lite — Text Search</h1>
+            <h1>DuckDuckGo Lite — Text Search (Page ${page})</h1>
             ${buildSearchBoxHtml(cleanQuery)}
             <div class="rendered-nav-links">
               <a href="#" data-pure-link="pure://home">Search Home</a>
@@ -1280,11 +1663,12 @@
             </div>
           </div>
           <div class="card">
-            ${resultsHtml.length ? resultsHtml.join("") : `<p>No text results returned for <strong>${escapeHtml(cleanQuery)}</strong>. Try different words or tap the Wikipedia link above.</p>`}
+            ${resultsHtml.length ? resultsHtml.join("") : `<p>No text results returned for <strong>${escapeHtml(cleanQuery)}</strong> on page ${page}. Try different words or tap the Wikipedia link above.</p>`}
+            <div class="pagination-row">${prevNav}<span class="meta-line" style="margin:0;">Page ${page}</span>${nextNav}</div>
           </div>`;
       }
 
-      /* ---------------- Built-In Simulated Pages ---------------- */
+      /* ---------------- Built-In & Offline Saved Pages ---------------- */
       function setTabTitle(title) {
         const tab = getActiveTab();
         if (tab) tab.title = title;
@@ -1293,6 +1677,44 @@
       }
 
       function renderBuiltInPage(url) {
+        if (url === "pure://saved") {
+          setTabTitle("Offline Saved Articles");
+          const listHtml = savedArticles.length
+            ? savedArticles.map((art, idx) => `
+              <div class="article-item">
+                <a class="article-link" href="#" data-open-saved="${idx}">${escapeHtml(art.title)}</a>
+                <div class="meta-line">${escapeHtml(art.url)} &bull; Saved ${escapeHtml(new Date(art.savedAt).toLocaleString())}</div>
+                <button type="button" class="mini-btn danger" data-delete-saved="${idx}">Remove</button>
+              </div>`).join("")
+            : `<p>No saved articles yet. Tap the save icon in the top bar on any article to store a sanitized copy for offline reading.</p>`;
+          return `
+            <div class="rendered-site-header">
+              <h1>Offline Saved Articles (${savedArticles.length})</h1>
+              <div class="meta-line">Stored locally in sanitized zero-media HTML so they open even with no internet connection.</div>
+              <div class="rendered-nav-links">
+                <a href="#" data-pure-link="pure://home">Search Home</a>
+              </div>
+            </div>
+            <div class="card">${listHtml}</div>`;
+        }
+
+        if (url.startsWith("pure://saved-item/")) {
+          const idx = Number(url.slice("pure://saved-item/".length));
+          const art = savedArticles[idx];
+          if (!art) return renderBuiltInPage("pure://saved");
+          setTabTitle(`Offline: ${art.title}`);
+          return `
+            <div class="rendered-site-header">
+              <h1>${escapeHtml(art.title)}</h1>
+              <div class="meta-line">Offline Snapshot &bull; Original: ${escapeHtml(art.url)}</div>
+              <div class="rendered-nav-links">
+                <a href="#" data-pure-link="pure://saved">&larr; Back to Offline Shelf</a>
+                <a href="#" data-pure-link="${escapeHtml(art.url)}">Reload Live Version</a>
+              </div>
+            </div>
+            ${art.html}`;
+        }
+
         if (url === "pure://news") {
           setTabTitle("Global Wire");
           recordMediaBlocked("hero-news-video.mp4");
@@ -1370,12 +1792,12 @@
           recordMediaBlocked("user-uploaded-meme.gif");
           recordMediaBlocked("embedded-clip.webm");
           recordAdBlocked("div#ad-banner");
-          const samplePost1 = sanitizeText("This damn comment section is full of absolute crap and bullshit arguments, though the core engineering post is actually solid. Spoiler alert at the end!");
-          const samplePost2 = sanitizeText("What the hell happened to the server build? Stop acting like an idiot and check the logs before deploying!");
+          const samplePost1 = sanitizeText("This damned comment section is full of crappy and bullshitting arguments, though the core engineering post is actually solid. Spoiler alert at the end!");
+          const samplePost2 = sanitizeText("What the hell happened to the server build? Stop acting like idiots and check the logs before deploying!");
           return `
             <div class="rendered-site-header">
               <h1>Community Discussion (Filter Stress Test)</h1>
-              <p class="meta-line">Strict filtering is permanently active—testing media stripping, ad removal, and profanity redaction.</p>
+              <p class="meta-line">Strict stem-aware filtering is permanently active—testing media stripping, ad removal, and inflected profanity redaction.</p>
             </div>
             <div class="card">
               <div class="article-item">
@@ -1401,6 +1823,7 @@
             <div style="margin-top:8px;">
               <select class="pure-select" data-pure-select="1" aria-label="Quick Destinations">
                 <option value="">Jump to a destination...</option>
+                <option value="pure://saved">Offline Saved Articles (${savedArticles.length})</option>
                 <option value="foxnews.com">Fox News (Live Text Feed)</option>
                 <option value="slickdeals.net">Slickdeals (Live Frontpage)</option>
                 <option value="npr.org">NPR News (Live Text Feed)</option>
@@ -1426,15 +1849,15 @@
                 <strong>Wikipedia Live Reader</strong>
                 <span>Direct CORS article fetch with infobox images removed.</span>
               </button>
-              <button type="button" class="portal-tile" data-nav="pure://forum">
-                <strong>Profanity Filter Stress Test</strong>
-                <span>Verify strict profanity &amp; media blocking live.</span>
+              <button type="button" class="portal-tile" data-nav="pure://saved">
+                <strong>Offline Saved Shelf (${savedArticles.length})</strong>
+                <span>Read saved zero-media articles anytime without internet.</span>
               </button>
             </div>
           </div>`;
       }
 
-      /* ---------------- HTTPS-Safe External Fetchers ---------------- */
+      /* ---------------- HTTPS-Safe External Fetchers & Markdown Renderer ---------------- */
       async function fetchWithTimeout(url, ms) {
         const controller = new AbortController();
         const id = setTimeout(() => controller.abort(), ms || 9000);
@@ -1448,23 +1871,43 @@
         }
       }
 
+      // Render sanitized inline Markdown (images stripped, links rewritten, plus **bold**, *italic*, and `code`)
       function formatMarkdownBlock(block) {
         let raw = decodeHtmlEntities(block.trim());
         raw = raw.replace(/^\s*-\s*\[[ xX]\]\s*/g, "");
         raw = raw.replace(/\[\s*\]\(https?:\/\/[^)]+\)/g, "");
 
-        let out = escapeHtml(raw);
-        out = out.replace(/!\[([^\]]*)\]\([^)]+\)/g, (_, alt) => {
+        // Temporarily protect links and images before applying inline text styling
+        const tokens = [];
+        const stash = (html) => {
+          const id = `@@PTTOK${tokens.length}@@`;
+          tokens.push(html);
+          return id;
+        };
+
+        raw = raw.replace(/!\[([^\]]*)\]\([^)]+\)/g, (_, alt) => {
           recordMediaBlocked(alt || "image");
-          return state.mediaMode === "placeholder"
-            ? `<span class="stripped-media-tag">[Media Blocked: ${escapeHtml(alt || "image")}]</span>`
-            : "";
+          return stash(
+            state.mediaMode === "placeholder"
+              ? `<span class="stripped-media-tag">[Media Blocked: ${escapeHtml(alt || "image")}]</span>`
+              : ""
+          );
         });
-        out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, text, href) => {
+
+        raw = raw.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, text, href) => {
           const cleanLabel = sanitizeText(decodeHtmlEntities(text));
           const safeHref = href.replace(/"/g, "&quot;");
-          return `<a href="#" data-pure-link="${safeHref}">${cleanLabel}</a>`;
+          return stash(`<a href="#" data-pure-link="${safeHref}">${cleanLabel}</a>`);
         });
+
+        raw = raw.replace(/`([^`\n]+)`/g, (_, code) => {
+          return stash(`<code class="pure-code-inline">${sanitizeText(code)}</code>`);
+        });
+
+        let out = sanitizeText(raw);
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/(^|[^\*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+        out = out.replace(/@@PTTOK(\d+)@@/g, (_, idx) => tokens[Number(idx)] || "");
         return out;
       }
 
@@ -1563,13 +2006,26 @@
           <div class="card">${sanitizedBody}</div>`;
       }
 
-      // Load curated news/deal homepages via RSS-to-JSON so headlines render without heavy page scripts or thumbnails
+      // Parse raw RSS/Atom XML into normalized headline items without loading remote images
+      function parseRssXmlItems(xmlText) {
+        const doc = new DOMParser().parseFromString(xmlText || "", "application/xml");
+        if (doc.querySelector("parsererror")) return [];
+        const nodes = Array.from(doc.querySelectorAll("item, entry"));
+        return nodes.slice(0, 35).map(node => ({
+          title: (node.querySelector("title")?.textContent || "Untitled Story").trim(),
+          link: (node.querySelector("link")?.textContent || node.querySelector("link")?.getAttribute("href") || "#").trim(),
+          description: (node.querySelector("description, summary")?.textContent || "").trim(),
+          pubDate: (node.querySelector("pubDate, published, updated")?.textContent || "Latest").trim()
+        }));
+      }
+
+      // Load curated news/deal homepages via Custom Worker -> rss2json -> AllOrigins XML -> Article reader fallback
       async function fetchSiteViaRss(domainOrUrl) {
         const host = domainOrUrl.replace(/^https?:\/\//i, "").split("/")[0].replace(/^www\./i, "").toLowerCase();
 
         const knownFeeds = {
           "foxnews.com": "https://moxie.foxnews.com/google-publisher/latest.xml",
-          "cnn.com": "http://rss.cnn.com/rss/cnn_topstories.rss",
+          "cnn.com": "https://rss.cnn.com/rss/cnn_topstories.rss",
           "npr.org": "https://feeds.npr.org/1001/rss.xml",
           "bbc.com": "https://feeds.bbci.co.uk/news/rss.xml",
           "bbc.co.uk": "https://feeds.bbci.co.uk/news/rss.xml",
@@ -1581,23 +2037,52 @@
           return fetchArticleSummary(domainOrUrl);
         }
 
-        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(knownFeeds[host])}`;
-        const res = await fetchWithTimeout(apiUrl, 9000);
-        if (!res.ok) throw new Error("Feed unavailable");
-        const data = await res.json();
+        const feedUrl = knownFeeds[host];
+        let items = [];
 
-        if (data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
+        // 1. Try user's custom Worker proxy first if configured
+        const customUrl = buildCustomProxyUrl(feedUrl);
+        if (customUrl) {
+          try {
+            const res = await fetchWithTimeout(customUrl, 8000);
+            if (res.ok) items = parseRssXmlItems(await res.text());
+          } catch (e) {}
+        }
+
+        // 2. Fallback to rss2json
+        if (!items.length) {
+          try {
+            const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
+            const res = await fetchWithTimeout(apiUrl, 9000);
+            if (res.ok) {
+              const data = await res.json();
+              if (data.status === "ok" && Array.isArray(data.items) && data.items.length) {
+                items = data.items;
+              }
+            }
+          } catch (e) {}
+        }
+
+        // 3. Fallback to AllOrigins raw XML
+        if (!items.length) {
+          try {
+            const aoUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}`;
+            const res = await fetchWithTimeout(aoUrl, 9000);
+            if (res.ok) items = parseRssXmlItems(await res.text());
+          } catch (e) {}
+        }
+
+        if (!items.length) {
           return fetchArticleSummary(domainOrUrl);
         }
 
         setTabTitle(host);
 
-        const itemsHtml = data.items.map(item => {
+        const itemsHtml = items.map(item => {
           recordMediaBlocked("article-thumbnail");
           const cleanHeadline = sanitizeText(decodeHtmlEntities(item.title || "Untitled Story"));
-          const tempDiv = document.createElement("div");
-          tempDiv.innerHTML = item.description || "";
-          const plainDesc = (tempDiv.textContent || "").trim();
+          // Safe DOMParser text extraction prevents hidden <img> network loads inside RSS descriptions
+          const plainDesc = htmlToPlainTextSafe(item.description || "");
           const cleanDesc = sanitizeText(plainDesc || "Tap headline to read text version.");
           const pubDate = item.pubDate ? escapeHtml(item.pubDate) : "Latest";
 
@@ -1624,24 +2109,55 @@
           <div class="card">${itemsHtml}</div>`;
       }
 
-      // Convert arbitrary web pages to clean Markdown via r.jina.ai and turn dense nav link lists into collapsible dropdowns
-      async function fetchArticleSummary(articleUrl) {
-        if (/wikipedia\.org/i.test(articleUrl)) {
-          return fetchWikipediaArticle(articleUrl);
+      // Render multi-block Markdown (fenced code blocks, headings, lists, blockquotes, paragraphs, and safe nav dropdowns)
+      function renderMarkdownDocument(markdown) {
+        const blocks = [];
+        const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
+        let inCode = false;
+        let codeBuf = [];
+        let paraBuf = [];
+
+        const flushPara = () => {
+          if (paraBuf.length) {
+            blocks.push({ type: "text", content: paraBuf.join("\n").trim() });
+            paraBuf = [];
+          }
+        };
+
+        for (const line of lines) {
+          if (line.trim().startsWith("```")) {
+            if (inCode) {
+              blocks.push({ type: "code", content: codeBuf.join("\n") });
+              codeBuf = [];
+              inCode = false;
+            } else {
+              flushPara();
+              inCode = true;
+            }
+            continue;
+          }
+          if (inCode) {
+            codeBuf.push(line);
+          } else if (line.trim() === "") {
+            flushPara();
+          } else {
+            paraBuf.push(line);
+          }
         }
+        if (inCode && codeBuf.length) blocks.push({ type: "code", content: codeBuf.join("\n") });
+        flushPara();
 
-        const readerUrl = `https://r.jina.ai/${articleUrl}`;
-        const res = await fetchWithTimeout(readerUrl, 9000);
-        if (!res.ok) throw new Error("Reader status " + res.status);
-        const markdown = await res.text();
-
-        const blocks = markdown.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
         const outputParts = [];
         let pendingMenuTitle = null;
 
-        for (let i = 0; i < blocks.length; i++) {
-          const trimmed = blocks[i];
-          if (isAdOrClutterLine(trimmed)) continue;
+        for (const blk of blocks) {
+          if (blk.type === "code") {
+            outputParts.push(`<pre class="pure-code-block"><code>${sanitizeText(blk.content)}</code></pre>`);
+            continue;
+          }
+
+          const trimmed = blk.content;
+          if (!trimmed || isAdOrClutterLine(trimmed)) continue;
 
           const titleOnlyMatch = trimmed.match(/^\*\s*([A-Za-z0-9 &/'-]{2,35})$/);
           if (titleOnlyMatch && !/\]\(http/.test(trimmed)) {
@@ -1662,6 +2178,33 @@
             pendingMenuTitle = null;
           }
 
+          const subLines = trimmed.split("\n").map(l => l.trim()).filter(Boolean);
+
+          // Blockquotes
+          if (subLines.every(l => l.startsWith(">"))) {
+            const quoteText = subLines.map(l => l.replace(/^>\s?/, "")).join(" ");
+            outputParts.push(`<blockquote class="pure-quote">${formatMarkdownBlock(quoteText)}</blockquote>`);
+            continue;
+          }
+
+          // Unordered bullet lists
+          if (subLines.length >= 1 && subLines.every(l => /^[-*+]\s+/.test(l))) {
+            const liHtml = subLines
+              .map(l => `<li>${formatMarkdownBlock(l.replace(/^[-*+]\s+/, ""))}</li>`)
+              .join("");
+            outputParts.push(`<ul class="pure-list">${liHtml}</ul>`);
+            continue;
+          }
+
+          // Ordered numbered lists
+          if (subLines.length >= 1 && subLines.every(l => /^\d+\.\s+/.test(l))) {
+            const liHtml = subLines
+              .map(l => `<li>${formatMarkdownBlock(l.replace(/^\d+\.\s+/, ""))}</li>`)
+              .join("");
+            outputParts.push(`<ol class="pure-list">${liHtml}</ol>`);
+            continue;
+          }
+
           if (trimmed.startsWith("# ")) outputParts.push(`<h2>${formatMarkdownBlock(trimmed.slice(2))}</h2>`);
           else if (trimmed.startsWith("## ")) outputParts.push(`<h3>${formatMarkdownBlock(trimmed.slice(3))}</h3>`);
           else if (trimmed.startsWith("### ")) outputParts.push(`<h4>${formatMarkdownBlock(trimmed.slice(4))}</h4>`);
@@ -1673,23 +2216,71 @@
           }
         }
 
-        const html = outputParts.join("");
+        return outputParts.join("");
+      }
+
+      // Fetch arbitrary web pages via Custom Proxy (sanitized HTML) -> r.jina.ai (Markdown) -> AllOrigins (sanitized HTML)
+      async function fetchArticleSummary(articleUrl) {
+        if (/wikipedia\.org/i.test(articleUrl)) {
+          return fetchWikipediaArticle(articleUrl);
+        }
+
         const host = new URL(articleUrl).hostname;
+        let bodyHtml = "";
+        let sourceNote = "";
+
+        // 1. Custom proxy/worker if configured
+        const customUrl = buildCustomProxyUrl(articleUrl);
+        if (customUrl) {
+          try {
+            const res = await fetchWithTimeout(customUrl, 9000);
+            if (res.ok) {
+              const raw = await res.text();
+              bodyHtml = /<html|<body|<p\b|<div\b/i.test(raw)
+                ? sanitizeHtmlContent(raw, articleUrl)
+                : renderMarkdownDocument(raw);
+              sourceNote = "Custom Proxy";
+            }
+          } catch (e) {}
+        }
+
+        // 2. Primary text-reader stream via r.jina.ai
+        if (!bodyHtml) {
+          try {
+            const readerUrl = `https://r.jina.ai/${articleUrl}`;
+            const res = await fetchWithTimeout(readerUrl, 9000);
+            if (res.ok) {
+              const markdown = await res.text();
+              bodyHtml = renderMarkdownDocument(markdown);
+              sourceNote = "r.jina.ai Reader";
+            }
+          } catch (e) {}
+        }
+
+        // 3. Fallback raw HTML proxy sanitized strictly in-browser
+        if (!bodyHtml) {
+          const aoUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(articleUrl)}`;
+          const res = await fetchWithTimeout(aoUrl, 9000);
+          if (!res.ok) throw new Error("Fallback proxy status " + res.status);
+          bodyHtml = sanitizeHtmlContent(await res.text(), articleUrl);
+          sourceNote = "AllOrigins Sanitized HTML";
+        }
+
         setTabTitle(`${host}`);
 
         return `
           <div class="rendered-site-header">
             <h1>${escapeHtml(host)}</h1>
-            <div class="meta-line">${escapeHtml(articleUrl)}</div>
+            <div class="meta-line">${escapeHtml(articleUrl)} &bull; ${escapeHtml(sourceNote)}</div>
             <div class="rendered-nav-links">
               <a href="#" data-pure-link="https://${escapeHtml(host)}">&larr; Back to ${escapeHtml(host)}</a>
               <a href="#" data-pure-link="pure://home">Search Home</a>
             </div>
           </div>
-          <div class="card">${html || "<p>No readable text found on this page.</p>"}</div>`;
+          <div class="card">${bodyHtml || "<p>No readable text found on this page.</p>"}</div>`;
       }
 
-      /* ---------------- Tabs Management ---------------- */
+      /* ---------------- Tabs Management (with Persistence) ---------------- */
       function renderTabs() {
         tabsBar.innerHTML = state.tabs.map(t => {
           const isActive = t.id === state.activeTabId;
@@ -1710,11 +2301,22 @@
 
         clearFindHighlights();
         state.activeTabId = target.id;
-        urlInput.value = target.url === "pure://home" ? "" : target.url;
+        saveState();
+
+        if (!target.loaded) {
+          renderTabs();
+          navigateTo(target.url, false);
+          return;
+        }
+
+        urlInput.value = target.url === "pure://home"
+          ? ""
+          : (target.url.startsWith("ddg://") ? parseDdgSpec(target.url.slice(6)).query : target.url);
         pageTitleLabel.textContent = target.title;
         viewport.innerHTML = target.html;
         updateNavButtons();
         updateStarIcon();
+        updateSaveOfflineIcon();
         updateStatsUI();
         renderTabs();
         window.scrollTo(0, target.scrollY || 0);
@@ -1726,8 +2328,9 @@
         const tab = createTab(url);
         state.tabs.push(tab);
         state.activeTabId = tab.id;
+        saveState();
         renderTabs();
-        navigateTo(url, true);
+        navigateTo(url, false);
       }
 
       function closeTab(tabId) {
@@ -1739,6 +2342,7 @@
           const nextTab = state.tabs[Math.max(0, idx - 1)];
           switchToTab(nextTab.id);
         } else {
+          saveState();
           renderTabs();
         }
       }
@@ -1774,7 +2378,7 @@
         tab.url = normalized;
         urlInput.value = normalized === "pure://home"
           ? ""
-          : (normalized.startsWith("ddg://") ? normalized.slice(6) : normalized);
+          : (normalized.startsWith("ddg://") ? parseDdgSpec(normalized.slice(6)).query : normalized);
 
         if (pushToHistory) {
           tab.history = tab.history.slice(0, tab.historyIndex + 1);
@@ -1783,6 +2387,8 @@
         }
         updateNavButtons();
         updateStarIcon();
+        updateSaveOfflineIcon();
+        saveState();
 
         try {
           let renderedHtml = "";
@@ -1803,6 +2409,7 @@
           }
 
           tab.html = renderedHtml;
+          tab.loaded = true;
           tab.scrollY = 0;
           if (state.activeTabId === tab.id) {
             viewport.innerHTML = renderedHtml;
@@ -1817,17 +2424,88 @@
               <p>The target site (<code>${escapeHtml(normalized)}</code>) did not return an accessible RSS or reader stream over HTTPS.</p>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
                 <button type="button" class="go-btn" data-nav="pure://home">Return to Search Home</button>
+                <button type="button" class="choice-btn" data-nav="pure://saved">Open Offline Shelf (${savedArticles.length})</button>
                 <button type="button" class="choice-btn" data-nav="https://en.wikipedia.org/wiki/${encodeURIComponent(fallbackTopic)}">Search "${escapeHtml(fallbackTopic)}" on Wikipedia</button>
               </div>
             </div>`;
           tab.html = errHtml;
+          tab.loaded = true;
           if (state.activeTabId === tab.id) viewport.innerHTML = errHtml;
         } finally {
           loaderBar.style.width = "100%";
           setTimeout(() => { loaderBar.style.width = "0%"; }, 250);
           updateStatsUI();
+          updateSaveOfflineIcon();
           renderTabs();
+          saveState();
         }
+      }
+
+      /* ---------------- Offline Saved Articles & Bookmark Manager ---------------- */
+      function updateSaveOfflineIcon() {
+        const tab = getActiveTab();
+        if (!tab || !saveOfflineBtn) return;
+        const exists = savedArticles.some(a => a.url === tab.url);
+        saveOfflineBtn.classList.toggle("saved-active", exists);
+        saveOfflineBtn.title = exists ? "Saved for Offline (tap to update)" : "Save Page for Offline Reading";
+      }
+
+      function saveCurrentPageOffline() {
+        const tab = getActiveTab();
+        if (!tab || !tab.html || tab.url === "pure://home" || tab.url === "pure://saved" || tab.url.startsWith("pure://saved-item/")) {
+          showToast("Open an article or page to save it offline.");
+          return;
+        }
+        const snapshot = {
+          title: tab.title || tab.url,
+          url: tab.url,
+          savedAt: Date.now(),
+          html: tab.html
+        };
+        savedArticles = [snapshot, ...savedArticles.filter(a => a.url !== snapshot.url)].slice(0, 30);
+        persistSavedArticles();
+        renderSavedArticlesManager();
+        updateSaveOfflineIcon();
+        showToast(`Saved "${snapshot.title}" offline`);
+      }
+
+      function renderSavedArticlesManager() {
+        if (!savedArticlesListEl) return;
+        if (!savedArticles.length) {
+          savedArticlesListEl.innerHTML = `<div class="meta-line" style="margin:0;">No saved articles yet.</div>`;
+          return;
+        }
+        savedArticlesListEl.innerHTML = savedArticles.map((art, idx) => `
+          <div class="manager-row">
+            <div class="manager-row-main" data-open-saved="${idx}">
+              <div class="manager-row-title">${escapeHtml(art.title)}</div>
+              <div class="manager-row-sub">${escapeHtml(art.url)}</div>
+            </div>
+            <div class="manager-row-actions">
+              <button type="button" class="mini-btn danger" data-delete-saved="${idx}" title="Delete">&times;</button>
+            </div>
+          </div>`).join("");
+      }
+
+      function renderBookmarkManager() {
+        if (!bookmarkManagerListEl) return;
+        if (!state.bookmarks.length) {
+          bookmarkManagerListEl.innerHTML = `<div class="meta-line" style="margin:0;">No bookmarks saved.</div>`;
+          return;
+        }
+        bookmarkManagerListEl.innerHTML = state.bookmarks.map((bm, idx) => `
+          <div class="manager-row">
+            <div class="manager-row-main" data-nav="${escapeHtml(bm.url)}">
+              <div class="manager-row-title">${escapeHtml(bm.title)}</div>
+              <div class="manager-row-sub">${escapeHtml(bm.url)}</div>
+            </div>
+            <div class="manager-row-actions">
+              <button type="button" class="mini-btn" data-bm-up="${idx}" ${idx === 0 ? "disabled" : ""} title="Move Up">&uarr;</button>
+              <button type="button" class="mini-btn" data-bm-down="${idx}" ${idx === state.bookmarks.length - 1 ? "disabled" : ""} title="Move Down">&darr;</button>
+              <button type="button" class="mini-btn" data-bm-rename="${idx}" title="Rename">Edit</button>
+              <button type="button" class="mini-btn danger" data-bm-del="${idx}" title="Remove">&times;</button>
+            </div>
+          </div>`).join("");
       }
 
       /* ---------------- UI Updates & Event Listeners ---------------- */
@@ -1863,6 +2541,15 @@
           `<div>${adSummary}</div>`;
       }
 
+      function syncDrawerInputs() {
+        customProxyInput.value = state.customProxyUrl || "";
+        customWordsInput.value = (state.customBlockedWords || []).join(", ");
+        const hasSpoiler = (state.customBlockedWords || []).some(w => w.toLowerCase() === "spoiler");
+        toggleSpoilerWordBtn.classList.toggle("active", hasSpoiler);
+        renderSavedArticlesManager();
+        renderBookmarkManager();
+      }
+
       function applyAppearance() {
         document.body.classList.remove("theme-sepia", "theme-night", "font-serif");
         if (state.theme === "sepia") document.body.classList.add("theme-sepia");
@@ -1889,6 +2576,7 @@
           state.bookmarks.map(b =>
             `<button type="button" class="bookmark-chip" data-nav="${escapeHtml(b.url)}">${escapeHtml(b.title)}</button>`
           ).join("");
+        renderBookmarkManager();
       }
 
       function updateStarIcon() {
@@ -1916,6 +2604,7 @@
       });
 
       document.getElementById("homeBrandBtn").addEventListener("click", () => navigateTo("pure://home"));
+      saveOfflineBtn.addEventListener("click", saveCurrentPageOffline);
 
       backBtn.addEventListener("click", () => {
         const tab = getActiveTab();
@@ -1944,29 +2633,95 @@
         const idx = state.bookmarks.findIndex(b => b.url.toLowerCase() === tab.url.toLowerCase());
         if (idx >= 0) {
           state.bookmarks.splice(idx, 1);
+          showToast("Removed bookmark");
         } else {
-          const label = (tab.title || tab.url).slice(0, 22);
+          const label = (tab.title || tab.url).slice(0, 26);
           state.bookmarks.push({ title: label, url: tab.url });
+          showToast("Bookmarked page");
         }
         saveState();
         renderBookmarks();
         updateStarIcon();
       });
 
-      document.getElementById("toggleFindBtn").addEventListener("click", () => {
-        findBar.classList.toggle("open");
-        if (findBar.classList.contains("open")) {
-          findInput.focus();
-          if (findInput.value) runFindInPage(findInput.value);
-        } else {
-          clearFindHighlights();
+      document.getElementById("addBookmarkManualBtn").addEventListener("click", () => {
+        const titleEl = document.getElementById("newBmTitle");
+        const urlEl = document.getElementById("newBmUrl");
+        const title = (titleEl.value || "").trim();
+        const url = (urlEl.value || "").trim();
+        if (!url) {
+          showToast("Enter a URL to bookmark.");
+          return;
         }
+        state.bookmarks.push({ title: title || url.slice(0, 26), url });
+        titleEl.value = "";
+        urlEl.value = "";
+        saveState();
+        renderBookmarks();
+        updateStarIcon();
+        showToast("Added bookmark");
       });
 
-      document.getElementById("closeFindBtn").addEventListener("click", () => {
+      document.getElementById("saveProxyBtn").addEventListener("click", () => {
+        state.customProxyUrl = (customProxyInput.value || "").trim();
+        saveState();
+        showToast(state.customProxyUrl ? "Custom proxy saved" : "Using default proxies");
+      });
+
+      document.getElementById("clearProxyBtn").addEventListener("click", () => {
+        state.customProxyUrl = "";
+        customProxyInput.value = "";
+        saveState();
+        showToast("Reset to default proxy chain");
+      });
+
+      function applyCustomWords(wordsArray) {
+        state.customBlockedWords = Array.from(new Set(wordsArray.map(w => w.trim().toLowerCase()).filter(Boolean)));
+        activeStrictRegex = buildStrictRegex();
+        saveState();
+        syncDrawerInputs();
+        const tab = getActiveTab();
+        if (tab) navigateTo(tab.url, false);
+      }
+
+      document.getElementById("saveCustomWordsBtn").addEventListener("click", () => {
+        const list = (customWordsInput.value || "").split(",");
+        applyCustomWords(list);
+        showToast("Updated extra blocked words");
+      });
+
+      toggleSpoilerWordBtn.addEventListener("click", () => {
+        const has = state.customBlockedWords.some(w => w.toLowerCase() === "spoiler");
+        const next = has
+          ? state.customBlockedWords.filter(w => w.toLowerCase() !== "spoiler")
+          : [...state.customBlockedWords, "spoiler"];
+        applyCustomWords(next);
+        showToast(has ? 'Unblocked "spoiler"' : 'Blocking "spoiler"');
+      });
+
+      document.getElementById("openSavedShelfBtn").addEventListener("click", () => {
+        drawer.classList.remove("open");
+        navigateTo("pure://saved");
+      });
+
+      function openFindBar() {
+        findBar.classList.add("open");
+        findInput.focus();
+        findInput.select();
+        if (findInput.value) runFindInPage(findInput.value);
+      }
+
+      function closeFindBar() {
         findBar.classList.remove("open");
         clearFindHighlights();
+      }
+
+      document.getElementById("toggleFindBtn").addEventListener("click", () => {
+        if (findBar.classList.contains("open")) closeFindBar();
+        else openFindBar();
       });
+
+      document.getElementById("closeFindBtn").addEventListener("click", closeFindBar);
 
       findInput.addEventListener("input", () => runFindInPage(findInput.value));
       findInput.addEventListener("keydown", e => {
@@ -1989,6 +2744,42 @@
         focusFindMatch();
       });
 
+      // Global keyboard shortcuts: Ctrl+F / '/' (Find), Ctrl+L / Alt+D (Address Bar), Escape (Close Find/Drawer)
+      document.addEventListener("keydown", e => {
+        const activeTag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+        const isTyping = activeTag === "input" || activeTag === "textarea" || activeTag === "select";
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+          e.preventDefault();
+          openFindBar();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l") {
+          e.preventDefault();
+          urlInput.focus();
+          urlInput.select();
+          return;
+        }
+        if (e.altKey && e.key.toLowerCase() === "d") {
+          e.preventDefault();
+          urlInput.focus();
+          urlInput.select();
+          return;
+        }
+        if (e.key === "/" && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          openFindBar();
+          return;
+        }
+        if (e.key === "Escape") {
+          if (drawer.classList.contains("open")) {
+            drawer.classList.remove("open");
+          } else if (findBar.classList.contains("open")) {
+            closeFindBar();
+          }
+        }
+      });
+
       document.addEventListener("click", function (e) {
         if (e.target.closest("#newTabBtn")) {
           addNewTab("pure://home");
@@ -2008,9 +2799,82 @@
           return;
         }
 
+        const openSaved = e.target.closest("[data-open-saved]");
+        if (openSaved) {
+          e.preventDefault();
+          drawer.classList.remove("open");
+          navigateTo("pure://saved-item/" + openSaved.getAttribute("data-open-saved"));
+          return;
+        }
+
+        const delSaved = e.target.closest("[data-delete-saved]");
+        if (delSaved) {
+          e.stopPropagation();
+          const idx = Number(delSaved.getAttribute("data-delete-saved"));
+          if (idx >= 0 && idx < savedArticles.length) {
+            savedArticles.splice(idx, 1);
+            persistSavedArticles();
+            renderSavedArticlesManager();
+            updateSaveOfflineIcon();
+            const tab = getActiveTab();
+            if (tab && tab.url === "pure://saved") navigateTo("pure://saved", false);
+          }
+          return;
+        }
+
+        const bmUp = e.target.closest("[data-bm-up]");
+        if (bmUp) {
+          const i = Number(bmUp.getAttribute("data-bm-up"));
+          if (i > 0) {
+            [state.bookmarks[i - 1], state.bookmarks[i]] = [state.bookmarks[i], state.bookmarks[i - 1]];
+            saveState();
+            renderBookmarks();
+          }
+          return;
+        }
+
+        const bmDown = e.target.closest("[data-bm-down]");
+        if (bmDown) {
+          const i = Number(bmDown.getAttribute("data-bm-down"));
+          if (i >= 0 && i < state.bookmarks.length - 1) {
+            [state.bookmarks[i], state.bookmarks[i + 1]] = [state.bookmarks[i + 1], state.bookmarks[i]];
+            saveState();
+            renderBookmarks();
+          }
+          return;
+        }
+
+        const bmRename = e.target.closest("[data-bm-rename]");
+        if (bmRename) {
+          const i = Number(bmRename.getAttribute("data-bm-rename"));
+          const bm = state.bookmarks[i];
+          if (bm) {
+            const nextTitle = prompt("Rename bookmark:", bm.title);
+            if (nextTitle && nextTitle.trim()) {
+              bm.title = nextTitle.trim();
+              saveState();
+              renderBookmarks();
+            }
+          }
+          return;
+        }
+
+        const bmDel = e.target.closest("[data-bm-del]");
+        if (bmDel) {
+          const i = Number(bmDel.getAttribute("data-bm-del"));
+          if (i >= 0 && i < state.bookmarks.length) {
+            state.bookmarks.splice(i, 1);
+            saveState();
+            renderBookmarks();
+            updateStarIcon();
+          }
+          return;
+        }
+
         const navTarget = e.target.closest("[data-nav]");
         if (navTarget) {
           e.preventDefault();
+          drawer.classList.remove("open");
           navigateTo(navTarget.getAttribute("data-nav"));
           return;
         }
@@ -2030,8 +2894,12 @@
       });
 
       const drawer = document.getElementById("drawerBackdrop");
-      document.getElementById("openDrawerBtn").addEventListener("click", () => drawer.classList.add("open"));
-      document.getElementById("openInspectorPill").addEventListener("click", () => drawer.classList.add("open"));
+      const openDrawer = () => {
+        syncDrawerInputs();
+        drawer.classList.add("open");
+      };
+      document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+      document.getElementById("openInspectorPill").addEventListener("click", openDrawer);
       document.getElementById("closeDrawerBtn").addEventListener("click", () => drawer.classList.remove("open"));
       drawer.addEventListener("click", e => { if (e.target === drawer) drawer.classList.remove("open"); });
 
@@ -2064,10 +2932,18 @@
         applyAppearance();
       });
 
-      /* ---------------- Boot: restore saved appearance/bookmarks and open the initial home tab ---------------- */
+      /* ---------------- Boot: restore saved appearance, bookmarks, and persisted tabs ---------------- */
       applyAppearance();
       renderBookmarks();
-      addNewTab("pure://home");
+      syncDrawerInputs();
+
+      if (state.tabs.length > 0) {
+        renderTabs();
+        const active = getActiveTab();
+        navigateTo(active ? active.url : "pure://home", false);
+      } else {
+        addNewTab("pure://home");
+      }
     })();
   </script>
 </body>
