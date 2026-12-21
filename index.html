@@ -15,6 +15,7 @@
   <link id="app-manifest" rel="manifest" href="" />
 
   <style>
+    /* Theme palettes (Daylight default, Sepia, Night) and reader typography variables */
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
@@ -1024,6 +1025,7 @@
         "gi"
       );
 
+      // Escape raw text and redact any word matching the permanently locked profanity/keyword blocklist
       function sanitizeText(rawText) {
         if (!rawText) return "";
         const tab = getActiveTab();
@@ -1045,6 +1047,7 @@
         });
       }
 
+      // Parse fetched HTML into an isolated DOM, strip scripts/ads/media, rewrite links for in-app navigation, and censor text nodes
       function sanitizeHtmlContent(rawHtml, baseUrl) {
         const parser = new DOMParser();
         const doc = parser.parseFromString(rawHtml || "", "text/html");
@@ -1150,6 +1153,7 @@
         findCountEl.textContent = "0 / 0";
       }
 
+      // Walk visible text nodes in the reader viewport and wrap matching search terms in <mark> elements
       function runFindInPage(query) {
         clearFindHighlights();
         const term = String(query || "").trim();
@@ -1223,6 +1227,7 @@
           </form>`;
       }
 
+      // Query DuckDuckGo Lite through r.jina.ai to retrieve text-only search results and unwrap redirect URLs
       async function fetchDuckDuckGoSearch(query) {
         const cleanQuery = String(query || "").trim();
         if (!cleanQuery) return renderBuiltInPage("pure://home");
@@ -1509,6 +1514,7 @@
         return false;
       }
 
+      // Fetch live Wikipedia articles directly via Wikipedia's CORS-enabled MediaWiki API
       async function fetchWikipediaArticle(topicOrUrl) {
         let title = topicOrUrl;
         const wikiMatch = topicOrUrl.match(/wikipedia\.org\/wiki\/([^#?]+)/i);
@@ -1557,6 +1563,7 @@
           <div class="card">${sanitizedBody}</div>`;
       }
 
+      // Load curated news/deal homepages via RSS-to-JSON so headlines render without heavy page scripts or thumbnails
       async function fetchSiteViaRss(domainOrUrl) {
         const host = domainOrUrl.replace(/^https?:\/\//i, "").split("/")[0].replace(/^www\./i, "").toLowerCase();
 
@@ -1617,6 +1624,7 @@
           <div class="card">${itemsHtml}</div>`;
       }
 
+      // Convert arbitrary web pages to clean Markdown via r.jina.ai and turn dense nav link lists into collapsible dropdowns
       async function fetchArticleSummary(articleUrl) {
         if (/wikipedia\.org/i.test(articleUrl)) {
           return fetchWikipediaArticle(articleUrl);
@@ -1735,7 +1743,7 @@
         }
       }
 
-      /* ---------------- Core Navigation ---------------- */
+      /* ---------------- Core Navigation (URL normalization, history tracking, and source routing) ---------------- */
       async function navigateTo(rawInput, pushToHistory = true) {
         const input = String(rawInput || "").trim();
         if (!input) return;
@@ -2056,7 +2064,7 @@
         applyAppearance();
       });
 
-      /* ---------------- Boot ---------------- */
+      /* ---------------- Boot: restore saved appearance/bookmarks and open the initial home tab ---------------- */
       applyAppearance();
       renderBookmarks();
       addNewTab("pure://home");
