@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PureText — Zero-Media &amp; Profanity-Blocked Browser</title>
 
   <!-- Mobile Home-Screen / Static PWA Support -->
@@ -804,17 +804,276 @@
 
     .toast-note {
       position: fixed;
-      bottom: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
       background: var(--text);
       color: var(--surface);
-      padding: 8px 14px;
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
       z-index: 80;
       display: none;
+    }
+
+    /* ---------------- UX & Editorial Polish Overrides ---------------- */
+    :focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.32) !important;
+    }
+
+    .chrome-header {
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 9px;
+    }
+
+    .icon-btn {
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--primary);
+    }
+
+    .icon-btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .icon-btn:active:not(:disabled),
+    .go-btn:active,
+    .choice-btn:active,
+    .portal-tile:active {
+      transform: scale(0.97);
+    }
+
+    .omnibox-icon {
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      margin-right: 7px;
+      flex-shrink: 0;
+    }
+
+    .stat-unit {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.72;
+      margin-left: 1px;
+    }
+
+    /* Reading Progress Bar (tracks scroll through long articles) */
+    .progress-track {
+      position: sticky;
+      top: 0;
+      height: 2.5px;
+      background: transparent;
+      z-index: 39;
+    }
+
+    .reading-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.08s linear;
+    }
+
+    /* Offline Banner */
+    .offline-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-bottom: 1px solid var(--warn);
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* Editorial Reader Typography & Responsive Tables */
+    .viewport {
+      max-width: 740px;
+      line-height: 1.72;
+    }
+
+    .viewport h1, .viewport h2, .viewport h3, .viewport h4 {
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      margin-top: 1.25em;
+      margin-bottom: 0.45em;
+    }
+
+    .viewport h1:first-child, .viewport h2:first-child {
+      margin-top: 0;
+    }
+
+    .viewport p {
+      margin: 0 0 1em 0;
+    }
+
+    .viewport p:last-child {
+      margin-bottom: 0;
+    }
+
+    .viewport a {
+      color: var(--primary);
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.5px;
+    }
+
+    .viewport table {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9em;
+    }
+
+    .viewport th, .viewport td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: left;
+    }
+
+    .viewport th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    .portal-tile {
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .portal-tile:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .bookmark-chip {
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .bookmark-chip:hover {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    /* Animated Loading Skeleton */
+    @keyframes shimmerPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+
+    .skeleton-line {
+      height: 14px;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+      animation: shimmerPulse 1.2s ease-in-out infinite;
+    }
+
+    .skeleton-line.title {
+      height: 22px;
+      width: 65%;
+      margin-bottom: 14px;
+    }
+
+    .skeleton-line.short {
+      width: 42%;
+    }
+
+    /* Smooth Drawer Slide-In & Theme Swatches */
+    .drawer-backdrop {
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    @keyframes drawerSlideIn {
+      from { transform: translateX(36px); opacity: 0.6; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .drawer-backdrop.open .drawer-panel {
+      animation: drawerSlideIn 0.18s ease-out;
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.25);
+    }
+
+    .theme-swatch {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+
+    .font-size-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inline-edit-row {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .inline-edit-input {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--primary);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+
+    /* Floating Back-to-Top Pill */
+    .back-to-top-btn {
+      position: fixed;
+      right: 16px;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+      cursor: pointer;
+      z-index: 45;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .back-to-top-btn.visible {
+      display: inline-flex;
+    }
+
+    .back-to-top-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
     }
   </style>
 </head>
@@ -834,11 +1093,11 @@
 
       <div class="telemetry-pills">
         <button type="button" class="stat-badge" id="openInspectorPill" title="Open Safety & Filter Inspector (Media | Words | Ads)">
-          <span class="stat-media" id="mediaCount">0</span>
-          <span style="opacity:0.35">|</span>
-          <span class="stat-words" id="wordCount">0</span>
-          <span style="opacity:0.35">|</span>
-          <span class="stat-ads" id="adCount">0</span>
+          <span class="stat-media"><span id="mediaCount">0</span><span class="stat-unit">m</span></span>
+          <span style="opacity:0.3">|</span>
+          <span class="stat-words"><span id="wordCount">0</span><span class="stat-unit">w</span></span>
+          <span style="opacity:0.3">|</span>
+          <span class="stat-ads"><span id="adCount">0</span><span class="stat-unit">a</span></span>
         </button>
 
         <button type="button" class="icon-btn" id="saveOfflineBtn" title="Save Page for Offline Reading">
@@ -883,6 +1142,11 @@
       </button>
 
       <form class="url-form" id="urlForm" action="javascript:void(0)">
+        <span class="omnibox-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </span>
         <input
           type="text"
           id="urlInput"
@@ -913,6 +1177,13 @@
   </header>
 
   <div class="loader-bar" id="loaderBar"></div>
+  <div class="progress-track" aria-hidden="true"><div class="reading-progress-fill" id="readingProgressFill"></div></div>
+
+  <!-- Offline Notice Banner -->
+  <div class="offline-strip" id="offlineStrip" role="status" aria-live="polite">
+    <span>Offline Mode — Live web fetches unavailable, but your Saved Shelf works offline.</span>
+    <button type="button" class="mini-btn" data-nav="pure://saved">Open Saved Shelf</button>
+  </div>
 
   <!-- Tabs Bar -->
   <div class="tabs-bar" id="tabsBar"></div>
@@ -927,10 +1198,12 @@
     PureText Engine v4.0 &bull; DuckDuckGo Lite Search &bull; Strict Filter Permanently Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
-  <div class="toast-note" id="toastNote"></div>
+  <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
+
+  <button type="button" class="back-to-top-btn" id="backToTopBtn" title="Scroll back to top">&uarr; Top</button>
 
   <!-- Safety Inspector, Bookmarks, Offline Shelf & Reader Appearance Drawer -->
-  <div class="drawer-backdrop" id="drawerBackdrop">
+  <div class="drawer-backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-label="Safety Inspector and Reader Settings">
     <aside class="drawer-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <strong style="font-size:17px;">Safety Inspector &amp; Reader</strong>
@@ -1009,9 +1282,9 @@
       <div class="drawer-section">
         <h3>Reader Paper Theme</h3>
         <div class="pill-group" id="themeGroup">
-          <button type="button" class="choice-btn" data-val="daylight">Daylight</button>
-          <button type="button" class="choice-btn" data-val="sepia">Sepia</button>
-          <button type="button" class="choice-btn" data-val="night">Night</button>
+          <button type="button" class="choice-btn" data-val="daylight"><span class="theme-swatch" style="background:#f8fafc;"></span>Daylight</button>
+          <button type="button" class="choice-btn" data-val="sepia"><span class="theme-swatch" style="background:#f4ecd8;"></span>Sepia</button>
+          <button type="button" class="choice-btn" data-val="night"><span class="theme-swatch" style="background:#0f172a;"></span>Night</button>
         </div>
       </div>
 
@@ -1021,9 +1294,10 @@
           <button type="button" class="choice-btn" data-val="sans">Sans-Serif</button>
           <button type="button" class="choice-btn" data-val="serif">Editorial Serif</button>
         </div>
-        <div class="pill-group">
-          <button type="button" class="choice-btn" id="fontDownBtn">A-</button>
-          <button type="button" class="choice-btn" id="fontUpBtn">A+</button>
+        <div class="pill-group" style="align-items:center;">
+          <button type="button" class="choice-btn" id="fontDownBtn" aria-label="Decrease font size">A-</button>
+          <span class="font-size-pill" id="fontSizeReadout">16px</span>
+          <button type="button" class="choice-btn" id="fontUpBtn" aria-label="Increase font size">A+</button>
         </div>
       </div>
     </aside>
@@ -2390,6 +2664,17 @@
         updateSaveOfflineIcon();
         saveState();
 
+        // Show clean skeleton placeholder for live network fetches so transitions feel responsive
+        if (!isPure && state.activeTabId === tab.id) {
+          viewport.innerHTML = `
+            <div class="card" aria-busy="true" aria-label="Loading page">
+              <div class="skeleton-line title"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line short"></div>
+            </div>`;
+        }
+
         try {
           let renderedHtml = "";
           if (normalized.startsWith("ddg://")) {
@@ -2487,25 +2772,46 @@
           </div>`).join("");
       }
 
+      let editingBookmarkIndex = -1;
+
       function renderBookmarkManager() {
         if (!bookmarkManagerListEl) return;
         if (!state.bookmarks.length) {
           bookmarkManagerListEl.innerHTML = `<div class="meta-line" style="margin:0;">No bookmarks saved.</div>`;
           return;
         }
-        bookmarkManagerListEl.innerHTML = state.bookmarks.map((bm, idx) => `
-          <div class="manager-row">
-            <div class="manager-row-main" data-nav="${escapeHtml(bm.url)}">
-              <div class="manager-row-title">${escapeHtml(bm.title)}</div>
-              <div class="manager-row-sub">${escapeHtml(bm.url)}</div>
-            </div>
-            <div class="manager-row-actions">
-              <button type="button" class="mini-btn" data-bm-up="${idx}" ${idx === 0 ? "disabled" : ""} title="Move Up">&uarr;</button>
-              <button type="button" class="mini-btn" data-bm-down="${idx}" ${idx === state.bookmarks.length - 1 ? "disabled" : ""} title="Move Down">&darr;</button>
-              <button type="button" class="mini-btn" data-bm-rename="${idx}" title="Rename">Edit</button>
-              <button type="button" class="mini-btn danger" data-bm-del="${idx}" title="Remove">&times;</button>
-            </div>
-          </div>`).join("");
+        bookmarkManagerListEl.innerHTML = state.bookmarks.map((bm, idx) => {
+          if (idx === editingBookmarkIndex) {
+            return `
+              <div class="manager-row">
+                <div class="inline-edit-row">
+                  <input type="text" class="inline-edit-input" data-bm-edit-input="${idx}" value="${escapeHtml(bm.title)}" aria-label="Edit bookmark title" />
+                  <button type="button" class="mini-btn" data-bm-save="${idx}">Save</button>
+                  <button type="button" class="mini-btn" data-bm-cancel="1">Cancel</button>
+                </div>
+              </div>`;
+          }
+          return `
+            <div class="manager-row">
+              <div class="manager-row-main" data-nav="${escapeHtml(bm.url)}">
+                <div class="manager-row-title">${escapeHtml(bm.title)}</div>
+                <div class="manager-row-sub">${escapeHtml(bm.url)}</div>
+              </div>
+              <div class="manager-row-actions">
+                <button type="button" class="mini-btn" data-bm-up="${idx}" ${idx === 0 ? "disabled" : ""} title="Move Up">&uarr;</button>
+                <button type="button" class="mini-btn" data-bm-down="${idx}" ${idx === state.bookmarks.length - 1 ? "disabled" : ""} title="Move Down">&darr;</button>
+                <button type="button" class="mini-btn" data-bm-rename="${idx}" title="Rename">Edit</button>
+                <button type="button" class="mini-btn danger" data-bm-del="${idx}" title="Remove">&times;</button>
+              </div>
+            </div>`;
+        }).join("");
+        if (editingBookmarkIndex >= 0) {
+          const inp = bookmarkManagerListEl.querySelector(`[data-bm-edit-input="${editingBookmarkIndex}"]`);
+          if (inp) {
+            inp.focus();
+            inp.select();
+          }
+        }
       }
 
       /* ---------------- UI Updates & Event Listeners ---------------- */
@@ -2556,6 +2862,8 @@
         if (state.theme === "night") document.body.classList.add("theme-night");
         if (state.fontFamily === "serif") document.body.classList.add("font-serif");
         document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
+        const sizeReadout = document.getElementById("fontSizeReadout");
+        if (sizeReadout) sizeReadout.textContent = state.fontSize + "px";
 
         document.querySelectorAll("#redactionGroup .choice-btn").forEach(b => {
           b.classList.toggle("active", b.dataset.val === state.redactionStyle);
@@ -2846,16 +3154,29 @@
 
         const bmRename = e.target.closest("[data-bm-rename]");
         if (bmRename) {
-          const i = Number(bmRename.getAttribute("data-bm-rename"));
-          const bm = state.bookmarks[i];
-          if (bm) {
-            const nextTitle = prompt("Rename bookmark:", bm.title);
-            if (nextTitle && nextTitle.trim()) {
-              bm.title = nextTitle.trim();
-              saveState();
-              renderBookmarks();
-            }
+          editingBookmarkIndex = Number(bmRename.getAttribute("data-bm-rename"));
+          renderBookmarkManager();
+          return;
+        }
+
+        const bmSave = e.target.closest("[data-bm-save]");
+        if (bmSave) {
+          const i = Number(bmSave.getAttribute("data-bm-save"));
+          const inp = bookmarkManagerListEl.querySelector(`[data-bm-edit-input="${i}"]`);
+          const nextTitle = inp ? inp.value.trim() : "";
+          if (state.bookmarks[i] && nextTitle) {
+            state.bookmarks[i].title = nextTitle;
+            saveState();
           }
+          editingBookmarkIndex = -1;
+          renderBookmarks();
+          return;
+        }
+
+        const bmCancel = e.target.closest("[data-bm-cancel]");
+        if (bmCancel) {
+          editingBookmarkIndex = -1;
+          renderBookmarkManager();
           return;
         }
 
@@ -2932,10 +3253,59 @@
         applyAppearance();
       });
 
+      /* ---------------- Reading Progress, Back-to-Top & Offline Banner ---------------- */
+      const readingProgressFill = document.getElementById("readingProgressFill");
+      const backToTopBtn = document.getElementById("backToTopBtn");
+      const offlineStrip = document.getElementById("offlineStrip");
+
+      function updateScrollIndicators() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = maxScroll > 40 ? Math.min(100, Math.round((scrollTop / maxScroll) * 100)) : 0;
+        if (readingProgressFill) readingProgressFill.style.width = pct + "%";
+        if (backToTopBtn) backToTopBtn.classList.toggle("visible", scrollTop > 380);
+      }
+
+      window.addEventListener("scroll", updateScrollIndicators, { passive: true });
+      if (backToTopBtn) {
+        backToTopBtn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      function updateOfflineStrip() {
+        if (offlineStrip) offlineStrip.style.display = navigator.onLine ? "none" : "flex";
+      }
+      window.addEventListener("online", updateOfflineStrip);
+      window.addEventListener("offline", updateOfflineStrip);
+
+      // Submit inline bookmark edit on Enter, cancel on Escape
+      bookmarkManagerListEl.addEventListener("keydown", e => {
+        const inp = e.target.closest("[data-bm-edit-input]");
+        if (!inp) return;
+        const i = Number(inp.getAttribute("data-bm-edit-input"));
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const nextTitle = inp.value.trim();
+          if (state.bookmarks[i] && nextTitle) {
+            state.bookmarks[i].title = nextTitle;
+            saveState();
+          }
+          editingBookmarkIndex = -1;
+          renderBookmarks();
+        } else if (e.key === "Escape") {
+          e.stopPropagation();
+          editingBookmarkIndex = -1;
+          renderBookmarkManager();
+        }
+      });
+
       /* ---------------- Boot: restore saved appearance, bookmarks, and persisted tabs ---------------- */
       applyAppearance();
       renderBookmarks();
       syncDrawerInputs();
+      updateOfflineStrip();
+      updateScrollIndicators();
 
       if (state.tabs.length > 0) {
         renderTabs();
