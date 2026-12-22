@@ -265,6 +265,98 @@
       padding: 0;
     }
 
+    .icon-btn.home-shield-btn {
+      background: var(--brand-bg);
+      color: var(--brand-text);
+      border-color: transparent;
+    }
+
+    .icon-btn.home-shield-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    .tab-count-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 4px;
+      border: 2px solid currentColor;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon-btn.tabs-open {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .omnibox-inline-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-right: 3px;
+      padding: 0;
+    }
+
+    .omnibox-inline-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .drawer-quick-actions {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .drawer-quick-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .drawer-quick-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .drawer-quick-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .drawer-quick-btn.saved-active {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
     .icon-btn.primary {
       background: var(--primary);
       color: var(--primary-text);
@@ -429,19 +521,22 @@
       outline: 2px solid #c2410c;
     }
 
-    /* Tabs Bar */
+    /* Collapsible Tab Switcher Panel (Chrome Mobile Style) */
     .tabs-bar {
-      display: flex;
+      display: none;
       align-items: center;
-      gap: 5px;
-      overflow-x: auto;
-      padding: 6px 10px;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 8px;
       background: var(--surface-alt);
-      border-bottom: 1px solid var(--border);
-      scrollbar-width: none;
+      border: 1px solid var(--border);
+      border-radius: 12px;
     }
 
-    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tabs-bar.open {
+      display: flex;
+    }
 
     .tab-item {
       display: inline-flex;
@@ -491,14 +586,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
+      gap: 4px;
       height: 28px;
-      border-radius: 8px;
+      padding: 0 10px;
+      border-radius: 10px;
       border: 1px dashed var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 16px;
-      font-weight: 800;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -1492,57 +1588,12 @@
 </head>
 <body>
 
-  <!-- Top Browser Chrome -->
+  <!-- Top Browser Chrome (Single Unified Bar + Collapsible Tab Switcher & Find) -->
   <header class="chrome-header">
-    <div class="top-row">
-      <button type="button" class="brand-pill" id="homeBrandBtn" title="Return to Search Home">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-        </svg>
-        PURETEXT
-      </button>
-
-      <div class="page-title-label" id="pageTitleLabel">DuckDuckGo Lite Search</div>
-
-      <div class="telemetry-pills">
-        <button type="button" class="icon-btn" id="saveOfflineBtn" title="Save Page for Offline Reading">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-            <polyline points="17 21 17 13 7 13 7 21"/>
-            <polyline points="7 3 7 8 15 8"/>
-          </svg>
-        </button>
-
-        <button type="button" class="icon-btn" id="toggleFindBtn" title="Find in Page (Ctrl+F or /)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-        </button>
-
-        <button type="button" class="icon-btn primary" id="openDrawerBtn" title="Inspector, Bookmarks & Reader Settings">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-
     <div class="nav-row">
-      <button type="button" class="icon-btn" id="backBtn" title="Back" disabled>
+      <button type="button" class="icon-btn home-shield-btn" id="homeBrandBtn" title="PureText Search Home" aria-label="Search Home">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-      </button>
-
-      <button type="button" class="icon-btn" id="forwardBtn" title="Forward" disabled>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-          <polyline points="9 18 15 12 9 6"/>
-        </svg>
-      </button>
-
-      <button type="button" class="icon-btn" id="reloadBtn" title="Reload">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-          <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
         </svg>
       </button>
 
@@ -1556,21 +1607,33 @@
           type="text"
           id="urlInput"
           class="url-input"
-          placeholder="Search DuckDuckGo or enter URL... (Ctrl+L)"
+          placeholder="Search or enter URL..."
           autocomplete="off"
           autocapitalize="none"
           spellcheck="false"
         />
         <button type="button" class="url-clear-btn" id="clearUrlBtn" title="Clear address bar" aria-label="Clear address bar">&times;</button>
+        <button type="button" class="omnibox-inline-btn" id="reloadBtn" title="Reload page" aria-label="Reload page">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+        </button>
         <button type="submit" class="go-btn" id="goBtn">Go</button>
       </form>
 
-      <button type="button" class="icon-btn" id="bookmarkToggleBtn" title="Bookmark Current Page">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" id="starIcon">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      <button type="button" class="icon-btn" id="toggleTabsBtn" title="Switch or Add Tabs" aria-label="Switch Tabs">
+        <span class="tab-count-box" id="tabCountBadge">1</span>
+      </button>
+
+      <button type="button" class="icon-btn primary" id="openDrawerBtn" title="Menu, Actions & Reader Settings" aria-label="Open Menu">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
         </svg>
       </button>
     </div>
+
+    <!-- Collapsible Tab Switcher -->
+    <div class="tabs-bar" id="tabsBar" role="region" aria-label="Open Tabs"></div>
 
     <!-- Find in Page Toolbar -->
     <div class="find-bar" id="findBar">
@@ -1591,17 +1654,14 @@
     <button type="button" class="mini-btn" data-nav="pure://saved">Open Saved Shelf</button>
   </div>
 
-  <!-- Tabs Bar -->
-  <div class="tabs-bar" id="tabsBar"></div>
-
-  <!-- Bookmarks Bar -->
+  <!-- Bookmarks Bar (Row 2) -->
   <nav class="bookmarks-bar" id="bookmarksBar"></nav>
 
   <!-- Main Reader Viewport -->
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v5.4 &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
+    PureText Engine v5.5 &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
   <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
@@ -1611,9 +1671,45 @@
   <!-- Safety Inspector, Bookmarks, Offline Shelf & Reader Appearance Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-label="Safety Inspector and Reader Settings">
     <aside class="drawer-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <strong style="font-size:17px;">Safety Inspector &amp; Reader</strong>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="font-size:17px;">Menu &amp; Reader Settings</strong>
         <button type="button" class="icon-btn" id="closeDrawerBtn" title="Close (Esc)">&times;</button>
+      </div>
+
+      <!-- Chrome-style Quick Action Strip -->
+      <div class="drawer-quick-actions" role="toolbar" aria-label="Quick Browser Actions">
+        <button type="button" class="drawer-quick-btn" id="backBtn" title="Back" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span>Back</span>
+        </button>
+        <button type="button" class="drawer-quick-btn" id="forwardBtn" title="Forward" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+          <span>Forward</span>
+        </button>
+        <button type="button" class="drawer-quick-btn" id="bookmarkToggleBtn" title="Bookmark Current Page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" id="starIcon">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          <span>Star</span>
+        </button>
+        <button type="button" class="drawer-quick-btn" id="saveOfflineBtn" title="Save Page for Offline Reading">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span>Save</span>
+        </button>
+        <button type="button" class="drawer-quick-btn" id="toggleFindBtn" title="Find in Page (Ctrl+F or /)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>Find</span>
+        </button>
       </div>
 
       <div class="drawer-section">
@@ -1987,9 +2083,10 @@
       const viewport = document.getElementById("viewport");
       const urlInput = document.getElementById("urlInput");
       const clearUrlBtn = document.getElementById("clearUrlBtn");
-      const pageTitleLabel = document.getElementById("pageTitleLabel");
       const inspectorLogEl = document.getElementById("inspectorLog");
       const tabsBar = document.getElementById("tabsBar");
+      const toggleTabsBtn = document.getElementById("toggleTabsBtn");
+      const tabCountBadge = document.getElementById("tabCountBadge");
       const bookmarksBar = document.getElementById("bookmarksBar");
       const backBtn = document.getElementById("backBtn");
       const forwardBtn = document.getElementById("forwardBtn");
@@ -3042,7 +3139,7 @@
       function setTabTitle(title) {
         const tab = getActiveTab();
         if (tab) tab.title = title;
-        pageTitleLabel.textContent = title;
+        document.title = title ? `${title} — PureText` : "PureText Browser";
         renderTabs();
       }
 
@@ -4556,7 +4653,7 @@
           tab.scrollY = snap.scrollY || 0;
           urlInput.value = formatUrlInputValue(targetUrl);
           updateUrlClearBtn();
-          pageTitleLabel.textContent = tab.title;
+          document.title = tab.title ? `${tab.title} — PureText` : "PureText Browser";
           viewport.innerHTML = tab.html;
           updateNavButtons();
           updateStarIcon();
@@ -4576,6 +4673,7 @@
 
       /* ---------------- Tabs Management (with Persistence) ---------------- */
       function renderTabs() {
+        if (tabCountBadge) tabCountBadge.textContent = String(state.tabs.length);
         tabsBar.innerHTML = state.tabs.map(t => {
           const isActive = t.id === state.activeTabId;
           const canClose = state.tabs.length > 1;
@@ -4584,7 +4682,26 @@
               <span class="tab-title">${escapeHtml(t.title)}</span>
               ${canClose ? `<button type="button" class="tab-close" data-close-tab="${t.id}" title="Close tab">&times;</button>` : ""}
             </div>`;
-        }).join("") + `<button type="button" class="new-tab-btn" id="newTabBtn" title="New Tab">+</button>`;
+        }).join("") + `<button type="button" class="new-tab-btn" id="newTabBtn" title="New Tab">+ New Tab</button>`;
+      }
+
+      function openTabsPanel() {
+        const wasOpen = tabsBar.classList.contains("open");
+        if (findBar.classList.contains("open")) {
+          findBar.classList.remove("open");
+          clearFindHighlights();
+        }
+        renderTabs();
+        tabsBar.classList.add("open");
+        if (toggleTabsBtn) toggleTabsBtn.classList.add("tabs-open");
+        if (!wasOpen) pushOverlayHistoryState("tabs");
+      }
+
+      function closeTabsPanel(fromPopstate = false) {
+        if (!tabsBar.classList.contains("open")) return;
+        tabsBar.classList.remove("open");
+        if (toggleTabsBtn) toggleTabsBtn.classList.remove("tabs-open");
+        popOverlayHistoryIfTop("tabs", fromPopstate === true);
       }
 
       function switchToTab(tabId, opts = {}) {
@@ -4607,7 +4724,7 @@
 
         urlInput.value = formatUrlInputValue(target.url);
         updateUrlClearBtn();
-        pageTitleLabel.textContent = target.title;
+        document.title = target.title ? `${target.title} — PureText` : "PureText Browser";
         viewport.innerHTML = target.html;
         updateNavButtons();
         updateStarIcon();
@@ -4945,10 +5062,9 @@
       }
 
       function renderBookmarks() {
-        bookmarksBar.innerHTML = `<span class="bookmarks-label">BOOKMARKS:</span>` +
-          state.bookmarks.map(b =>
-            `<button type="button" class="bookmark-chip" data-nav="${escapeHtml(b.url)}">${escapeHtml(b.title)}</button>`
-          ).join("");
+        bookmarksBar.innerHTML = state.bookmarks.map(b =>
+          `<button type="button" class="bookmark-chip" data-nav="${escapeHtml(b.url)}">${escapeHtml(b.title)}</button>`
+        ).join("");
         renderBookmarkManager();
       }
 
@@ -4982,10 +5098,12 @@
       backBtn.addEventListener("click", () => {
         const tab = getActiveTab();
         if (!tab || tab.historyIndex <= 0) return;
+        const onOverlay = !!(history.state && history.state.pureText && history.state.kind === "overlay");
+        closeDrawer(true);
         snapshotCurrentTabPage(tab);
         const prevEntry = browserStackIdx > 0 ? browserStack[browserStackIdx - 1] : null;
         if (prevEntry && prevEntry.tabId === tab.id && prevEntry.historyIndex === tab.historyIndex - 1) {
-          history.back();
+          history.go(onOverlay ? -2 : -1);
           return;
         }
         restoreTabHistoryIndex(tab, tab.historyIndex - 1);
@@ -4995,8 +5113,10 @@
       forwardBtn.addEventListener("click", () => {
         const tab = getActiveTab();
         if (!tab || tab.historyIndex >= tab.history.length - 1) return;
+        const onOverlay = !!(history.state && history.state.pureText && history.state.kind === "overlay");
+        closeDrawer(true);
         snapshotCurrentTabPage(tab);
-        const nextEntry = browserStackIdx >= 0 && browserStackIdx < browserStack.length - 1
+        const nextEntry = !onOverlay && browserStackIdx >= 0 && browserStackIdx < browserStack.length - 1
           ? browserStack[browserStackIdx + 1]
           : null;
         if (nextEntry && nextEntry.tabId === tab.id && nextEntry.historyIndex === tab.historyIndex + 1) {
@@ -5154,9 +5274,17 @@
       }
 
       document.getElementById("toggleFindBtn").addEventListener("click", () => {
+        closeDrawer(true);
         if (findBar.classList.contains("open")) closeFindBar(false);
         else openFindBar();
       });
+
+      if (toggleTabsBtn) {
+        toggleTabsBtn.addEventListener("click", () => {
+          if (tabsBar.classList.contains("open")) closeTabsPanel(false);
+          else openTabsPanel();
+        });
+      }
 
       document.getElementById("closeFindBtn").addEventListener("click", () => closeFindBar(false));
 
@@ -5211,6 +5339,8 @@
         if (e.key === "Escape") {
           if (drawer.classList.contains("open")) {
             closeDrawer(false);
+          } else if (tabsBar.classList.contains("open")) {
+            closeTabsPanel(false);
           } else if (findBar.classList.contains("open")) {
             closeFindBar(false);
           }
@@ -5219,6 +5349,7 @@
 
       document.addEventListener("click", function (e) {
         if (e.target.closest("#newTabBtn")) {
+          closeTabsPanel(true);
           addNewTab("pure://home");
           return;
         }
@@ -5232,8 +5363,14 @@
 
         const switchBtn = e.target.closest("[data-switch-tab]");
         if (switchBtn) {
+          closeTabsPanel(true);
           switchToTab(switchBtn.getAttribute("data-switch-tab"));
           return;
+        }
+
+        // Clicking outside the tab switcher collapses it cleanly
+        if (tabsBar.classList.contains("open") && !e.target.closest("#tabsBar") && !e.target.closest("#toggleTabsBtn")) {
+          closeTabsPanel(false);
         }
 
         const openSaved = e.target.closest("[data-open-saved]");
@@ -5392,6 +5529,10 @@
       const drawer = document.getElementById("drawerBackdrop");
       const openDrawer = () => {
         const wasOpen = drawer.classList.contains("open");
+        if (tabsBar.classList.contains("open")) {
+          tabsBar.classList.remove("open");
+          if (toggleTabsBtn) toggleTabsBtn.classList.remove("tabs-open");
+        }
         if (findBar.classList.contains("open")) {
           findBar.classList.remove("open");
           clearFindHighlights();
@@ -5423,7 +5564,12 @@
             closeDrawer(true);
             return;
           }
-          // Priority 2: Close open Find-in-Page bar without leaving the current page
+          // Priority 2: Close open Tab Switcher without leaving the current page
+          if (tabsBar.classList.contains("open")) {
+            closeTabsPanel(true);
+            return;
+          }
+          // Priority 3: Close open Find-in-Page bar without leaving the current page
           if (findBar.classList.contains("open")) {
             closeFindBar(true);
             return;

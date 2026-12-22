@@ -1,5 +1,5 @@
 // Cache identifier and static app shell assets for offline PureText startup
-const CACHE_NAME = "puretext-shell-v10";
+const CACHE_NAME = "puretext-shell-v11";
 const APP_SHELL_URLS = [
   "./",
   "./index.html",
