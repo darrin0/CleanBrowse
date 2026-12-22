@@ -1,5 +1,5 @@
 // Cache identifier and static app shell assets for offline Clean Browse startup
-const CACHE_NAME = "clean-browse-shell-v12";
+const CACHE_NAME = "clean-browse-shell-v13";
 const APP_SHELL_URLS = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const APP_SHELL_URLS = [
   "./icons/icon-512.png"
 ];
 
-// Install phase: precache the PureText shell and activate immediately
+// Install phase: precache the Clean Browse shell and activate immediately
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL_URLS))
