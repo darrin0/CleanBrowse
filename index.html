@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>PureText — Zero-Media &amp; Profanity-Blocked Browser</title>
+  <title>Clean Browse — Clean Suite</title>
 
   <!-- Mobile Home-Screen / Static PWA Support -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="PureText" />
+  <meta name="apple-mobile-web-app-title" content="Clean Browse" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1d4ed8" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
 
   <style>
@@ -1591,10 +1592,8 @@
   <!-- Top Browser Chrome (Single Unified Bar + Collapsible Tab Switcher & Find) -->
   <header class="chrome-header">
     <div class="nav-row">
-      <button type="button" class="icon-btn home-shield-btn" id="homeBrandBtn" title="PureText Search Home" aria-label="Search Home">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-        </svg>
+      <button type="button" class="icon-btn home-shield-btn" id="homeBrandBtn" title="Clean Browse Home (Clean Suite)" aria-label="Clean Browse Search Home" style="background:#1d4ed8;color:#fff;font-weight:800;font-size:12px;letter-spacing:0.04em;border-color:#1d4ed8;">
+        CB
       </button>
 
       <form class="url-form" id="urlForm" action="javascript:void(0)">
@@ -1661,7 +1660,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v5.5 &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
+    Clean Browse &bull; <a href="https://clean-suite.tvstandselect.workers.dev" style="color:inherit;font-weight:700;">Clean Suite</a> &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
   <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
@@ -3139,7 +3138,7 @@
       function setTabTitle(title) {
         const tab = getActiveTab();
         if (tab) tab.title = title;
-        document.title = title ? `${title} — PureText` : "PureText Browser";
+        document.title = title ? `${title} — Clean Browse` : "Clean Browse — Clean Suite";
         renderTabs();
       }
 
@@ -4653,7 +4652,7 @@
           tab.scrollY = snap.scrollY || 0;
           urlInput.value = formatUrlInputValue(targetUrl);
           updateUrlClearBtn();
-          document.title = tab.title ? `${tab.title} — PureText` : "PureText Browser";
+          document.title = tab.title ? `${tab.title} — Clean Browse` : "Clean Browse — Clean Suite";
           viewport.innerHTML = tab.html;
           updateNavButtons();
           updateStarIcon();
@@ -4724,7 +4723,7 @@
 
         urlInput.value = formatUrlInputValue(target.url);
         updateUrlClearBtn();
-        document.title = target.title ? `${target.title} — PureText` : "PureText Browser";
+        document.title = target.title ? `${target.title} — Clean Browse` : "Clean Browse — Clean Suite";
         viewport.innerHTML = target.html;
         updateNavButtons();
         updateStarIcon();
