@@ -1,5 +1,5 @@
 // Cache identifier and static app shell assets for offline PureText startup
-const CACHE_NAME = "puretext-shell-v3";
+const CACHE_NAME = "puretext-shell-v4";
 const APP_SHELL_URLS = [
   "./",
   "./index.html",
@@ -34,7 +34,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) {
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) {
     return;
   }
 
