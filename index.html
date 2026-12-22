@@ -2337,6 +2337,15 @@
         }
       }
 
+      function recordWordRedacted(label) {
+        const tab = getActiveTab();
+        if (!tab) return;
+        tab.stats.words++;
+        if (tab.stats.wordItems.length < 30) {
+          tab.stats.wordItems.push(String(label || "blocked").slice(0, 45));
+        }
+      }
+
       function buildStrictRegex() {
         const customEscaped = (state.customBlockedWords || [])
           .map(w => String(w || "").trim().toLowerCase())
