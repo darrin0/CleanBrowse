@@ -1,5 +1,5 @@
 // =========================================================
-// CleanBrowse (PureText) Cloudflare Worker
+// Clean Browser (Clean Suite) Cloudflare Worker
 // Serves static PWA assets + safe, zero-media /api/fetch
 // server-side HTML/RSS/JSON proxy for Reading Mode extraction
 // =========================================================
@@ -7,15 +7,37 @@
 const MAX_RESPONSE_BYTES = 1600000; // 1.6 MB bounded read cap
 const FETCH_TIMEOUT_MS = 10000;
 
-function jsonResponse(payload, status = 200, cacheControl = "no-store") {
+const ALLOWED_ORIGINS = new Set([
+  "https://cleanbrowse.tvstandselect.workers.dev",
+]);
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  return /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin);
+}
+
+function getCorsHeaders(request) {
+  const origin = request?.headers?.get("Origin") || "";
+  const headers = {
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin",
+  };
+  if (origin && isAllowedOrigin(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
+
+function jsonResponse(payload, status = 200, cacheControl = "no-store", request = null) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": cacheControl,
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "X-Content-Type-Options": "nosniff",
+      ...getCorsHeaders(request),
     },
   });
 }
@@ -193,14 +215,15 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith("/api/")) {
+      const origin = request.headers.get("Origin") || "";
+      if (origin && !isAllowedOrigin(origin)) {
+        return jsonResponse({ ok: false, error: "Forbidden origin" }, 403, "no-store", request);
+      }
+
       if (request.method === "OPTIONS") {
         return new Response(null, {
           status: 204,
-          headers: {
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Methods": "GET, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type",
-          },
+          headers: getCorsHeaders(request),
         });
       }
 
@@ -208,7 +231,7 @@ export default {
         return await handleApiFetch(url);
       }
 
-      return jsonResponse({ ok: false, error: "Not found" }, 404);
+      return jsonResponse({ ok: false, error: "Not found" }, 404, "no-store", request);
     }
 
     return env.ASSETS.fetch(request);

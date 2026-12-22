@@ -606,10 +606,12 @@
       align-items: center;
       gap: 6px;
       overflow-x: auto;
-      padding: 6px 10px;
+      padding: 6px 26px 6px 10px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
+      mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
     }
 
     .bookmarks-bar::-webkit-scrollbar { display: none; }
@@ -1606,6 +1608,38 @@
       pointer-events: none;
     }
 
+    .cb-suite-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cb-suite-link-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .cb-suite-link-item:hover {
+      border-color: var(--primary);
+    }
+
+    .cb-suite-link-icon {
+      display: block;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+
     .cb-install-banner {
       display: none;
       align-items: center;
@@ -1789,6 +1823,24 @@
       </div>
 
       <div class="drawer-section">
+        <h3>Clean Suite Apps</h3>
+        <div class="cb-suite-links">
+          <a class="cb-suite-link-item" href="https://clean-suite.tvstandselect.workers.dev">
+            <img class="cb-suite-link-icon" src="./icons/logo-suite.png" alt="" aria-hidden="true" width="28" height="28" />
+            <span>Clean Suite Hub</span>
+          </a>
+          <a class="cb-suite-link-item" href="https://clean-gemini.tvstandselect.workers.dev">
+            <img class="cb-suite-link-icon" src="./icons/logo-ai.png" alt="" aria-hidden="true" width="28" height="28" />
+            <span>Clean AI</span>
+          </a>
+          <a class="cb-suite-link-item" href="https://clean-player.tvstandselect.workers.dev">
+            <img class="cb-suite-link-icon" src="./icons/logo-music.png" alt="" aria-hidden="true" width="28" height="28" />
+            <span>Clean Music</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="drawer-section">
         <h3>Current Page Telemetry</h3>
         <div class="inspector-box" id="inspectorLog">
           No media, ads, or inappropriate words detected on this page yet.
@@ -1913,6 +1965,14 @@
     (function () {
       /* ---------------- PWA Service Worker & Install Helper ---------------- */
       if ("serviceWorker" in navigator) {
+        let swReloading = false;
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (hadController && !swReloading) {
+            swReloading = true;
+            window.location.reload();
+          }
+        });
         window.addEventListener("load", () => {
           navigator.serviceWorker.register("./sw.js").catch(() => {});
         });
@@ -3306,7 +3366,7 @@
           recordAdBlocked("sponsored-banner");
           return `
             <div class="rendered-site-header">
-              <h1>PureText Global Wire</h1>
+              <h1>Clean Browser Global Wire</h1>
               <div class="rendered-nav-links">
                 <a href="#" data-pure-link="pure://home">Search Home</a>
                 <a href="#" data-pure-link="pure://tech">Tech Blog</a>
@@ -3349,7 +3409,7 @@
               <p>Stripping heavy images, auto-playing video scripts, ads, and third-party trackers reduces typical page payloads by more than 90%. Readers get instant page loads, lower battery drain, and focused typography.</p>
               <details class="pure-dropdown">
                 <summary>View Payload Comparison</summary>
-                <p style="margin:6px 0 0;">Standard news page: ~4.2 MB &bull; PureText page: ~18 KB (text only).</p>
+                <p style="margin:6px 0 0;">Standard news page: ~4.2 MB &bull; Clean Browser page: ~18 KB (text only).</p>
               </details>
             </div>`;
         }
