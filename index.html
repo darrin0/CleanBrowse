@@ -1609,7 +1609,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v5.3 &bull; Clean Articles &amp; Forums &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
+    PureText Engine v5.4 &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
   <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
@@ -3040,16 +3040,11 @@
           : `<span></span>`;
 
         return `
-          <div class="rendered-site-header">
-            <h1>DuckDuckGo Lite — Text Search (Page ${page})</h1>
+          <div style="margin-bottom:10px;">
             ${buildSearchBoxHtml(cleanQuery)}
-            <div class="rendered-nav-links">
-              <a href="#" data-pure-link="pure://home">Search Home</a>
-              <a href="#" data-pure-link="https://en.wikipedia.org/wiki/${encodeURIComponent(cleanQuery.replace(/ /g, "_"))}">Wikipedia: ${escapeHtml(cleanQuery)}</a>
-            </div>
           </div>
           <div class="card">
-            ${resultsHtml.length ? resultsHtml.join("") : `<p>No text results returned for <strong>${escapeHtml(cleanQuery)}</strong> on page ${page}. Try different words or tap the Wikipedia link above.</p>`}
+            ${resultsHtml.length ? resultsHtml.join("") : `<p>No text results returned for <strong>${escapeHtml(cleanQuery)}</strong> on page ${page}. Try different words or tap a Wikipedia search below.</p>`}
             <div class="pagination-row">${prevNav}<span class="meta-line" style="margin:0;">Page ${page}</span>${nextNav}</div>
           </div>`;
       }
@@ -3074,14 +3069,10 @@
               </div>`).join("")
             : `<p>No saved articles yet. Tap the save icon in the top bar on any article to store a sanitized copy for offline reading.</p>`;
           return `
-            <div class="rendered-site-header">
-              <h1>Offline Saved Articles (${savedArticles.length})</h1>
-              <div class="meta-line">Stored locally in sanitized zero-media HTML so they open even with no internet connection.</div>
-              <div class="rendered-nav-links">
-                <a href="#" data-pure-link="pure://home">Search Home</a>
-              </div>
-            </div>
-            <div class="card">${listHtml}</div>`;
+            <div class="card">
+              <h1 style="margin-top:0;font-size:20px;">Offline Saved Articles (${savedArticles.length})</h1>
+              ${listHtml}
+            </div>`;
         }
 
         if (url.startsWith("pure://saved-item/")) {
@@ -3090,13 +3081,9 @@
           if (!art) return renderBuiltInPage("pure://saved");
           setTabTitle(`Offline: ${art.title}`);
           return `
-            <div class="rendered-site-header">
-              <h1>${escapeHtml(art.title)}</h1>
-              <div class="meta-line">Offline Snapshot &bull; Original: ${escapeHtml(art.url)}</div>
-              <div class="rendered-nav-links">
-                <a href="#" data-pure-link="pure://saved">&larr; Back to Offline Shelf</a>
-                <a href="#" data-pure-link="${escapeHtml(art.url)}">Reload Live Version</a>
-              </div>
+            <div class="pure-jump-bar" style="margin-bottom:10px;">
+              <button type="button" class="pure-jump-pill" data-nav="pure://saved">&larr; Offline Shelf</button>
+              <button type="button" class="pure-jump-pill" data-nav="${escapeHtml(art.url)}">Reload Live Version</button>
             </div>
             ${art.html}`;
         }
@@ -3200,24 +3187,10 @@
         }
 
         // Default Home Page: DuckDuckGo Lite Search
-        setTabTitle("DuckDuckGo Lite Search");
+        setTabTitle("Search");
         return `
-          <div class="rendered-site-header">
-            <h1>PureText — DuckDuckGo Lite Search</h1>
-            <p class="meta-line">Type any words in the box below or in the top address bar to search in text-only mode. Zero images, zero video, ads stripped, strict profanity filter locked on.</p>
+          <div class="card" style="margin-bottom:14px;">
             ${buildSearchBoxHtml("")}
-            <div style="margin-top:8px;">
-              <select class="pure-select" data-pure-select="1" aria-label="Quick Destinations">
-                <option value="">Jump to a destination...</option>
-                <option value="pure://saved">Offline Saved Articles (${savedArticles.length})</option>
-                <option value="foxnews.com">Fox News (Live Text Feed)</option>
-                <option value="slickdeals.net">Slickdeals (Live Frontpage)</option>
-                <option value="npr.org">NPR News (Live Text Feed)</option>
-                <option value="bbc.com">BBC News (Live Text Feed)</option>
-                <option value="https://en.wikipedia.org/wiki/Internet">Wikipedia: Internet</option>
-                <option value="pure://forum">Filter Stress Test</option>
-              </select>
-            </div>
           </div>
 
           <div class="card">
@@ -3442,17 +3415,16 @@
             </select>`
           : "";
 
+        const wikiControls = (relatedDropdown || buildSectionJumpBar(sections))
+          ? `<div class="pure-jump-bar" style="margin:0 0 12px;">${relatedDropdown}${buildSectionJumpBar(sections)}</div>`
+          : "";
+
         return `
-          <div class="rendered-site-header">
-            <h1>${sanitizeText(cleanTitle)}</h1>
-            <div class="meta-line">Source: Wikipedia (Direct CORS Text-Only Stream)</div>
-            <div class="rendered-nav-links">
-              <a href="#" data-pure-link="pure://home">Search Home</a>
-              ${relatedDropdown}
-            </div>
-            ${buildSectionJumpBar(sections)}
-          </div>
-          <div class="card">${sanitizedBody}</div>`;
+          <div class="card">
+            <h1 style="margin-top:0;font-size:22px;">${sanitizeText(cleanTitle)}</h1>
+            ${wikiControls}
+            ${sanitizedBody}
+          </div>`;
       }
 
       // --- Native Structured Forum Readers (Hacker News & Reddit) ---
@@ -3531,21 +3503,12 @@
           const totalReplies = kids.length;
 
           return `
-            <div class="rendered-site-header">
-              <h1>${sanitizeText(title)}</h1>
-              <div class="meta-line">Hacker News &bull; by <strong>${sanitizeText(item.author || "user")}</strong> &bull; ${item.points || 0} points &bull; ${formatRelativeTimeUnix(item.created_at_i)}</div>
-              <div class="rendered-nav-links">
-                <a href="#" data-pure-link="https://news.ycombinator.com">&larr; HN Front Page</a>
-                ${item.url ? `<a href="#" data-pure-link="${escapeHtml(item.url)}">Read Linked Article &rarr;</a>` : ""}
-                <a href="#" data-pure-link="pure://home">Search Home</a>
-              </div>
-              ${buildSectionJumpBar([], { repliesAnchor: totalReplies ? "pure-replies" : "" , replyCount: totalReplies })}
-            </div>
             <div class="card">
               <div class="pure-op-card">
                 <div class="pure-role-pill">Original Post</div>
-                <h2 style="margin:0 0 6px;font-size:18px;">${sanitizeText(title)}</h2>
-                ${item.url ? `<div class="meta-line" style="margin-bottom:8px;"><a href="#" data-pure-link="${escapeHtml(item.url)}">${escapeHtml(item.url)}</a></div>` : ""}
+                <h1 style="margin:0 0 6px;font-size:20px;">${sanitizeText(title)}</h1>
+                <div class="meta-line" style="margin-bottom:8px;">by <strong>${sanitizeText(item.author || "user")}</strong> &bull; ${item.points || 0} points &bull; ${formatRelativeTimeUnix(item.created_at_i)}</div>
+                ${item.url ? `<div class="meta-line" style="margin-bottom:8px;"><a href="#" data-pure-link="${escapeHtml(item.url)}">Read Linked Article &rarr;</a></div>` : ""}
                 ${opTextHtml || `<p class="meta-line" style="margin:0;">Tap "Read Linked Article" above to open the source article, or read the discussion below.</p>`}
               </div>
               <div id="pure-replies" class="pure-section-break">Discussion &amp; Replies (${totalReplies} top-level)</div>
@@ -3586,16 +3549,7 @@
             </div>`;
         }).join("");
 
-        return `
-          <div class="rendered-site-header">
-            <h1>Hacker News — Clean Reader</h1>
-            <div class="meta-line">Direct CORS API &bull; Structured stories &amp; threaded comments</div>
-            <div class="rendered-nav-links">
-              <a href="#" data-pure-link="pure://home">Search Home</a>
-              <a href="#" data-pure-link="https://lobste.rs">Lobsters</a>
-            </div>
-          </div>
-          <div class="card">${itemsHtml}</div>`;
+        return `<div class="card">${itemsHtml}</div>`;
       }
 
       async function fetchRedditPage(articleUrl) {
@@ -3645,20 +3599,12 @@
           const externalLink = post.url && !/reddit\.com/i.test(post.url) ? post.url : "";
 
           return `
-            <div class="rendered-site-header">
-              <h1>${sanitizeText(post.title || "Reddit Thread")}</h1>
-              <div class="meta-line">${escapeHtml(sub)} &bull; by u/${sanitizeText(post.author || "user")} &bull; ${post.score || 0} pts &bull; ${formatRelativeTimeUnix(post.created_utc)}</div>
-              <div class="rendered-nav-links">
-                <a href="#" data-pure-link="https://www.reddit.com/${escapeHtml(sub)}">&larr; Back to ${escapeHtml(sub)}</a>
-                ${externalLink ? `<a href="#" data-pure-link="${escapeHtml(externalLink)}">Open Linked Article &rarr;</a>` : ""}
-                <a href="#" data-pure-link="pure://home">Search Home</a>
-              </div>
-              ${buildSectionJumpBar([], { repliesAnchor: comments.length ? "pure-replies" : "", replyCount: comments.length })}
-            </div>
             <div class="card">
               <div class="pure-op-card">
                 <div class="pure-role-pill">Original Post</div>
-                <h2 style="margin:0 0 8px;font-size:18px;">${sanitizeText(post.title || "")}</h2>
+                <h1 style="margin:0 0 6px;font-size:20px;">${sanitizeText(post.title || "Reddit Thread")}</h1>
+                <div class="meta-line" style="margin-bottom:8px;">${escapeHtml(sub)} &bull; u/${sanitizeText(post.author || "user")} &bull; ${post.score || 0} pts &bull; ${formatRelativeTimeUnix(post.created_utc)}</div>
+                ${externalLink ? `<div class="meta-line" style="margin-bottom:8px;"><a href="#" data-pure-link="${escapeHtml(externalLink)}">Open Linked Article &rarr;</a></div>` : ""}
                 ${opBody || `<p class="meta-line" style="margin:0;">${externalLink ? "External link post — tap Open Linked Article above or read the discussion below." : "No body text."}</p>`}
               </div>
               <div id="pure-replies" class="pure-section-break">Comments &amp; Replies (${comments.length} top-level)</div>
@@ -3692,15 +3638,7 @@
             </div>`;
         }).join("");
 
-        return `
-          <div class="rendered-site-header">
-            <h1>${escapeHtml(subTitle)} — Clean Forum</h1>
-            <div class="meta-line">Direct JSON Feed &bull; NSFW posts, images, and clutter stripped</div>
-            <div class="rendered-nav-links">
-              <a href="#" data-pure-link="pure://home">Search Home</a>
-            </div>
-          </div>
-          <div class="card">${itemsHtml}</div>`;
+        return `<div class="card">${itemsHtml}</div>`;
       }
 
       // Parse raw RSS/Atom XML into normalized headline items without loading remote images
@@ -3906,7 +3844,7 @@
         }).join("");
 
         const sectionPillsHtml = sections
-          ? `<div class="pure-jump-bar" style="margin-top:8px;">` +
+          ? `<div class="pure-jump-bar" style="margin-bottom:10px;">` +
             sections.map(s => {
               const isActive = section && section.slug === s.slug;
               const styleAttr = isActive ? ` style="background:var(--primary);color:var(--primary-text);border-color:var(--primary);"` : "";
@@ -3916,19 +3854,7 @@
           : "";
 
         return `
-          <div class="rendered-site-header">
-            <h1>${escapeHtml(host.toUpperCase())}${sectionLabel ? ` &bull; ${escapeHtml(sectionLabel)}` : ""} — Text Edition</h1>
-            <div class="meta-line">Official RSS Feed &bull; Images, videos, ads, and trackers stripped</div>
-            <div class="rendered-nav-links">
-              <a href="#" data-pure-link="pure://home">Search Home</a>
-              <a href="#" data-pure-link="wsj.com">WSJ</a>
-              <a href="#" data-pure-link="npr.org">NPR</a>
-              <a href="#" data-pure-link="bbc.com">BBC</a>
-              <a href="#" data-pure-link="theguardian.com">Guardian</a>
-              <a href="#" data-pure-link="espn.com">ESPN</a>
-            </div>
-            ${sectionPillsHtml}
-          </div>
+          ${sectionPillsHtml}
           <div class="card">${itemsHtml}</div>`;
       }
 
@@ -4383,15 +4309,9 @@
             setTabTitle(cleanTitle.slice(0, 42));
             setTimeout(() => hydrateFreeCoverageMatches(searchQuery, bareHost, activeTabId, articleUrl), 30);
             return `
-              <div class="rendered-site-header">
-                <h1>${cleanTitle}</h1>
-                <div class="meta-line">${escapeHtml(bareHost)}${cachedPreview.sectionLabel ? ` &bull; ${escapeHtml(cachedPreview.sectionLabel)}` : ""} &bull; ${escapeHtml(cachedPreview.pubDate || "Latest")} &bull; Official RSS Preview</div>
-                <div class="rendered-nav-links">
-                  <a href="#" data-pure-link="https://${escapeHtml(bareHost)}">&larr; Back to ${escapeHtml(bareHost)} Headlines</a>
-                  <a href="#" data-pure-link="pure://home">Search Home</a>
-                </div>
-              </div>
               <div class="card">
+                <h1 style="margin-top:0;font-size:21px;">${cleanTitle}</h1>
+                <div class="meta-line" style="margin-bottom:12px;">${escapeHtml(bareHost)}${cachedPreview.sectionLabel ? ` &bull; ${escapeHtml(cachedPreview.sectionLabel)}` : ""} &bull; ${escapeHtml(cachedPreview.pubDate || "Latest")}</div>
                 <p style="font-size:1.05em;line-height:1.7;">${cleanSummary}</p>
                 <hr class="pure-divider" />
                 <div class="pure-section-break" style="margin-top:4px;">Free Full-Text Coverage of This Story</div>
@@ -4402,12 +4322,11 @@
                 </div>
                 <hr class="pure-divider" />
                 <p class="meta-line" style="margin-bottom:10px;">
-                  <strong>Publisher Access Notice:</strong> <code>${escapeHtml(bareHost)}</code> restricts automated text readers${upstreamBlockStatus ? ` (HTTP ${upstreamBlockStatus})` : ""} or requires a subscription for full article text.
+                  <strong>Publisher Access Notice:</strong> <code>${escapeHtml(bareHost)}</code> requires a subscription or restricts automated readers${upstreamBlockStatus ? ` (HTTP ${upstreamBlockStatus})` : ""}.
                 </p>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;">
                   <button type="button" class="go-btn" data-nav="ddg://${escapeHtml(searchQuery)}">More Free Search Results</button>
                   ${libraryActionHtml}
-                  <button type="button" class="choice-btn" data-nav="https://${escapeHtml(bareHost)}">More ${escapeHtml(bareHost.toUpperCase())} Headlines</button>
                 </div>
               </div>`;
           }
@@ -4419,15 +4338,9 @@
               setTimeout(() => hydrateFreeCoverageMatches(searchQuery, bareHost, activeTabId, articleUrl), 30);
             }
             return `
-              <div class="rendered-site-header">
-                <h1>${escapeHtml(slugTopic ? slugTopic.replace(/\b\w/g, c => c.toUpperCase()) : bareHost.toUpperCase())}</h1>
-                <div class="meta-line">${escapeHtml(bareHost)} &bull; Publisher Access Restricted${upstreamBlockStatus ? ` (HTTP ${upstreamBlockStatus})` : ""}</div>
-                <div class="rendered-nav-links">
-                  <a href="#" data-pure-link="https://${escapeHtml(bareHost)}">&larr; ${escapeHtml(bareHost)} Headlines</a>
-                  <a href="#" data-pure-link="pure://home">Search Home</a>
-                </div>
-              </div>
               <div class="card">
+                <h1 style="margin-top:0;font-size:21px;">${escapeHtml(slugTopic ? slugTopic.replace(/\b\w/g, c => c.toUpperCase()) : bareHost.toUpperCase())}</h1>
+                <div class="meta-line" style="margin-bottom:12px;">${escapeHtml(bareHost)} &bull; Publisher Access Restricted${upstreamBlockStatus ? ` (HTTP ${upstreamBlockStatus})` : ""}</div>
                 <p><code>${escapeHtml(bareHost)}</code> requires a subscription or blocks automated text-only readers from fetching this page directly.</p>
                 ${slugTopic ? `
                   <hr class="pure-divider" />
@@ -4441,8 +4354,7 @@
                 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
                   <button type="button" class="go-btn" data-nav="ddg://${escapeHtml(searchQuery)}">Search This Story on DuckDuckGo</button>
                   ${libraryActionHtml}
-                  ${KNOWN_SITE_FEEDS[bareHost] ? `<button type="button" class="choice-btn" data-nav="https://${escapeHtml(bareHost)}">Browse ${escapeHtml(bareHost.toUpperCase())} Headlines</button>` : ""}
-                  <button type="button" class="choice-btn" data-nav="pure://home">Return to Search Home</button>
+                  ${KNOWN_SITE_FEEDS[bareHost] ? `<button type="button" class="choice-btn" data-nav="https://${escapeHtml(bareHost)}">${escapeHtml(bareHost.toUpperCase())} Headlines</button>` : ""}
                 </div>
               </div>`;
           }
@@ -4454,11 +4366,9 @@
         setTabTitle(displayTitle.slice(0, 42));
 
         const metaBits = [
-          host,
           byline ? `By ${byline}` : "",
           publishedTime,
-          readTimeMin ? `${readTimeMin} min read` : "",
-          sourceNote
+          readTimeMin ? `${readTimeMin} min read` : ""
         ].filter(Boolean).map(escapeHtml).join(" &bull; ");
 
         const jumpBar = buildSectionJumpBar(sections, {
@@ -4466,20 +4376,18 @@
           replyCount
         });
 
-        const modeToggleLabel = useReaderMode ? "Switch to Full Page" : "Switch to Reader Mode";
+        const modeToggleLabel = useReaderMode ? "Full Page" : "Reader Mode";
 
         return `
-          <div class="rendered-site-header">
-            <h1>${sanitizeText(displayTitle)}</h1>
-            <div class="meta-line">${metaBits}</div>
-            <div class="rendered-nav-links">
-              <a href="#" data-pure-link="https://${escapeHtml(host)}">&larr; Back to ${escapeHtml(host)}</a>
-              <a href="#" data-pure-link="pure://home">Search Home</a>
+          <div class="card">
+            <h1 style="margin-top:0;font-size:22px;line-height:1.28;">${sanitizeText(displayTitle)}</h1>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+              <div class="meta-line" style="margin:0;">${metaBits || escapeHtml(host.replace(/^www\./i, ""))}</div>
               <button type="button" class="pure-jump-pill" data-toggle-reader-mode="1">${modeToggleLabel}</button>
             </div>
-            ${jumpBar}
-          </div>
-          <div class="card">${bodyHtml || "<p>No readable text found on this page.</p>"}</div>`;
+            ${jumpBar ? `<div style="margin-bottom:12px;">${jumpBar}</div>` : ""}
+            ${bodyHtml || "<p>No readable text found on this page.</p>"}
+          </div>`;
       }
 
       /* ---------------- Mobile Back/Forward History Sync & Instant Snapshot Cache ---------------- */
