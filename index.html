@@ -1505,14 +1505,6 @@
       <div class="page-title-label" id="pageTitleLabel">DuckDuckGo Lite Search</div>
 
       <div class="telemetry-pills">
-        <button type="button" class="stat-badge" id="openInspectorPill" title="Open Safety & Filter Inspector (Media | Words | Ads)">
-          <span class="stat-media"><span id="mediaCount">0</span><span class="stat-unit">m</span></span>
-          <span style="opacity:0.3">|</span>
-          <span class="stat-words"><span id="wordCount">0</span><span class="stat-unit">w</span></span>
-          <span style="opacity:0.3">|</span>
-          <span class="stat-ads"><span id="adCount">0</span><span class="stat-unit">a</span></span>
-        </button>
-
         <button type="button" class="icon-btn" id="saveOfflineBtn" title="Save Page for Offline Reading">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
@@ -1996,9 +1988,6 @@
       const urlInput = document.getElementById("urlInput");
       const clearUrlBtn = document.getElementById("clearUrlBtn");
       const pageTitleLabel = document.getElementById("pageTitleLabel");
-      const mediaCountEl = document.getElementById("mediaCount");
-      const wordCountEl = document.getElementById("wordCount");
-      const adCountEl = document.getElementById("adCount");
       const inspectorLogEl = document.getElementById("inspectorLog");
       const tabsBar = document.getElementById("tabsBar");
       const bookmarksBar = document.getElementById("bookmarksBar");
@@ -4880,9 +4869,6 @@
       function updateStatsUI() {
         const tab = getActiveTab();
         const stats = tab ? tab.stats : { media: 0, words: 0, ads: 0, mediaItems: [], wordItems: [], adItems: [] };
-        mediaCountEl.textContent = stats.media;
-        wordCountEl.textContent = stats.words;
-        adCountEl.textContent = stats.ads;
 
         const mediaSummary = stats.mediaItems.length
           ? `<strong>Media Blocked (${stats.media}):</strong> ${escapeHtml(Array.from(new Set(stats.mediaItems)).join(", "))}`
@@ -5420,7 +5406,6 @@
         popOverlayHistoryIfTop("drawer", fromPopstate === true);
       };
       document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
-      document.getElementById("openInspectorPill").addEventListener("click", openDrawer);
       document.getElementById("closeDrawerBtn").addEventListener("click", () => closeDrawer(false));
       drawer.addEventListener("click", e => { if (e.target === drawer) closeDrawer(false); });
 
