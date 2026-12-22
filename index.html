@@ -5021,8 +5021,30 @@
         replacePageHistoryState(tab);
       });
 
+      let urlJustFocused = false;
       urlInput.addEventListener("input", updateUrlClearBtn);
-      urlInput.addEventListener("focus", updateUrlClearBtn);
+      urlInput.addEventListener("focus", () => {
+        updateUrlClearBtn();
+        urlJustFocused = true;
+        if (urlInput.value) {
+          urlInput.select();
+          // Deferred select handles iOS Safari tap-focus selection reliably
+          setTimeout(() => {
+            if (document.activeElement === urlInput && urlJustFocused) {
+              try { urlInput.setSelectionRange(0, urlInput.value.length); } catch (e) { urlInput.select(); }
+            }
+          }, 0);
+        }
+      });
+      urlInput.addEventListener("mouseup", (e) => {
+        if (urlJustFocused) {
+          e.preventDefault();
+          urlJustFocused = false;
+        }
+      });
+      urlInput.addEventListener("blur", () => {
+        urlJustFocused = false;
+      });
       if (clearUrlBtn) {
         clearUrlBtn.addEventListener("click", () => {
           urlInput.value = "";
