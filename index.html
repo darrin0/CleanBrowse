@@ -1609,7 +1609,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v5.2 &bull; Clean Articles &amp; Forums &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
+    PureText Engine v5.3 &bull; Clean Articles &amp; Forums &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
   <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
@@ -1655,6 +1655,18 @@
         </div>
         <div class="meta-line" style="margin-top:6px;margin-bottom:0;">
           Tried first for RSS &amp; web fetches; falls back automatically to r.jina.ai, rss2json, and AllOrigins.
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Library Newsstand / Pass URL (Optional)</h3>
+        <input type="url" id="libraryPassInput" class="drawer-input" placeholder="https://yourlibrary.org/wsj-or-newsstand" autocomplete="off" />
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="choice-btn" id="saveLibraryPassBtn">Save Link</button>
+          <button type="button" class="choice-btn" id="clearLibraryPassBtn">Clear</button>
+        </div>
+        <div class="meta-line" style="margin-top:6px;margin-bottom:0;">
+          Optional shortcut on paywalled articles to open your library's pass portal in your regular browser. No card number or PIN is stored.
         </div>
       </div>
 
@@ -1884,6 +1896,7 @@
         fontFamily: "sans",
         fontSize: 16,
         customProxyUrl: "",
+        libraryPassUrl: "",
         customBlockedWords: [],
         bookmarks: DEFAULT_BOOKMARKS.slice(),
         tabs: [],
@@ -1922,6 +1935,7 @@
           state.fontFamily = saved.fontFamily || state.fontFamily;
           state.fontSize = Number(saved.fontSize) || state.fontSize;
           state.customProxyUrl = typeof saved.customProxyUrl === "string" ? saved.customProxyUrl : "";
+          state.libraryPassUrl = typeof saved.libraryPassUrl === "string" ? saved.libraryPassUrl : "";
           if (Array.isArray(saved.customBlockedWords)) {
             state.customBlockedWords = saved.customBlockedWords.filter(Boolean);
           }
@@ -1957,6 +1971,7 @@
             fontFamily: state.fontFamily,
             fontSize: state.fontSize,
             customProxyUrl: state.customProxyUrl,
+            libraryPassUrl: state.libraryPassUrl,
             customBlockedWords: state.customBlockedWords,
             bookmarks: state.bookmarks,
             activeTabId: state.activeTabId,
@@ -1994,6 +2009,7 @@
       const saveOfflineBtn = document.getElementById("saveOfflineBtn");
       const toastNote = document.getElementById("toastNote");
       const customProxyInput = document.getElementById("customProxyInput");
+      const libraryPassInput = document.getElementById("libraryPassInput");
       const customWordsInput = document.getElementById("customWordsInput");
       const toggleSpoilerWordBtn = document.getElementById("toggleSpoilerWordBtn");
       const savedArticlesListEl = document.getElementById("savedArticlesList");
@@ -2804,7 +2820,139 @@
         return { page: 1, query: str };
       }
 
-      // Query DuckDuckGo Lite (custom proxy or r.jina.ai) to retrieve paginated text-only search results
+      const PAYWALLED_OR_GATED_HOSTS = new Set([
+        "wsj.com", "nytimes.com", "ft.com", "bloomberg.com", "barrons.com",
+        "economist.com", "washingtonpost.com", "theathletic.com", "businessinsider.com",
+        "seekingalpha.com", "marketwatch.com", "bostonglobe.com", "latimes.com",
+        "telegraph.co.uk", "thetimes.co.uk", "theinformation.com",
+        "youtube.com", "youtu.be", "tiktok.com", "vimeo.com",
+        "instagram.com", "facebook.com", "x.com", "twitter.com", "linkedin.com"
+      ]);
+
+      const FREE_OPEN_NEWS_HOSTS = new Set([
+        "apnews.com", "npr.org", "bbc.com", "bbc.co.uk", "theguardian.com",
+        "cnbc.com", "cbsnews.com", "abcnews.go.com", "nbcnews.com", "pbs.org",
+        "usatoday.com", "finance.yahoo.com", "news.yahoo.com", "arstechnica.com",
+        "theverge.com", "techcrunch.com", "espn.com", "politico.com", "axios.com",
+        "thehill.com", "cnn.com", "foxnews.com", "foxbusiness.com",
+        "aljazeera.com", "dw.com", "france24.com", "cbc.ca", "reuters.com"
+      ]);
+
+      function parseDdgLiteItems(htmlText) {
+        const doc = new DOMParser().parseFromString(htmlText || "", "text/html");
+        const items = [];
+        const seen = new Set();
+        Array.from(doc.querySelectorAll("a.result-link, td a[href]")).forEach(a => {
+          let targetHref = a.getAttribute("href") || "";
+          const uddgMatch = targetHref.match(/[?&]uddg=([^&]+)/i);
+          if (uddgMatch) {
+            try { targetHref = decodeURIComponent(uddgMatch[1]); } catch (e) {}
+          }
+          if (!/^https?:/i.test(targetHref) || /duckduckgo\.com\/(lite|html|settings)/i.test(targetHref)) return;
+          if (seen.has(targetHref)) return;
+          const label = (a.textContent || "").trim();
+          if (!label) return;
+          seen.add(targetHref);
+          const snippetEl = a.closest("tr")?.nextElementSibling?.querySelector(".result-snippet");
+          const snippet = snippetEl ? (snippetEl.textContent || "").trim() : "";
+          let host = "";
+          try { host = new URL(targetHref).hostname.replace(/^www\./i, "").toLowerCase(); } catch (e) {}
+          items.push({ title: label, href: targetHref, snippet, host });
+        });
+        return items;
+      }
+
+      function buildLibraryPassActionHtml() {
+        const raw = (state.libraryPassUrl || "").trim();
+        if (raw && /^https?:\/\//i.test(raw)) {
+          return `<a class="choice-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${escapeHtml(raw)}" target="_blank" rel="noopener noreferrer">Open Library Pass Portal &#8599;</a>`;
+        }
+        return `<button type="button" class="choice-btn" data-open-library-setup="1">Add Library Pass Link</button>`;
+      }
+
+      async function hydrateFreeCoverageMatches(searchQuery, excludeHost, expectedTabId, expectedUrl) {
+        const cleanQuery = String(searchQuery || "").replace(/[^\w\s'"’.,:-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
+        const box = document.getElementById("freeCoverageBox");
+        if (!box || !cleanQuery) return;
+
+        const ddgUrl = `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery + " news")}`;
+        let items = [];
+
+        const workerRes = await fetchViaWorkerApi(ddgUrl);
+        if (workerRes && workerRes.body) {
+          items = parseDdgLiteItems(workerRes.body);
+        }
+        if (!items.length) {
+          try {
+            const res = await fetchWithTimeout(`https://r.jina.ai/${ddgUrl}`, 9000);
+            if (res.ok) {
+              const md = await res.text();
+              const seen = new Set();
+              md.split(/\n{2,}/).forEach(block => {
+                const links = extractMarkdownLinks(block);
+                if (!links.length) return;
+                let href = links[0].href;
+                const uddgMatch = href.match(/[?&]uddg=([^&]+)/i);
+                if (uddgMatch) { try { href = decodeURIComponent(uddgMatch[1]); } catch (e) {} }
+                if (!/^https?:/i.test(href) || /duckduckgo\.com/i.test(href) || seen.has(href)) return;
+                seen.add(href);
+                let host = "";
+                try { host = new URL(href).hostname.replace(/^www\./i, "").toLowerCase(); } catch (e) {}
+                const snippet = block.replace(/\[([^\]]+)\]\([^)]+\)/g, "").replace(/^\d+\.\s*/, "").trim();
+                items.push({ title: links[0].label, href, snippet, host });
+              });
+            }
+          } catch (e) {}
+        }
+
+        // Guard: make sure user hasn't navigated away while matching ran
+        const activeTab = getActiveTab();
+        if (!activeTab || activeTab.id !== expectedTabId || activeTab.url !== expectedUrl) return;
+        const liveBox = document.getElementById("freeCoverageBox");
+        if (!liveBox) return;
+
+        const bareExclude = String(excludeHost || "").replace(/^www\./i, "").toLowerCase();
+        const filtered = items
+          .filter(it => {
+            if (!it.host || it.host === bareExclude || it.host.endsWith("." + bareExclude)) return false;
+            if (PAYWALLED_OR_GATED_HOSTS.has(it.host)) return false;
+            for (const blocked of PAYWALLED_OR_GATED_HOSTS) {
+              if (it.host.endsWith("." + blocked)) return false;
+            }
+            return true;
+          })
+          .map(it => {
+            let isOpenNews = FREE_OPEN_NEWS_HOSTS.has(it.host);
+            if (!isOpenNews) {
+              for (const openHost of FREE_OPEN_NEWS_HOSTS) {
+                if (it.host.endsWith("." + openHost)) { isOpenNews = true; break; }
+              }
+            }
+            return { ...it, isOpenNews };
+          })
+          .sort((a, b) => Number(b.isOpenNews) - Number(a.isOpenNews))
+          .slice(0, 5);
+
+        if (!filtered.length) {
+          liveBox.innerHTML = `<div class="meta-line" style="margin:0;">No automatic open-access matches found yet — tap <strong>Search Free Coverage</strong> below for broader results.</div>`;
+        } else {
+          liveBox.innerHTML = filtered.map(it => `
+            <div class="article-item" style="padding:10px 0;">
+              <a class="article-link" href="#" data-pure-link="${escapeHtml(it.href)}">${sanitizeText(it.title)}</a>
+              <div class="meta-line">
+                ${it.isOpenNews ? `<span class="pure-role-pill" style="margin-bottom:0;margin-right:6px;">Open Source</span>` : ""}
+                ${escapeHtml(it.host)}
+              </div>
+              ${it.snippet ? `<p style="margin:4px 0 0;font-size:0.93em;">${sanitizeText(decodeHtmlEntities(it.snippet.slice(0, 220)))}</p>` : ""}
+            </div>`).join("");
+        }
+
+        // Persist hydrated HTML into tab snapshot so Back/Forward keeps the matched articles immediately
+        activeTab.html = viewport.innerHTML;
+        snapshotCurrentTabPage(activeTab);
+      }
+
+      // Query DuckDuckGo Lite (custom proxy, built-in Worker, or r.jina.ai) to retrieve paginated text-only search results
       async function fetchDuckDuckGoSearch(spec) {
         const { page, query: cleanQuery } = parseDdgSpec(spec);
         if (!cleanQuery) return renderBuiltInPage("pure://home");
@@ -2820,24 +2968,13 @@
         let parsedViaHtml = false;
 
         const tryParseDdgHtml = (htmlText) => {
-          const doc = new DOMParser().parseFromString(htmlText, "text/html");
-          const resultLinks = Array.from(doc.querySelectorAll("a.result-link, td a[href]"));
-          resultLinks.forEach(a => {
-            let targetHref = a.getAttribute("href") || "";
-            const uddgMatch = targetHref.match(/[?&]uddg=([^&]+)/i);
-            if (uddgMatch) {
-              try { targetHref = decodeURIComponent(uddgMatch[1]); } catch (e) {}
-            }
-            if (!/^https?:/i.test(targetHref) || /duckduckgo\.com\/(lite|html|settings)/i.test(targetHref)) return;
-            const label = (a.textContent || "").trim();
-            if (!label) return;
-            const snippetEl = a.closest("tr")?.nextElementSibling?.querySelector(".result-snippet");
-            const snippet = snippetEl ? (snippetEl.textContent || "").trim() : "";
+          const parsedItems = parseDdgLiteItems(htmlText);
+          parsedItems.forEach(item => {
             resultsHtml.push(`
               <div class="article-item">
-                <a class="article-link" href="#" data-pure-link="${escapeHtml(targetHref)}">${sanitizeText(label)}</a>
-                <div class="meta-line">${escapeHtml(targetHref)}</div>
-                ${snippet ? `<p style="margin:4px 0 0;">${sanitizeText(snippet)}</p>` : ""}
+                <a class="article-link" href="#" data-pure-link="${escapeHtml(item.href)}">${sanitizeText(item.title)}</a>
+                <div class="meta-line">${escapeHtml(item.href)}</div>
+                ${item.snippet ? `<p style="margin:4px 0 0;">${sanitizeText(item.snippet)}</p>` : ""}
               </div>`);
           });
           return resultsHtml.length > 0;
@@ -4235,11 +4372,16 @@
           const bareHost = host.replace(/^www\./i, "").toLowerCase();
           const cachedPreview = rssArticlePreviewCache.get(normalizePreviewKey(articleUrl));
           const slugTopic = extractReadableSlugTopic(articleUrl);
+          const activeTab = getActiveTab();
+          const activeTabId = activeTab ? activeTab.id : null;
+          const libraryActionHtml = buildLibraryPassActionHtml();
+
           if (cachedPreview) {
             const cleanTitle = sanitizeText(cachedPreview.title || host);
             const cleanSummary = sanitizeText(cachedPreview.description || "This publisher provides headlines and summaries via RSS; full article text requires a direct publisher subscription.");
             const searchQuery = cachedPreview.title || slugTopic || bareHost;
             setTabTitle(cleanTitle.slice(0, 42));
+            setTimeout(() => hydrateFreeCoverageMatches(searchQuery, bareHost, activeTabId, articleUrl), 30);
             return `
               <div class="rendered-site-header">
                 <h1>${cleanTitle}</h1>
@@ -4252,11 +4394,19 @@
               <div class="card">
                 <p style="font-size:1.05em;line-height:1.7;">${cleanSummary}</p>
                 <hr class="pure-divider" />
-                <p class="meta-line" style="margin-bottom:12px;">
+                <div class="pure-section-break" style="margin-top:4px;">Free Full-Text Coverage of This Story</div>
+                <div id="freeCoverageBox" aria-live="polite">
+                  <div class="meta-line" style="margin:4px 0 10px;">Finding open-access news articles covering this story...</div>
+                  <div class="skeleton-line"></div>
+                  <div class="skeleton-line short"></div>
+                </div>
+                <hr class="pure-divider" />
+                <p class="meta-line" style="margin-bottom:10px;">
                   <strong>Publisher Access Notice:</strong> <code>${escapeHtml(bareHost)}</code> restricts automated text readers${upstreamBlockStatus ? ` (HTTP ${upstreamBlockStatus})` : ""} or requires a subscription for full article text.
                 </p>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                  <button type="button" class="go-btn" data-nav="ddg://${escapeHtml(searchQuery)}">Search Free Coverage of This Story</button>
+                  <button type="button" class="go-btn" data-nav="ddg://${escapeHtml(searchQuery)}">More Free Search Results</button>
+                  ${libraryActionHtml}
                   <button type="button" class="choice-btn" data-nav="https://${escapeHtml(bareHost)}">More ${escapeHtml(bareHost.toUpperCase())} Headlines</button>
                 </div>
               </div>`;
@@ -4265,6 +4415,9 @@
           if (upstreamBlockStatus === 401 || upstreamBlockStatus === 403 || upstreamBlockStatus === 429 || KNOWN_SITE_FEEDS[bareHost]) {
             const searchQuery = slugTopic || bareHost;
             setTabTitle(`${bareHost} — Restricted`);
+            if (slugTopic) {
+              setTimeout(() => hydrateFreeCoverageMatches(searchQuery, bareHost, activeTabId, articleUrl), 30);
+            }
             return `
               <div class="rendered-site-header">
                 <h1>${escapeHtml(slugTopic ? slugTopic.replace(/\b\w/g, c => c.toUpperCase()) : bareHost.toUpperCase())}</h1>
@@ -4276,8 +4429,18 @@
               </div>
               <div class="card">
                 <p><code>${escapeHtml(bareHost)}</code> requires a subscription or blocks automated text-only readers from fetching this page directly.</p>
+                ${slugTopic ? `
+                  <hr class="pure-divider" />
+                  <div class="pure-section-break" style="margin-top:4px;">Free Full-Text Coverage of This Story</div>
+                  <div id="freeCoverageBox" aria-live="polite">
+                    <div class="meta-line" style="margin:4px 0 10px;">Finding open-access news articles covering this story...</div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                  </div>
+                ` : ""}
                 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
                   <button type="button" class="go-btn" data-nav="ddg://${escapeHtml(searchQuery)}">Search This Story on DuckDuckGo</button>
+                  ${libraryActionHtml}
                   ${KNOWN_SITE_FEEDS[bareHost] ? `<button type="button" class="choice-btn" data-nav="https://${escapeHtml(bareHost)}">Browse ${escapeHtml(bareHost.toUpperCase())} Headlines</button>` : ""}
                   <button type="button" class="choice-btn" data-nav="pure://home">Return to Search Home</button>
                 </div>
@@ -4833,6 +4996,7 @@
 
       function syncDrawerInputs() {
         customProxyInput.value = state.customProxyUrl || "";
+        if (libraryPassInput) libraryPassInput.value = state.libraryPassUrl || "";
         customWordsInput.value = (state.customBlockedWords || []).join(", ");
         const hasSpoiler = (state.customBlockedWords || []).some(w => w.toLowerCase() === "spoiler");
         toggleSpoilerWordBtn.classList.toggle("active", hasSpoiler);
@@ -5010,6 +5174,22 @@
         customProxyInput.value = "";
         saveState();
         showToast("Reset to default proxy chain");
+      });
+
+      document.getElementById("saveLibraryPassBtn").addEventListener("click", () => {
+        let raw = (libraryPassInput.value || "").trim();
+        if (raw && !/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+        state.libraryPassUrl = raw;
+        libraryPassInput.value = raw;
+        saveState();
+        showToast(raw ? "Library pass shortcut saved" : "Cleared library pass link");
+      });
+
+      document.getElementById("clearLibraryPassBtn").addEventListener("click", () => {
+        state.libraryPassUrl = "";
+        libraryPassInput.value = "";
+        saveState();
+        showToast("Cleared library pass link");
       });
 
       function applyCustomWords(wordsArray) {
@@ -5236,6 +5416,19 @@
           e.preventDefault();
           closeDrawer(true);
           navigateTo(navTarget.getAttribute("data-nav"));
+          return;
+        }
+
+        const libSetupBtn = e.target.closest("[data-open-library-setup]");
+        if (libSetupBtn) {
+          e.preventDefault();
+          openDrawer();
+          if (libraryPassInput) {
+            setTimeout(() => {
+              libraryPassInput.scrollIntoView({ behavior: "smooth", block: "center" });
+              libraryPassInput.focus();
+            }, 120);
+          }
           return;
         }
 
