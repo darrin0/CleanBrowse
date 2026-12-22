@@ -15,7 +15,7 @@
   <link rel="manifest" href="./manifest.json" />
 
   <style>
-    /* Theme palettes (Daylight default, Sepia, Night) and reader typography variables */
+    /* Theme palettes (Daylight, Sepia, Warm Linen, Blush, Night, Midnight Gold, Ocean, Synthwave) */
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
@@ -25,6 +25,9 @@
       --text-muted: #475569;
       --primary: #1d4ed8;
       --primary-hover: #1e40af;
+      --primary-text: #ffffff;
+      --brand-bg: #dbeafe;
+      --brand-text: #1e3a8a;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
       --warn: #d97706;
@@ -42,6 +45,39 @@
       --border: #d6c7a9;
       --text: #2c2419;
       --text-muted: #5c4e3c;
+      --primary: #9a3412;
+      --primary-hover: #7c2d12;
+      --primary-text: #ffffff;
+      --brand-bg: #e7d7b8;
+      --brand-text: #451a03;
+    }
+
+    body.theme-linen {
+      --bg: #f5efe6;
+      --surface: #fffdf9;
+      --surface-alt: #efe7db;
+      --border: #dfd3c3;
+      --text: #2a211b;
+      --text-muted: #6e5d50;
+      --primary: #b45309;
+      --primary-hover: #92400e;
+      --primary-text: #ffffff;
+      --brand-bg: #f3e2cc;
+      --brand-text: #78350f;
+    }
+
+    body.theme-blush {
+      --bg: #fff5f8;
+      --surface: #ffffff;
+      --surface-alt: #ffeaf2;
+      --border: #f4cada;
+      --text: #3b1626;
+      --text-muted: #844862;
+      --primary: #db2777;
+      --primary-hover: #be185d;
+      --primary-text: #ffffff;
+      --brand-bg: #fce7f3;
+      --brand-text: #9d174d;
     }
 
     body.theme-night {
@@ -51,9 +87,77 @@
       --border: #334155;
       --text: #f1f5f9;
       --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-text: #0b1120;
+      --brand-bg: #1e3a5f;
+      --brand-text: #bfdbfe;
+      --danger: #f87171;
       --danger-bg: #450a0a;
+      --warn: #fbbf24;
       --warn-bg: #451a03;
+      --success: #4ade80;
       --success-bg: #052e16;
+    }
+
+    body.theme-midnight {
+      --bg: #0a0d16;
+      --surface: #131826;
+      --surface-alt: #1b2236;
+      --border: #272e45;
+      --text: #f7f4ec;
+      --text-muted: #9ca4ba;
+      --primary: #e5b84b;
+      --primary-hover: #f3cb68;
+      --primary-text: #1a1202;
+      --brand-bg: #2a2415;
+      --brand-text: #f3d27a;
+      --danger: #fb7185;
+      --danger-bg: #36161d;
+      --warn: #fbbf24;
+      --warn-bg: #2e240e;
+      --success: #4ade80;
+      --success-bg: #0b2b1a;
+    }
+
+    body.theme-ocean {
+      --bg: #07131c;
+      --surface: #0e202e;
+      --surface-alt: #142c3e;
+      --border: #1c394f;
+      --text: #eef8ff;
+      --text-muted: #8cb2c9;
+      --primary: #22d3ee;
+      --primary-hover: #67e8f9;
+      --primary-text: #041d26;
+      --brand-bg: #103547;
+      --brand-text: #a5f3fc;
+      --danger: #fb7185;
+      --danger-bg: #361720;
+      --warn: #fbbf24;
+      --warn-bg: #2e2512;
+      --success: #34d399;
+      --success-bg: #062b22;
+    }
+
+    body.theme-retro {
+      --bg: #120921;
+      --surface: #1d1035;
+      --surface-alt: #29184a;
+      --border: #3c246b;
+      --text: #faf5ff;
+      --text-muted: #c0abdf;
+      --primary: #f43f8e;
+      --primary-hover: #fb7185;
+      --primary-text: #ffffff;
+      --brand-bg: #3b1757;
+      --brand-text: #fbcfe8;
+      --danger: #fb7185;
+      --danger-bg: #3d1226;
+      --warn: #fbbf24;
+      --warn-bg: #332210;
+      --success: #34d399;
+      --success-bg: #112b27;
     }
 
     body.font-serif {
@@ -99,8 +203,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #dbeafe;
-      color: #1e3a8a;
+      background: var(--brand-bg);
+      color: var(--brand-text);
       font-weight: 800;
       font-size: 12px;
       letter-spacing: 0.04em;
@@ -163,7 +267,7 @@
 
     .icon-btn.primary {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--primary-text);
       border-color: var(--primary);
     }
 
@@ -212,9 +316,36 @@
       outline: none;
     }
 
+    .url-clear-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-right: 4px;
+      padding: 0;
+    }
+
+    .url-clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .url-clear-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
     .go-btn {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--primary-text);
       border: none;
       border-radius: 999px;
       padding: 6px 14px;
@@ -331,7 +462,7 @@
 
     .tab-item.active {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--primary-text);
       border-color: var(--primary);
     }
 
@@ -609,7 +740,7 @@
       padding: 2px 8px;
       border-radius: 999px;
       background: var(--primary);
-      color: #ffffff;
+      color: var(--primary-text);
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.06em;
@@ -1009,7 +1140,7 @@
 
     .choice-btn.active {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--primary-text);
       border-color: var(--primary);
     }
 
@@ -1300,6 +1431,63 @@
       border-color: var(--primary);
       color: var(--primary);
     }
+
+    /* Mobile Ergonomics — Single-Row Header & Generous Omnibox */
+    @media (max-width: 600px) {
+      .chrome-header {
+        padding: 7px 8px;
+      }
+
+      .top-row {
+        gap: 5px;
+        margin-bottom: 6px;
+      }
+
+      .page-title-label {
+        display: none;
+      }
+
+      .brand-pill {
+        padding: 5px 9px;
+        font-size: 11px;
+      }
+
+      .stat-badge {
+        padding: 4px 7px;
+        font-size: 10.5px;
+      }
+
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+      }
+
+      .nav-row {
+        gap: 4px;
+      }
+
+      .omnibox-icon {
+        display: none;
+      }
+
+      .url-form {
+        padding: 2px 3px 2px 10px;
+      }
+
+      .go-btn {
+        padding: 6px 11px;
+        font-size: 12.5px;
+      }
+
+      .viewport {
+        padding: 12px 10px 28px;
+      }
+
+      .card {
+        padding: 15px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1381,6 +1569,7 @@
           autocapitalize="none"
           spellcheck="false"
         />
+        <button type="button" class="url-clear-btn" id="clearUrlBtn" title="Clear address bar" aria-label="Clear address bar">&times;</button>
         <button type="submit" class="go-btn" id="goBtn">Go</button>
       </form>
 
@@ -1420,7 +1609,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v5.0 &bull; Clean Articles &amp; Forums &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
+    PureText Engine v5.1 &bull; Clean Articles &amp; Forums &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
   <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
@@ -1526,7 +1715,12 @@
         <div class="pill-group" id="themeGroup">
           <button type="button" class="choice-btn" data-val="daylight"><span class="theme-swatch" style="background:#f8fafc;"></span>Daylight</button>
           <button type="button" class="choice-btn" data-val="sepia"><span class="theme-swatch" style="background:#f4ecd8;"></span>Sepia</button>
+          <button type="button" class="choice-btn" data-val="linen"><span class="theme-swatch" style="background:#f5efe6;"></span>Warm Linen</button>
+          <button type="button" class="choice-btn" data-val="blush"><span class="theme-swatch" style="background:#ffeaf2;"></span>Blush</button>
           <button type="button" class="choice-btn" data-val="night"><span class="theme-swatch" style="background:#0f172a;"></span>Night</button>
+          <button type="button" class="choice-btn" data-val="midnight"><span class="theme-swatch" style="background:#e5b84b;"></span>Midnight Gold</button>
+          <button type="button" class="choice-btn" data-val="ocean"><span class="theme-swatch" style="background:#22d3ee;"></span>Ocean</button>
+          <button type="button" class="choice-btn" data-val="retro"><span class="theme-swatch" style="background:#f43f8e;"></span>Synthwave</button>
         </div>
       </div>
 
@@ -1673,6 +1867,7 @@
           url: initialUrl,
           history: [initialUrl],
           historyIndex: 0,
+          snapshots: {},
           html: "",
           loaded: false,
           scrollY: 0,
@@ -1738,6 +1933,7 @@
               url: t.url || "pure://home",
               history: Array.isArray(t.history) && t.history.length ? t.history.slice(-30) : [t.url || "pure://home"],
               historyIndex: typeof t.historyIndex === "number" ? t.historyIndex : 0,
+              snapshots: {},
               html: "",
               loaded: false,
               scrollY: Number(t.scrollY) || 0,
@@ -1783,6 +1979,7 @@
       /* ---------------- DOM References ---------------- */
       const viewport = document.getElementById("viewport");
       const urlInput = document.getElementById("urlInput");
+      const clearUrlBtn = document.getElementById("clearUrlBtn");
       const pageTitleLabel = document.getElementById("pageTitleLabel");
       const mediaCountEl = document.getElementById("mediaCount");
       const wordCountEl = document.getElementById("wordCount");
@@ -3932,6 +4129,201 @@
           <div class="card">${bodyHtml || "<p>No readable text found on this page.</p>"}</div>`;
       }
 
+      /* ---------------- Mobile Back/Forward History Sync & Instant Snapshot Cache ---------------- */
+      let isHandlingPopstate = false;
+      let suppressNextPopstateCount = 0;
+      let browserStack = [];
+      let browserStackIdx = -1;
+
+      function updateUrlClearBtn() {
+        if (!clearUrlBtn || !urlInput) return;
+        clearUrlBtn.classList.toggle("visible", urlInput.value.length > 0);
+      }
+
+      function cloneStatsObj(stats) {
+        if (!stats) return { media: 0, words: 0, ads: 0, mediaItems: [], wordItems: [], adItems: [] };
+        return {
+          media: stats.media || 0,
+          words: stats.words || 0,
+          ads: stats.ads || 0,
+          mediaItems: Array.isArray(stats.mediaItems) ? stats.mediaItems.slice() : [],
+          wordItems: Array.isArray(stats.wordItems) ? stats.wordItems.slice() : [],
+          adItems: Array.isArray(stats.adItems) ? stats.adItems.slice() : []
+        };
+      }
+
+      function snapshotCurrentTabPage(tab) {
+        if (!tab || !tab.loaded || !tab.html) return;
+        tab.scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        if (!tab.snapshots) tab.snapshots = {};
+        tab.snapshots[tab.historyIndex] = {
+          url: tab.url,
+          title: tab.title,
+          html: tab.html,
+          stats: cloneStatsObj(tab.stats),
+          scrollY: tab.scrollY
+        };
+        const keys = Object.keys(tab.snapshots).map(Number).sort((a, b) => a - b);
+        while (keys.length > 20) {
+          delete tab.snapshots[keys.shift()];
+        }
+      }
+
+      function formatUrlInputValue(url) {
+        if (!url || url === "pure://home") return "";
+        return url.startsWith("ddg://") ? parseDdgSpec(url.slice(6)).query : url;
+      }
+
+      function pushOverlayHistoryState(overlayName) {
+        if (isHandlingPopstate) return;
+        try {
+          const cur = history.state;
+          if (cur && cur.pureText && cur.kind === "overlay") {
+            history.replaceState({ pureText: true, kind: "overlay", overlay: overlayName }, "");
+            return;
+          }
+          history.pushState({ pureText: true, kind: "overlay", overlay: overlayName }, "");
+        } catch (e) {}
+      }
+
+      function popOverlayHistoryIfTop(overlayName, fromPopstate = false) {
+        if (fromPopstate || isHandlingPopstate) return;
+        try {
+          const cur = history.state;
+          if (cur && cur.pureText && cur.kind === "overlay" && (!overlayName || cur.overlay === overlayName)) {
+            suppressNextPopstateCount += 1;
+            history.back();
+          }
+        } catch (e) {}
+      }
+
+      function recordBrowserStackEntry(entry, mode) {
+        if (mode === "push") {
+          browserStack = browserStack.slice(0, browserStackIdx + 1);
+          browserStack.push(entry);
+          browserStackIdx = browserStack.length - 1;
+        } else {
+          if (browserStackIdx < 0) {
+            browserStack = [entry];
+            browserStackIdx = 0;
+          } else {
+            browserStack[browserStackIdx] = entry;
+          }
+        }
+      }
+
+      function pushPageHistoryState(tab) {
+        if (isHandlingPopstate || !tab) return;
+        const entry = {
+          pureText: true,
+          kind: "page",
+          tabId: tab.id,
+          historyIndex: tab.historyIndex,
+          url: tab.url,
+          stackIdx: browserStackIdx + 1
+        };
+        try {
+          const cur = history.state;
+          // If navigating straight out of an open overlay (e.g. clicking a bookmark in the drawer),
+          // replace the overlay history slot so Back returns to the previous page, not the drawer.
+          if (cur && cur.pureText && cur.kind === "overlay") {
+            recordBrowserStackEntry(entry, "push");
+            entry.stackIdx = browserStackIdx;
+            history.replaceState(entry, "");
+            return;
+          }
+          if (
+            cur && cur.pureText && cur.kind === "page" &&
+            cur.tabId === entry.tabId &&
+            cur.historyIndex === entry.historyIndex &&
+            cur.url === entry.url
+          ) {
+            return;
+          }
+          recordBrowserStackEntry(entry, "push");
+          entry.stackIdx = browserStackIdx;
+          history.pushState(entry, "");
+        } catch (e) {}
+      }
+
+      function replacePageHistoryState(tab) {
+        if (isHandlingPopstate || !tab) return;
+        const idx = browserStackIdx >= 0 ? browserStackIdx : 0;
+        const entry = {
+          pureText: true,
+          kind: "page",
+          tabId: tab.id,
+          historyIndex: tab.historyIndex,
+          url: tab.url,
+          stackIdx: idx
+        };
+        recordBrowserStackEntry(entry, "replace");
+        try {
+          history.replaceState(entry, "");
+        } catch (e) {}
+      }
+
+      function seedBootHistory(tab) {
+        if (!tab) return;
+        try {
+          const startIdx = Math.max(0, tab.historyIndex - 10);
+          browserStack = [];
+          browserStackIdx = -1;
+          for (let i = startIdx; i <= tab.historyIndex; i++) {
+            const entry = {
+              pureText: true,
+              kind: "page",
+              tabId: tab.id,
+              historyIndex: i,
+              url: tab.history[i] || tab.url,
+              stackIdx: i - startIdx
+            };
+            if (i === startIdx) {
+              recordBrowserStackEntry(entry, "replace");
+              history.replaceState(entry, "");
+            } else {
+              recordBrowserStackEntry(entry, "push");
+              history.pushState(entry, "");
+            }
+          }
+        } catch (e) {}
+      }
+
+      function restoreTabHistoryIndex(tab, targetIndex, opts = {}) {
+        if (!tab) return;
+        const clamped = Math.max(0, Math.min(targetIndex, tab.history.length - 1));
+        const targetUrl = tab.history[clamped] || tab.url;
+        tab.historyIndex = clamped;
+        tab.url = targetUrl;
+
+        const snap = tab.snapshots && tab.snapshots[clamped];
+        if (snap && snap.url === targetUrl && snap.html) {
+          clearFindHighlights();
+          tab.title = snap.title;
+          tab.html = snap.html;
+          tab.stats = cloneStatsObj(snap.stats);
+          tab.loaded = true;
+          tab.scrollY = snap.scrollY || 0;
+          urlInput.value = formatUrlInputValue(targetUrl);
+          updateUrlClearBtn();
+          pageTitleLabel.textContent = tab.title;
+          viewport.innerHTML = tab.html;
+          updateNavButtons();
+          updateStarIcon();
+          updateSaveOfflineIcon();
+          updateStatsUI();
+          renderTabs();
+          saveState();
+          window.scrollTo(0, tab.scrollY);
+          updateScrollIndicators();
+          return;
+        }
+        navigateTo(targetUrl, false, {
+          fromPopstate: !!opts.fromPopstate,
+          skipBrowserHistory: !!opts.fromPopstate
+        });
+      }
+
       /* ---------------- Tabs Management (with Persistence) ---------------- */
       function renderTabs() {
         tabsBar.innerHTML = state.tabs.map(t => {
@@ -3945,9 +4337,9 @@
         }).join("") + `<button type="button" class="new-tab-btn" id="newTabBtn" title="New Tab">+</button>`;
       }
 
-      function switchToTab(tabId) {
+      function switchToTab(tabId, opts = {}) {
         const current = getActiveTab();
-        if (current) current.scrollY = window.scrollY;
+        if (current && current.id !== tabId) snapshotCurrentTabPage(current);
         const target = state.tabs.find(t => t.id === tabId);
         if (!target) return;
 
@@ -3955,15 +4347,16 @@
         state.activeTabId = target.id;
         saveState();
 
+        if (!opts.fromPopstate) pushPageHistoryState(target);
+
         if (!target.loaded) {
           renderTabs();
-          navigateTo(target.url, false);
+          navigateTo(target.url, false, { skipBrowserHistory: true, restoreScrollY: target.scrollY || 0 });
           return;
         }
 
-        urlInput.value = target.url === "pure://home"
-          ? ""
-          : (target.url.startsWith("ddg://") ? parseDdgSpec(target.url.slice(6)).query : target.url);
+        urlInput.value = formatUrlInputValue(target.url);
+        updateUrlClearBtn();
         pageTitleLabel.textContent = target.title;
         viewport.innerHTML = target.html;
         updateNavButtons();
@@ -3972,17 +4365,23 @@
         updateStatsUI();
         renderTabs();
         window.scrollTo(0, target.scrollY || 0);
+        updateScrollIndicators();
       }
 
-      function addNewTab(url = "pure://home") {
+      function addNewTab(url = "pure://home", opts = {}) {
         const current = getActiveTab();
-        if (current) current.scrollY = window.scrollY;
+        if (current) snapshotCurrentTabPage(current);
         const tab = createTab(url);
         state.tabs.push(tab);
         state.activeTabId = tab.id;
         saveState();
         renderTabs();
-        navigateTo(url, false);
+        if (opts.seedBoot) {
+          seedBootHistory(tab);
+        } else {
+          pushPageHistoryState(tab);
+        }
+        navigateTo(url, false, { skipBrowserHistory: true });
       }
 
       function closeTab(tabId) {
@@ -4000,12 +4399,16 @@
       }
 
       /* ---------------- Core Navigation (URL normalization, history tracking, and source routing) ---------------- */
-      async function navigateTo(rawInput, pushToHistory = true) {
+      async function navigateTo(rawInput, pushToHistory = true, opts = {}) {
         const input = String(rawInput || "").trim();
         if (!input) return;
 
         const tab = getActiveTab();
         if (!tab) return;
+
+        if (pushToHistory) {
+          snapshotCurrentTabPage(tab);
+        }
 
         clearFindHighlights();
         tab.stats = { media: 0, words: 0, ads: 0, mediaItems: [], wordItems: [], adItems: [] };
@@ -4028,14 +4431,21 @@
         }
 
         tab.url = normalized;
-        urlInput.value = normalized === "pure://home"
-          ? ""
-          : (normalized.startsWith("ddg://") ? parseDdgSpec(normalized.slice(6)).query : normalized);
+        urlInput.value = formatUrlInputValue(normalized);
+        updateUrlClearBtn();
 
         if (pushToHistory) {
           tab.history = tab.history.slice(0, tab.historyIndex + 1);
+          if (tab.snapshots) {
+            Object.keys(tab.snapshots).forEach(k => {
+              if (Number(k) > tab.historyIndex) delete tab.snapshots[k];
+            });
+          }
           tab.history.push(normalized);
           tab.historyIndex = tab.history.length - 1;
+          if (!opts.skipBrowserHistory) pushPageHistoryState(tab);
+        } else if (!opts.fromPopstate && !opts.skipBrowserHistory) {
+          replacePageHistoryState(tab);
         }
         updateNavButtons();
         updateStarIcon();
@@ -4074,11 +4484,14 @@
 
           tab.html = renderedHtml;
           tab.loaded = true;
-          tab.scrollY = 0;
+          const targetScroll = typeof opts.restoreScrollY === "number" ? opts.restoreScrollY : 0;
+          tab.scrollY = targetScroll;
           if (state.activeTabId === tab.id) {
             viewport.innerHTML = renderedHtml;
-            window.scrollTo(0, 0);
+            window.scrollTo(0, targetScroll);
+            updateScrollIndicators();
           }
+          snapshotCurrentTabPage(tab);
         } catch (err) {
           setTabTitle("Connection Notice");
           const fallbackTopic = normalized.replace(/^(https?:\/\/|ddg:\/\/)/i, "").replace(/^www\./i, "").split(/[./]/)[0] || "News";
@@ -4235,10 +4648,27 @@
         renderBookmarkManager();
       }
 
+      const THEME_META_COLORS = {
+        daylight: "#ffffff",
+        sepia: "#fbf7ed",
+        linen: "#fffdf9",
+        blush: "#ffffff",
+        night: "#1e293b",
+        midnight: "#131826",
+        ocean: "#0e202e",
+        retro: "#1d1035"
+      };
+
       function applyAppearance() {
-        document.body.classList.remove("theme-sepia", "theme-night", "font-serif");
-        if (state.theme === "sepia") document.body.classList.add("theme-sepia");
-        if (state.theme === "night") document.body.classList.add("theme-night");
+        const themeClasses = ["theme-sepia", "theme-linen", "theme-blush", "theme-night", "theme-midnight", "theme-ocean", "theme-retro"];
+        document.body.classList.remove(...themeClasses, "font-serif");
+        if (state.theme && state.theme !== "daylight" && THEME_META_COLORS[state.theme]) {
+          document.body.classList.add("theme-" + state.theme);
+        }
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute("content", THEME_META_COLORS[state.theme] || "#ffffff");
+        }
         if (state.fontFamily === "serif") document.body.classList.add("font-serif");
         document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
         const sizeReadout = document.getElementById("fontSizeReadout");
@@ -4301,19 +4731,41 @@
 
       backBtn.addEventListener("click", () => {
         const tab = getActiveTab();
-        if (tab && tab.historyIndex > 0) {
-          tab.historyIndex--;
-          navigateTo(tab.history[tab.historyIndex], false);
+        if (!tab || tab.historyIndex <= 0) return;
+        snapshotCurrentTabPage(tab);
+        const prevEntry = browserStackIdx > 0 ? browserStack[browserStackIdx - 1] : null;
+        if (prevEntry && prevEntry.tabId === tab.id && prevEntry.historyIndex === tab.historyIndex - 1) {
+          history.back();
+          return;
         }
+        restoreTabHistoryIndex(tab, tab.historyIndex - 1);
+        replacePageHistoryState(tab);
       });
 
       forwardBtn.addEventListener("click", () => {
         const tab = getActiveTab();
-        if (tab && tab.historyIndex < tab.history.length - 1) {
-          tab.historyIndex++;
-          navigateTo(tab.history[tab.historyIndex], false);
+        if (!tab || tab.historyIndex >= tab.history.length - 1) return;
+        snapshotCurrentTabPage(tab);
+        const nextEntry = browserStackIdx >= 0 && browserStackIdx < browserStack.length - 1
+          ? browserStack[browserStackIdx + 1]
+          : null;
+        if (nextEntry && nextEntry.tabId === tab.id && nextEntry.historyIndex === tab.historyIndex + 1) {
+          history.forward();
+          return;
         }
+        restoreTabHistoryIndex(tab, tab.historyIndex + 1);
+        replacePageHistoryState(tab);
       });
+
+      urlInput.addEventListener("input", updateUrlClearBtn);
+      urlInput.addEventListener("focus", updateUrlClearBtn);
+      if (clearUrlBtn) {
+        clearUrlBtn.addEventListener("click", () => {
+          urlInput.value = "";
+          updateUrlClearBtn();
+          urlInput.focus();
+        });
+      }
 
       document.getElementById("reloadBtn").addEventListener("click", () => {
         const tab = getActiveTab();
@@ -4393,28 +4845,32 @@
       });
 
       document.getElementById("openSavedShelfBtn").addEventListener("click", () => {
-        drawer.classList.remove("open");
+        closeDrawer(true);
         navigateTo("pure://saved");
       });
 
       function openFindBar() {
+        const wasOpen = findBar.classList.contains("open");
         findBar.classList.add("open");
+        if (!wasOpen) pushOverlayHistoryState("find");
         findInput.focus();
         findInput.select();
         if (findInput.value) runFindInPage(findInput.value);
       }
 
-      function closeFindBar() {
+      function closeFindBar(fromPopstate = false) {
+        if (!findBar.classList.contains("open")) return;
         findBar.classList.remove("open");
         clearFindHighlights();
+        popOverlayHistoryIfTop("find", fromPopstate === true);
       }
 
       document.getElementById("toggleFindBtn").addEventListener("click", () => {
-        if (findBar.classList.contains("open")) closeFindBar();
+        if (findBar.classList.contains("open")) closeFindBar(false);
         else openFindBar();
       });
 
-      document.getElementById("closeFindBtn").addEventListener("click", closeFindBar);
+      document.getElementById("closeFindBtn").addEventListener("click", () => closeFindBar(false));
 
       findInput.addEventListener("input", () => runFindInPage(findInput.value));
       findInput.addEventListener("keydown", e => {
@@ -4466,9 +4922,9 @@
         }
         if (e.key === "Escape") {
           if (drawer.classList.contains("open")) {
-            drawer.classList.remove("open");
+            closeDrawer(false);
           } else if (findBar.classList.contains("open")) {
-            closeFindBar();
+            closeFindBar(false);
           }
         }
       });
@@ -4495,7 +4951,7 @@
         const openSaved = e.target.closest("[data-open-saved]");
         if (openSaved) {
           e.preventDefault();
-          drawer.classList.remove("open");
+          closeDrawer(true);
           navigateTo("pure://saved-item/" + openSaved.getAttribute("data-open-saved"));
           return;
         }
@@ -4505,10 +4961,13 @@
           e.stopPropagation();
           const idx = Number(delSaved.getAttribute("data-delete-saved"));
           if (idx >= 0 && idx < savedArticles.length) {
+            const title = savedArticles[idx].title || "this saved article";
+            if (!window.confirm(`Remove "${title}" from your Offline Shelf?`)) return;
             savedArticles.splice(idx, 1);
             persistSavedArticles();
             renderSavedArticlesManager();
             updateSaveOfflineIcon();
+            showToast("Removed saved article");
             const tab = getActiveTab();
             if (tab && tab.url === "pure://saved") navigateTo("pure://saved", false);
           }
@@ -4569,10 +5028,13 @@
         if (bmDel) {
           const i = Number(bmDel.getAttribute("data-bm-del"));
           if (i >= 0 && i < state.bookmarks.length) {
+            const bmTitle = state.bookmarks[i].title || state.bookmarks[i].url;
+            if (!window.confirm(`Delete bookmark "${bmTitle}"?`)) return;
             state.bookmarks.splice(i, 1);
             saveState();
             renderBookmarks();
             updateStarIcon();
+            showToast("Deleted bookmark");
           }
           return;
         }
@@ -4580,7 +5042,7 @@
         const navTarget = e.target.closest("[data-nav]");
         if (navTarget) {
           e.preventDefault();
-          drawer.classList.remove("open");
+          closeDrawer(true);
           navigateTo(navTarget.getAttribute("data-nav"));
           return;
         }
@@ -4628,13 +5090,87 @@
 
       const drawer = document.getElementById("drawerBackdrop");
       const openDrawer = () => {
+        const wasOpen = drawer.classList.contains("open");
+        if (findBar.classList.contains("open")) {
+          findBar.classList.remove("open");
+          clearFindHighlights();
+        }
         syncDrawerInputs();
         drawer.classList.add("open");
+        if (!wasOpen) pushOverlayHistoryState("drawer");
+      };
+      const closeDrawer = (fromPopstate = false) => {
+        if (!drawer.classList.contains("open")) return;
+        drawer.classList.remove("open");
+        popOverlayHistoryIfTop("drawer", fromPopstate === true);
       };
       document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
       document.getElementById("openInspectorPill").addEventListener("click", openDrawer);
-      document.getElementById("closeDrawerBtn").addEventListener("click", () => drawer.classList.remove("open"));
-      drawer.addEventListener("click", e => { if (e.target === drawer) drawer.classList.remove("open"); });
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => closeDrawer(false));
+      drawer.addEventListener("click", e => { if (e.target === drawer) closeDrawer(false); });
+
+      /* ---------------- Hardware / Mobile Back & Forward Button (popstate) ---------------- */
+      window.addEventListener("popstate", (event) => {
+        if (suppressNextPopstateCount > 0) {
+          suppressNextPopstateCount -= 1;
+          return;
+        }
+
+        isHandlingPopstate = true;
+        try {
+          // Priority 1: Close open drawer without leaving the current page
+          if (drawer.classList.contains("open")) {
+            closeDrawer(true);
+            return;
+          }
+          // Priority 2: Close open Find-in-Page bar without leaving the current page
+          if (findBar.classList.contains("open")) {
+            closeFindBar(true);
+            return;
+          }
+
+          const current = getActiveTab();
+          if (current) snapshotCurrentTabPage(current);
+
+          const st = event.state;
+          if (st && st.pureText && st.kind === "page") {
+            if (typeof st.stackIdx === "number" && st.stackIdx >= 0 && st.stackIdx < browserStack.length) {
+              browserStackIdx = st.stackIdx;
+            }
+            const targetTab = state.tabs.find(t => t.id === st.tabId) || getActiveTab();
+            if (targetTab) {
+              if (state.activeTabId !== targetTab.id) {
+                state.activeTabId = targetTab.id;
+                saveState();
+              }
+              const targetIdx = typeof st.historyIndex === "number" ? st.historyIndex : targetTab.historyIndex;
+              if (targetIdx >= 0 && targetIdx < targetTab.history.length && targetTab.history[targetIdx] === st.url) {
+                restoreTabHistoryIndex(targetTab, targetIdx, { fromPopstate: true });
+              } else if (st.url) {
+                navigateTo(st.url, false, { fromPopstate: true, skipBrowserHistory: true });
+              }
+              return;
+            }
+          }
+
+          // Fallback: if the active tab still has in-app back history, step back inside the tab
+          if (current && current.historyIndex > 0) {
+            restoreTabHistoryIndex(current, current.historyIndex - 1, { fromPopstate: true });
+            try {
+              history.pushState({
+                pureText: true,
+                kind: "page",
+                tabId: current.id,
+                historyIndex: current.historyIndex,
+                url: current.url,
+                stackIdx: Math.max(0, browserStackIdx)
+              }, "");
+            } catch (e) {}
+          }
+        } finally {
+          isHandlingPopstate = false;
+        }
+      });
 
       function bindOptionGroup(groupId, stateKey, reRenderPage) {
         document.getElementById(groupId).addEventListener("click", e => {
@@ -4672,12 +5208,20 @@
       const backToTopBtn = document.getElementById("backToTopBtn");
       const offlineStrip = document.getElementById("offlineStrip");
 
+      let scrollSaveTimer = null;
       function updateScrollIndicators() {
         const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
         const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         const pct = maxScroll > 40 ? Math.min(100, Math.round((scrollTop / maxScroll) * 100)) : 0;
         if (readingProgressFill) readingProgressFill.style.width = pct + "%";
         if (backToTopBtn) backToTopBtn.classList.toggle("visible", scrollTop > 380);
+
+        const activeTab = getActiveTab();
+        if (activeTab) {
+          activeTab.scrollY = scrollTop;
+          clearTimeout(scrollSaveTimer);
+          scrollSaveTimer = setTimeout(() => saveState(), 350);
+        }
       }
 
       window.addEventListener("scroll", updateScrollIndicators, { passive: true });
@@ -4724,10 +5268,16 @@
       if (state.tabs.length > 0) {
         renderTabs();
         const active = getActiveTab();
-        navigateTo(active ? active.url : "pure://home", false);
+        if (active) {
+          seedBootHistory(active);
+          navigateTo(active.url, false, { skipBrowserHistory: true, restoreScrollY: active.scrollY || 0 });
+        } else {
+          navigateTo("pure://home", false);
+        }
       } else {
-        addNewTab("pure://home");
+        addNewTab("pure://home", { seedBoot: true });
       }
+      updateUrlClearBtn();
     })();
   </script>
 </body>
