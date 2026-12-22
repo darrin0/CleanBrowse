@@ -1609,7 +1609,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    PureText Engine v5.1 &bull; Clean Articles &amp; Forums &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
+    PureText Engine v5.2 &bull; Clean Articles &amp; Forums &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
   <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
@@ -2442,9 +2442,15 @@
         try {
           const endpoint = `${CLEANBROWSE_API_BASE}/api/fetch?url=${encodeURIComponent(targetUrl)}`;
           const res = await fetchWithTimeout(endpoint, 11000);
-          if (!res.ok) return null;
-          const data = await res.json();
-          if (!data || !data.ok || typeof data.body !== "string" || !data.body.trim()) return null;
+          let data = null;
+          try { data = await res.json(); } catch (e) {}
+          if (!res.ok || !data || !data.ok || typeof data.body !== "string" || !data.body.trim()) {
+            return {
+              ok: false,
+              upstreamStatus: (data && data.status) || res.status || 0,
+              error: (data && data.error) || `HTTP ${res.status}`
+            };
+          }
           return data;
         } catch (e) {
           return null;
@@ -3573,30 +3579,115 @@
         }));
       }
 
-      // Load curated news/deal/tech homepages via Custom Worker -> rss2json -> AllOrigins XML -> Article reader fallback
+      // Known official RSS feeds for major news/tech/deal sites (fast, reliable, media-free, avoids JS/bot walls)
+      const KNOWN_SITE_FEEDS = {
+        "wsj.com": "https://feeds.content.dowjones.io/public/rss/RSSUSnews",
+        "foxnews.com": "https://moxie.foxnews.com/google-publisher/latest.xml",
+        "cnn.com": "https://rss.cnn.com/rss/cnn_topstories.rss",
+        "npr.org": "https://feeds.npr.org/1001/rss.xml",
+        "bbc.com": "https://feeds.bbci.co.uk/news/rss.xml",
+        "bbc.co.uk": "https://feeds.bbci.co.uk/news/rss.xml",
+        "nytimes.com": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
+        "washingtonpost.com": "https://feeds.washingtonpost.com/rss/national",
+        "theguardian.com": "https://www.theguardian.com/us/rss",
+        "espn.com": "https://www.espn.com/espn/rss/news",
+        "cnbc.com": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
+        "forbes.com": "https://www.forbes.com/real-time/feed2/",
+        "abcnews.go.com": "https://abcnews.go.com/abcnews/topstories",
+        "cbsnews.com": "https://www.cbsnews.com/latest/rss/main",
+        "nbcnews.com": "https://feeds.nbcnews.com/nbcnews/public/news",
+        "politico.com": "https://rss.politico.com/politics-news.xml",
+        "arstechnica.com": "https://feeds.arstechnica.com/arstechnica/index",
+        "theverge.com": "https://www.theverge.com/rss/index.xml",
+        "techcrunch.com": "https://techcrunch.com/feed/",
+        "wired.com": "https://www.wired.com/feed/rss",
+        "apnews.com": "https://feedx.net/rss/ap.xml",
+        "lobste.rs": "https://lobste.rs/rss",
+        "slickdeals.net": "https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1"
+      };
+
+      const SITE_RSS_SECTIONS = {
+        "wsj.com": [
+          { slug: "us-news", label: "U.S. News", feed: "https://feeds.content.dowjones.io/public/rss/RSSUSnews" },
+          { slug: "world", label: "World", feed: "https://feeds.content.dowjones.io/public/rss/RSSWorldNews" },
+          { slug: "business", label: "Business", feed: "https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness" },
+          { slug: "markets", label: "Markets", feed: "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain" },
+          { slug: "tech", label: "Tech", feed: "https://feeds.content.dowjones.io/public/rss/RSSWSJD" },
+          { slug: "politics", label: "Politics", feed: "https://feeds.content.dowjones.io/public/rss/socialpoliticsfeed" },
+          { slug: "economy", label: "Economy", feed: "https://feeds.content.dowjones.io/public/rss/socialeconomyfeed" },
+          { slug: "opinion", label: "Opinion", feed: "https://feeds.content.dowjones.io/public/rss/RSSOpinion" },
+          { slug: "personal-finance", label: "Finance", feed: "https://feeds.content.dowjones.io/public/rss/RSSPersonalFinance" }
+        ]
+      };
+
+      // Cache official RSS headline/summary previews so clicking a paywalled/bot-blocked article still renders a clean preview card
+      const rssArticlePreviewCache = new Map();
+
+      function normalizePreviewKey(rawUrl) {
+        try {
+          const u = new URL(rawUrl);
+          return (u.hostname.replace(/^www\./i, "").toLowerCase() + u.pathname.replace(/\/+$/, "")).trim();
+        } catch (e) {
+          return String(rawUrl || "").trim().toLowerCase();
+        }
+      }
+
+      function resolveSiteRssTarget(domainOrUrl) {
+        try {
+          const u = new URL(/^https?:\/\//i.test(domainOrUrl) ? domainOrUrl : "https://" + domainOrUrl);
+          const host = u.hostname.replace(/^www\./i, "").toLowerCase();
+          const cleanPath = (u.pathname || "/").replace(/^\/+|\/+$/g, "").toLowerCase();
+          const sections = SITE_RSS_SECTIONS[host];
+          if (sections) {
+            if (!cleanPath || cleanPath === "home" || cleanPath === "news" || cleanPath === "us") {
+              return { host, feedUrl: sections[0].feed, section: sections[0], sections };
+            }
+            const matched = sections.find(s => s.slug === cleanPath);
+            if (matched) {
+              return { host, feedUrl: matched.feed, section: matched, sections };
+            }
+          }
+          if (KNOWN_SITE_FEEDS[host] && (!cleanPath || /^(news|us|uk|world|home)$/i.test(cleanPath))) {
+            return { host, feedUrl: KNOWN_SITE_FEEDS[host], section: null, sections: sections || null };
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function isAntiBotStubText(text) {
+        const t = String(text || "").trim();
+        if (!t) return true;
+        if (t.length < 500 && /(please enable js|disable any ad blocker|verify you are human|access denied|attention required|pardon our interruption|enable javascript and cookies|captcha-delivery|datadome)/i.test(t)) {
+          return true;
+        }
+        return false;
+      }
+
+      function extractReadableSlugTopic(rawUrl) {
+        try {
+          const u = new URL(rawUrl);
+          const parts = u.pathname.split("/").filter(Boolean);
+          const slug = parts.reverse().find(p => p.length > 8 && p.includes("-")) || "";
+          if (!slug) return "";
+          return slug
+            .replace(/-[a-f0-9]{6,}$/i, "")
+            .replace(/-\d{6,}$/, "")
+            .replace(/[-_]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+        } catch (e) {
+          return "";
+        }
+      }
+
+      // Load curated news/deal/tech homepages & sections via Custom Worker -> Built-in Worker /api/fetch -> rss2json -> AllOrigins XML -> Article reader fallback
       async function fetchSiteViaRss(domainOrUrl) {
-        const host = domainOrUrl.replace(/^https?:\/\//i, "").split("/")[0].replace(/^www\./i, "").toLowerCase();
-
-        const knownFeeds = {
-          "foxnews.com": "https://moxie.foxnews.com/google-publisher/latest.xml",
-          "cnn.com": "https://rss.cnn.com/rss/cnn_topstories.rss",
-          "npr.org": "https://feeds.npr.org/1001/rss.xml",
-          "bbc.com": "https://feeds.bbci.co.uk/news/rss.xml",
-          "bbc.co.uk": "https://feeds.bbci.co.uk/news/rss.xml",
-          "nytimes.com": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
-          "theguardian.com": "https://www.theguardian.com/us/rss",
-          "espn.com": "https://www.espn.com/espn/rss/news",
-          "arstechnica.com": "https://feeds.arstechnica.com/arstechnica/index",
-          "apnews.com": "https://feedx.net/rss/ap.xml",
-          "lobste.rs": "https://lobste.rs/rss",
-          "slickdeals.net": "https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1"
-        };
-
-        if (!knownFeeds[host]) {
+        const resolved = resolveSiteRssTarget(domainOrUrl);
+        if (!resolved) {
           return fetchArticleSummary(domainOrUrl);
         }
 
-        const feedUrl = knownFeeds[host];
+        const { host, feedUrl, section, sections } = resolved;
         let items = [];
 
         // 1. Try user's custom Worker proxy first if configured
@@ -3630,7 +3721,7 @@
           } catch (e) {}
         }
 
-        // 3. Fallback to AllOrigins raw XML
+        // 4. Fallback to AllOrigins raw XML
         if (!items.length) {
           try {
             const aoUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}`;
@@ -3643,34 +3734,63 @@
           return fetchArticleSummary(domainOrUrl);
         }
 
-        setTabTitle(host);
+        const sectionLabel = section ? section.label : "";
+        setTabTitle(sectionLabel ? `${host} — ${sectionLabel}` : host);
 
         const itemsHtml = items.map(item => {
           recordMediaBlocked("article-thumbnail");
-          const cleanHeadline = sanitizeText(decodeHtmlEntities(item.title || "Untitled Story"));
+          const rawHeadline = decodeHtmlEntities(item.title || "Untitled Story");
+          const cleanHeadline = sanitizeText(rawHeadline);
           const plainDesc = htmlToPlainTextSafe(item.description || "");
           const cleanDesc = sanitizeText(plainDesc || "Tap headline to read text version.");
-          const pubDate = item.pubDate ? escapeHtml(item.pubDate) : "Latest";
+          const pubDate = item.pubDate ? escapeHtml(formatIsoDateNicely(item.pubDate) || item.pubDate) : "Latest";
+
+          if (item.link && item.link !== "#") {
+            rssArticlePreviewCache.set(normalizePreviewKey(item.link), {
+              title: rawHeadline,
+              description: plainDesc,
+              pubDate: formatIsoDateNicely(item.pubDate) || item.pubDate || "Latest",
+              host,
+              sectionLabel,
+              url: item.link
+            });
+            if (rssArticlePreviewCache.size > 250) {
+              const oldestKey = rssArticlePreviewCache.keys().next().value;
+              if (oldestKey) rssArticlePreviewCache.delete(oldestKey);
+            }
+          }
 
           return `
             <div class="article-item">
               <a class="article-link" href="#" data-pure-link="${escapeHtml(item.link || "#")}">${cleanHeadline}</a>
-              <div class="meta-line">${escapeHtml(host)} &bull; ${pubDate}</div>
+              <div class="meta-line">${escapeHtml(host)}${sectionLabel ? ` &bull; ${escapeHtml(sectionLabel)}` : ""} &bull; ${pubDate}</div>
               <p style="margin:6px 0 0;">${cleanDesc}</p>
             </div>`;
         }).join("");
 
+        const sectionPillsHtml = sections
+          ? `<div class="pure-jump-bar" style="margin-top:8px;">` +
+            sections.map(s => {
+              const isActive = section && section.slug === s.slug;
+              const styleAttr = isActive ? ` style="background:var(--primary);color:var(--primary-text);border-color:var(--primary);"` : "";
+              return `<button type="button" class="pure-jump-pill"${styleAttr} data-nav="https://${escapeHtml(host)}/${escapeHtml(s.slug)}">${escapeHtml(s.label)}</button>`;
+            }).join("") +
+            `</div>`
+          : "";
+
         return `
           <div class="rendered-site-header">
-            <h1>${escapeHtml(host.toUpperCase())} — Text Edition</h1>
-            <div class="meta-line">Direct HTTPS Feed &bull; Images, videos, ads, and trackers stripped</div>
+            <h1>${escapeHtml(host.toUpperCase())}${sectionLabel ? ` &bull; ${escapeHtml(sectionLabel)}` : ""} — Text Edition</h1>
+            <div class="meta-line">Official RSS Feed &bull; Images, videos, ads, and trackers stripped</div>
             <div class="rendered-nav-links">
               <a href="#" data-pure-link="pure://home">Search Home</a>
+              <a href="#" data-pure-link="wsj.com">WSJ</a>
               <a href="#" data-pure-link="npr.org">NPR</a>
               <a href="#" data-pure-link="bbc.com">BBC</a>
               <a href="#" data-pure-link="theguardian.com">Guardian</a>
               <a href="#" data-pure-link="espn.com">ESPN</a>
             </div>
+            ${sectionPillsHtml}
           </div>
           <div class="card">${itemsHtml}</div>`;
       }
@@ -4013,7 +4133,8 @@
         const applyHtmlPayload = (rawHtml, resolvedUrl, label) => {
           if (useReaderMode) {
             const distilled = extractReadableArticle(rawHtml, resolvedUrl);
-            if (distilled && distilled.html.replace(/<[^>]*>/g, "").trim().length > 60) {
+            const plain = distilled ? distilled.html.replace(/<[^>]*>/g, " ").trim() : "";
+            if (distilled && plain.length > 60 && !isAntiBotStubText(plain)) {
               bodyHtml = distilled.html;
               if (distilled.title) pageTitle = distilled.title;
               byline = distilled.byline || "";
@@ -4027,7 +4148,8 @@
             }
           }
           const parsed = sanitizeHtmlContent(rawHtml, resolvedUrl, { extractMain: false, returnMeta: true });
-          if (parsed && parsed.html.replace(/<[^>]*>/g, "").trim().length > 40) {
+          const plainFull = parsed ? parsed.html.replace(/<[^>]*>/g, " ").trim() : "";
+          if (parsed && plainFull.length > 40 && !isAntiBotStubText(plainFull)) {
             bodyHtml = parsed.html;
             sections = parsed.sections || [];
             sourceNote = `${label} • Full Page`;
@@ -4035,6 +4157,8 @@
           }
           return false;
         };
+
+        let upstreamBlockStatus = 0;
 
         // 1. Custom proxy/worker if configured
         const customUrl = buildCustomProxyUrl(articleUrl);
@@ -4047,13 +4171,16 @@
                 applyHtmlPayload(raw, articleUrl, "Custom Proxy");
               } else {
                 const parsed = renderMarkdownDocument(raw, { url: articleUrl });
-                bodyHtml = parsed.html;
-                if (parsed.title) pageTitle = parsed.title;
-                publishedTime = parsed.publishedTime;
-                sections = parsed.sections;
-                hasRepliesAnchor = parsed.hasRepliesAnchor;
-                replyCount = parsed.replyCount;
-                sourceNote = "Custom Proxy";
+                const plain = parsed.html.replace(/<[^>]*>/g, " ").trim();
+                if (plain.length > 40 && !isAntiBotStubText(plain)) {
+                  bodyHtml = parsed.html;
+                  if (parsed.title) pageTitle = parsed.title;
+                  publishedTime = parsed.publishedTime;
+                  sections = parsed.sections;
+                  hasRepliesAnchor = parsed.hasRepliesAnchor;
+                  replyCount = parsed.replyCount;
+                  sourceNote = "Custom Proxy";
+                }
               }
             }
           } catch (e) {}
@@ -4064,6 +4191,8 @@
           const workerData = await fetchViaWorkerApi(articleUrl);
           if (workerData && workerData.body) {
             applyHtmlPayload(workerData.body, workerData.finalUrl || articleUrl, "CleanBrowse Reader");
+          } else if (workerData && workerData.upstreamStatus) {
+            upstreamBlockStatus = workerData.upstreamStatus;
           }
         }
 
@@ -4075,7 +4204,8 @@
             if (res.ok) {
               const markdown = await res.text();
               const parsed = renderMarkdownDocument(markdown, { url: articleUrl });
-              if (parsed.html.replace(/<[^>]*>/g, "").trim().length > 40) {
+              const plain = parsed.html.replace(/<[^>]*>/g, " ").trim();
+              if (plain.length > 40 && !isAntiBotStubText(plain)) {
                 bodyHtml = parsed.html;
                 if (parsed.title) pageTitle = parsed.title;
                 publishedTime = parsed.publishedTime;
@@ -4090,11 +4220,71 @@
 
         // 4. Final fallback via AllOrigins HTML + Readability Reading Mode
         if (!bodyHtml) {
-          const aoUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(articleUrl)}`;
-          const res = await fetchWithTimeout(aoUrl, 11000);
-          if (!res.ok) throw new Error("Fallback proxy status " + res.status);
-          const rawHtml = await res.text();
-          applyHtmlPayload(rawHtml, articleUrl, "AllOrigins");
+          try {
+            const aoUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(articleUrl)}`;
+            const res = await fetchWithTimeout(aoUrl, 11000);
+            if (res.ok) {
+              const rawHtml = await res.text();
+              applyHtmlPayload(rawHtml, articleUrl, "AllOrigins");
+            }
+          } catch (e) {}
+        }
+
+        // 5. Graceful Publisher Preview / Restricted-Access fallback (e.g. WSJ / paywalled or bot-gated articles)
+        if (!bodyHtml) {
+          const bareHost = host.replace(/^www\./i, "").toLowerCase();
+          const cachedPreview = rssArticlePreviewCache.get(normalizePreviewKey(articleUrl));
+          const slugTopic = extractReadableSlugTopic(articleUrl);
+          if (cachedPreview) {
+            const cleanTitle = sanitizeText(cachedPreview.title || host);
+            const cleanSummary = sanitizeText(cachedPreview.description || "This publisher provides headlines and summaries via RSS; full article text requires a direct publisher subscription.");
+            const searchQuery = cachedPreview.title || slugTopic || bareHost;
+            setTabTitle(cleanTitle.slice(0, 42));
+            return `
+              <div class="rendered-site-header">
+                <h1>${cleanTitle}</h1>
+                <div class="meta-line">${escapeHtml(bareHost)}${cachedPreview.sectionLabel ? ` &bull; ${escapeHtml(cachedPreview.sectionLabel)}` : ""} &bull; ${escapeHtml(cachedPreview.pubDate || "Latest")} &bull; Official RSS Preview</div>
+                <div class="rendered-nav-links">
+                  <a href="#" data-pure-link="https://${escapeHtml(bareHost)}">&larr; Back to ${escapeHtml(bareHost)} Headlines</a>
+                  <a href="#" data-pure-link="pure://home">Search Home</a>
+                </div>
+              </div>
+              <div class="card">
+                <p style="font-size:1.05em;line-height:1.7;">${cleanSummary}</p>
+                <hr class="pure-divider" />
+                <p class="meta-line" style="margin-bottom:12px;">
+                  <strong>Publisher Access Notice:</strong> <code>${escapeHtml(bareHost)}</code> restricts automated text readers${upstreamBlockStatus ? ` (HTTP ${upstreamBlockStatus})` : ""} or requires a subscription for full article text.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <button type="button" class="go-btn" data-nav="ddg://${escapeHtml(searchQuery)}">Search Free Coverage of This Story</button>
+                  <button type="button" class="choice-btn" data-nav="https://${escapeHtml(bareHost)}">More ${escapeHtml(bareHost.toUpperCase())} Headlines</button>
+                </div>
+              </div>`;
+          }
+
+          if (upstreamBlockStatus === 401 || upstreamBlockStatus === 403 || upstreamBlockStatus === 429 || KNOWN_SITE_FEEDS[bareHost]) {
+            const searchQuery = slugTopic || bareHost;
+            setTabTitle(`${bareHost} — Restricted`);
+            return `
+              <div class="rendered-site-header">
+                <h1>${escapeHtml(slugTopic ? slugTopic.replace(/\b\w/g, c => c.toUpperCase()) : bareHost.toUpperCase())}</h1>
+                <div class="meta-line">${escapeHtml(bareHost)} &bull; Publisher Access Restricted${upstreamBlockStatus ? ` (HTTP ${upstreamBlockStatus})` : ""}</div>
+                <div class="rendered-nav-links">
+                  <a href="#" data-pure-link="https://${escapeHtml(bareHost)}">&larr; ${escapeHtml(bareHost)} Headlines</a>
+                  <a href="#" data-pure-link="pure://home">Search Home</a>
+                </div>
+              </div>
+              <div class="card">
+                <p><code>${escapeHtml(bareHost)}</code> requires a subscription or blocks automated text-only readers from fetching this page directly.</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                  <button type="button" class="go-btn" data-nav="ddg://${escapeHtml(searchQuery)}">Search This Story on DuckDuckGo</button>
+                  ${KNOWN_SITE_FEEDS[bareHost] ? `<button type="button" class="choice-btn" data-nav="https://${escapeHtml(bareHost)}">Browse ${escapeHtml(bareHost.toUpperCase())} Headlines</button>` : ""}
+                  <button type="button" class="choice-btn" data-nav="pure://home">Return to Search Home</button>
+                </div>
+              </div>`;
+          }
+
+          throw new Error(`Unable to fetch readable text (${upstreamBlockStatus || "no stream"})`);
         }
 
         const displayTitle = pageTitle || host;
@@ -4475,7 +4665,7 @@
             const urlObj = new URL(normalized);
             const cleanPath = (urlObj.pathname || "/").replace(/\/+$/, "") || "/";
             const isShallowSectionRoot = cleanPath === "/" || /^\/(news|us|uk|world|home)$/i.test(cleanPath);
-            if (isShallowSectionRoot) {
+            if (isShallowSectionRoot || resolveSiteRssTarget(normalized)) {
               renderedHtml = await fetchSiteViaRss(normalized);
             } else {
               renderedHtml = await fetchArticleSummary(normalized);
@@ -4494,13 +4684,15 @@
           snapshotCurrentTabPage(tab);
         } catch (err) {
           setTabTitle("Connection Notice");
-          const fallbackTopic = normalized.replace(/^(https?:\/\/|ddg:\/\/)/i, "").replace(/^www\./i, "").split(/[./]/)[0] || "News";
+          const fallbackHost = normalized.replace(/^(https?:\/\/|ddg:\/\/)/i, "").replace(/^www\./i, "").split("/")[0] || "News";
+          const fallbackTopic = fallbackHost.split(".")[0] || "News";
           const errHtml = `
             <div class="card">
               <h2 style="margin-top:0;color:var(--warn);">Could Not Load External Stream</h2>
               <p>The target site (<code>${escapeHtml(normalized)}</code>) did not return an accessible RSS or reader stream over HTTPS.</p>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-                <button type="button" class="go-btn" data-nav="pure://home">Return to Search Home</button>
+                <button type="button" class="go-btn" data-nav="ddg://${escapeHtml(fallbackHost)}">Search "${escapeHtml(fallbackHost)}" on DuckDuckGo</button>
+                <button type="button" class="choice-btn" data-nav="pure://home">Return to Search Home</button>
                 <button type="button" class="choice-btn" data-nav="pure://saved">Open Offline Shelf (${savedArticles.length})</button>
                 <button type="button" class="choice-btn" data-nav="https://en.wikipedia.org/wiki/${encodeURIComponent(fallbackTopic)}">Search "${escapeHtml(fallbackTopic)}" on Wikipedia</button>
               </div>
