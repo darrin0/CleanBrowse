@@ -1,5 +1,5 @@
-// Cache identifier and static app shell assets for offline Clean Browse startup
-const CACHE_NAME = "clean-browse-shell-v13";
+// Cache identifier and static app shell assets for offline Clean Browser startup
+const CACHE_NAME = "clean-browse-shell-v14";
 const APP_SHELL_URLS = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const APP_SHELL_URLS = [
   "./icons/icon-512.png"
 ];
 
-// Install phase: precache the Clean Browse shell and activate immediately
+// Install phase: precache the Clean Browser shell and activate immediately
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL_URLS))

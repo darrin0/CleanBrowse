@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Clean Browse — Clean Suite</title>
+  <title>Clean Browser — Clean Suite</title>
 
   <!-- Mobile Home-Screen / Static PWA Support -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Clean Browse" />
+  <meta name="apple-mobile-web-app-title" content="Clean Browser" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1d4ed8" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -1660,7 +1660,7 @@
   <!-- Top Browser Chrome (Single Unified Bar + Collapsible Tab Switcher & Find) -->
   <header class="chrome-header">
     <div class="nav-row">
-      <button type="button" class="icon-btn home-shield-btn cb-emblem-btn" id="homeBrandBtn" title="Clean Browse Home (Clean Suite)" aria-label="Clean Browse Search Home">
+      <button type="button" class="icon-btn home-shield-btn cb-emblem-btn" id="homeBrandBtn" title="Clean Browser Home (Clean Suite)" aria-label="Clean Browser Search Home">
         CB
       </button>
 
@@ -1712,8 +1712,8 @@
     </div>
   </header>
 
-  <div id="cbInstallBanner" class="cb-install-banner" role="region" aria-label="Install Clean Browse">
-    <span id="cbInstallText">Install Clean Browse to your home screen for standalone app mode.</span>
+  <div id="cbInstallBanner" class="cb-install-banner" role="region" aria-label="Install Clean Browser">
+    <span id="cbInstallText">Install Clean Browser to your home screen for standalone app mode.</span>
     <div class="cb-install-actions">
       <button type="button" class="cb-install-btn" id="cbInstallNowBtn">Install Now</button>
       <button type="button" class="cb-install-dismiss" id="cbInstallDismissBtn">Dismiss</button>
@@ -1736,7 +1736,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    Clean Browse &bull; <a href="https://clean-suite.tvstandselect.workers.dev" style="color:inherit;font-weight:700;">Clean Suite</a> &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
+    Clean Browser &bull; <a href="https://clean-suite.tvstandselect.workers.dev" style="color:inherit;font-weight:700;">Clean Suite</a> &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
   <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
@@ -1939,10 +1939,10 @@
         const showBanner = (canPrompt) => {
           if (isStandalone) return;
           if (canPrompt) {
-            textEl.textContent = "Install Clean Browse to your home screen for standalone app mode.";
+            textEl.textContent = "Install Clean Browser to your home screen for standalone app mode.";
             installBtn.style.display = "inline-flex";
           } else {
-            textEl.textContent = "To install Clean Browse, open your browser menu (⋮ or Share) and tap Install App / Add to Home Screen.";
+            textEl.textContent = "To install Clean Browser, open your browser menu (⋮ or Share) and tap Install App / Add to Home Screen.";
             installBtn.style.display = "none";
           }
           banner.style.display = "flex";
@@ -3269,7 +3269,7 @@
       function setTabTitle(title) {
         const tab = getActiveTab();
         if (tab) tab.title = title;
-        document.title = title ? `${title} — Clean Browse` : "Clean Browse — Clean Suite";
+        document.title = title ? `${title} — Clean Browser` : "Clean Browser — Clean Suite";
         renderTabs();
       }
 
@@ -4783,7 +4783,7 @@
           tab.scrollY = snap.scrollY || 0;
           urlInput.value = formatUrlInputValue(targetUrl);
           updateUrlClearBtn();
-          document.title = tab.title ? `${tab.title} — Clean Browse` : "Clean Browse — Clean Suite";
+          document.title = tab.title ? `${tab.title} — Clean Browser` : "Clean Browser — Clean Suite";
           viewport.innerHTML = tab.html;
           updateNavButtons();
           updateStarIcon();
@@ -4854,7 +4854,7 @@
 
         urlInput.value = formatUrlInputValue(target.url);
         updateUrlClearBtn();
-        document.title = target.title ? `${target.title} — Clean Browse` : "Clean Browse — Clean Suite";
+        document.title = target.title ? `${target.title} — Clean Browser` : "Clean Browser — Clean Suite";
         viewport.innerHTML = target.html;
         updateNavButtons();
         updateStarIcon();
