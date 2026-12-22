@@ -1765,7 +1765,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    Clean Browser &bull; <a href="https://clean-suite.tvstandselect.workers.dev" style="color:inherit;font-weight:700;">Clean Suite</a> &bull; Strict Filter Locked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
+    Clean Browser &bull; <a href="https://clean-suite.tvstandselect.workers.dev" style="color:inherit;font-weight:700;">Clean Suite</a> &bull; Adult Sites Blocked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
   <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
@@ -2731,6 +2731,15 @@
           const res = await fetchWithTimeout(endpoint, 11000);
           let data = null;
           try { data = await res.json(); } catch (e) {}
+          if (res.status === 451 || (data && data.blocked)) {
+            return {
+              ok: false,
+              blocked: true,
+              category: (data && data.category) || "adult-content",
+              reason: (data && data.reason) || "Blocked by Clean Browser adult content filter.",
+              upstreamStatus: 451
+            };
+          }
           if (!res.ok || !data || !data.ok || typeof data.body !== "string" || !data.body.trim()) {
             return {
               ok: false,
@@ -2742,6 +2751,147 @@
         } catch (e) {
           return null;
         }
+      }
+
+      /* ---------------- Real-Time Client Safety Gate (Zero-Bypass Pre-Render Adult Blocker) ---------------- */
+      const CLIENT_ADULT_TLDS = new Set(["xxx", "porn", "sex", "adult", "sexy", "cam", "cams", "webcam"]);
+      const CLIENT_EXPLICIT_HOST_RX = /(?:^|[.-])(porn\w*|\w*porn|xxx\w*|hentai|nsfw|onlyfans|fansly|chaturbate|stripchat|bongacams|livejasmin|myfreecams|cam4|camsoda|camgirl\w*|xvideos|xnxx|xhamster|redtube|youporn|tube8|spankbang|eporner|brazzers|bangbros|naughtyamerica|realitykings|rule34|e621|nhentai|hanime|literotica|erotica|erome|fapello|coomer|kemono|motherless|beeg|tnaflix|drtuber|txxx|vporn|pornhub|porntrex|hqporner|fuq|xtube|hentaihaven|adultfriendfinder|ashleymadison|fetlife|bdsm|escort\w*|milf\w*|sextoys?|sexcam\w*|nudecam\w*|playboy|penthouse|hustler)(?:$|[.-])/i;
+      const CLIENT_EXPLICIT_PATH_RX = /(?:^|[\/_\-.?&=#])(porn|porno|pornography|xxx|hentai|nsfw|onlyfans|chaturbate|camgirls?|livecams?|sex-?cams?|nude-?cams?|hardcore-?sex|erotica|rule34|nhentai|bdsm|fetish-?videos?|milf|blowjob|handjob|gangbang|creampie|cumshot|deepthroat|anal-?sex|threesome-?porn|orgy|escorts?)(?:$|[\/_\-.?&=#])/i;
+      const CLIENT_EXPLICIT_QUERY_RX = /\b(porn|porno|pornography|xxx|hentai|nsfw|onlyfans|chaturbate|stripchat|xvideos|xnxx|xhamster|redtube|youporn|pornhub|brazzers|rule34|nhentai|camgirls?|live\s*sex\s*cams?|nude\s*(?:pics?|photos?|girls?|women|videos?)|naked\s*(?:pics?|photos?|girls?|women|videos?)|hardcore\s*sex|blowjobs?|handjobs?|gangbang|creampie|cumshot|deepthroat|milf\s*porn|erotica|bdsm\s*porn|sex\s*videos?|adult\s*videos?)\b/i;
+      const CLIENT_RTA_META_RX = /RTA-5042-1996-1400-1577-RTA|<meta\b[^>]*name\s*=\s*["']rating["'][^>]*content\s*=\s*["'][^"']*(?:adult|mature|restricted|18\+|rta-)[^"']*["']/i;
+      const CLIENT_ADULT_AGE_GATE_RX = /(?:must be (?:at least )?18|18 years (?:of age )?or older|adults only|enter only if you are 18)[\s\S]{0,220}(?:sexually explicit|adult content|adult material|adult website|pornograph|nudity|nsfw|erotic)/i;
+      const CLIENT_EXPLICIT_BODY_TERMS = [
+        /\bporno?(?:graphy|graphic|hub|star|stars|tube|videos?)?\b/gi,
+        /\bxxx\b/gi,
+        /\bhentai\b/gi,
+        /\bnsfw\b/gi,
+        /\bblowjobs?\b/gi,
+        /\bhandjobs?\b/gi,
+        /\bgangbangs?\b/gi,
+        /\bcreampies?\b/gi,
+        /\bcumshots?\b/gi,
+        /\bdeepthroat\b/gi,
+        /\bbukkake\b/gi,
+        /\bmilfs?\b/gi,
+        /\bbdsm\b/gi,
+        /\berotica\b/gi,
+        /\bcamgirls?\b/gi,
+        /\bchaturbate\b/gi,
+        /\bstripchat\b/gi,
+        /\bhardcore\s+sex\b/gi,
+        /\blive\s*(?:sex|nude|adult)\s*cams?\b/gi,
+        /\bnude\s+(?:pics?|photos?|videos?|models?|girls?|women)\b/gi,
+        /\bnaked\s+(?:pics?|photos?|videos?|girls?|women)\b/gi
+      ];
+
+      function checkUrlAdultClient(rawUrl) {
+        try {
+          const u = new URL(rawUrl);
+          const host = (u.hostname || "").toLowerCase().replace(/^www\./, "");
+          const tld = host.split(".").pop() || "";
+          if (CLIENT_ADULT_TLDS.has(tld)) {
+            return { blocked: true, category: "adult-tld", reason: `Blocked adult top-level domain (.${tld}).` };
+          }
+          if (CLIENT_EXPLICIT_HOST_RX.test(host)) {
+            return { blocked: true, category: "explicit-domain", reason: "Blocked explicit/adult domain." };
+          }
+          if (CLIENT_EXPLICIT_PATH_RX.test(`${u.pathname || ""}${u.search || ""}`)) {
+            return { blocked: true, category: "explicit-url", reason: "Blocked explicit/adult URL path." };
+          }
+        } catch (e) {}
+        return { blocked: false };
+      }
+
+      function checkSearchQueryAdult(query) {
+        if (CLIENT_EXPLICIT_QUERY_RX.test(String(query || ""))) {
+          return { blocked: true, category: "explicit-search", reason: "Explicit or adult search queries are blocked in Clean Browser." };
+        }
+        return { blocked: false };
+      }
+
+      function isAdultSearchResultItem(item) {
+        if (!item) return false;
+        if (item.href && checkUrlAdultClient(item.href).blocked) return true;
+        if (CLIENT_EXPLICIT_QUERY_RX.test(`${item.title || ""} ${item.snippet || ""}`)) return true;
+        return false;
+      }
+
+      function inspectClientContentForAdultSignals(rawTextOrHtml, titleHint = "") {
+        const raw = String(rawTextOrHtml || "");
+        if (!raw) return { blocked: false };
+        if (CLIENT_RTA_META_RX.test(raw.slice(0, 20000))) {
+          return { blocked: true, category: "adult-metadata", reason: "Site carries an 18+ / Restricted To Adults (RTA) content rating." };
+        }
+        if (titleHint && CLIENT_EXPLICIT_QUERY_RX.test(titleHint)) {
+          return { blocked: true, category: "explicit-title", reason: "Explicit adult content detected in page title." };
+        }
+        const plain = raw
+          .slice(0, 80000)
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 24000);
+        if (CLIENT_ADULT_AGE_GATE_RX.test(plain.slice(0, 4500))) {
+          return { blocked: true, category: "adult-age-gate", reason: "18+ adult age-verification gate detected." };
+        }
+        let distinct = 0;
+        let total = 0;
+        for (const rx of CLIENT_EXPLICIT_BODY_TERMS) {
+          rx.lastIndex = 0;
+          const m = plain.match(rx);
+          if (m && m.length) {
+            distinct += 1;
+            total += m.length;
+          }
+        }
+        const kb = Math.max(1, plain.length / 1000);
+        if (distinct >= 4 || (distinct >= 3 && total >= 6) || (total >= 5 && total / kb >= 1.2)) {
+          return { blocked: true, category: "explicit-content", reason: "Explicit adult content detected during real-time page scan." };
+        }
+        return { blocked: false };
+      }
+
+      async function checkDomainFamilyDnsViaWorker(rawUrl) {
+        if (!rawUrl || !/^https?:/i.test(rawUrl)) return { blocked: false };
+        try {
+          const endpoint = `${CLEANBROWSE_API_BASE}/api/check?url=${encodeURIComponent(rawUrl)}`;
+          const res = await fetchWithTimeout(endpoint, 2500);
+          let data = null;
+          try { data = await res.json(); } catch (e) {}
+          if (res.status === 451 || (data && data.blocked)) {
+            return {
+              blocked: true,
+              category: (data && data.category) || "family-dns",
+              reason: (data && data.reason) || "Blocked by Family-Safe DNS (adult or unsafe website)."
+            };
+          }
+        } catch (e) {}
+        return { blocked: false };
+      }
+
+      function renderBlockedSitePage(targetLabel, blockInfo) {
+        const reason = (blockInfo && blockInfo.reason) || "Blocked by Clean Browser adult & explicit content filter.";
+        const category = (blockInfo && blockInfo.category) || "safety-filter";
+        recordWordRedacted(`site-blocked:${category}`);
+        setTabTitle("Site Blocked");
+        let safeHost = String(targetLabel || "");
+        try {
+          if (/^https?:/i.test(safeHost)) safeHost = new URL(safeHost).hostname;
+        } catch (e) {}
+        return `
+          <div class="card">
+            <h1 style="margin-top:0;font-size:21px;color:var(--danger);">Site Blocked</h1>
+            <p style="margin-bottom:10px;">
+              Clean Browser blocked access to <strong>${escapeHtml(safeHost || "this page")}</strong> before loading it.
+            </p>
+            <div class="meta-line" style="margin-bottom:14px;">
+              <strong>Reason:</strong> ${escapeHtml(reason)}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="go-btn" data-nav="pure://home">Return to Search Home</button>
+              <button type="button" class="choice-btn" data-nav="pure://saved">Open Offline Shelf (${savedArticles.length})</button>
+            </div>
+          </div>`;
       }
 
       const READABILITY_UNLIKELY_RX = /banner|breadcrumbs|combx|community|cover-wrap|disqus|extra|footer|gdpr|header|legends|menu|related|remark|rss|shoutbox|sidebar|skyscraper|social|sponsor|supplemental|ad-break|agegate|pagination|pager|popup|yom-remote|cookie|consent|newsletter|paywall|signup|sign-up|login|promo|modal|drawer|toolbar|share|nav|topbar|masthead/i;
@@ -3146,7 +3296,7 @@
         const box = document.getElementById("freeCoverageBox");
         if (!box || !cleanQuery) return;
 
-        const ddgUrl = `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery + " news")}`;
+        const ddgUrl = `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery + " news")}&kp=1`;
         let items = [];
 
         const workerRes = await fetchViaWorkerApi(ddgUrl);
@@ -3223,16 +3373,21 @@
         snapshotCurrentTabPage(activeTab);
       }
 
-      // Query DuckDuckGo Lite (custom proxy, built-in Worker, or r.jina.ai) to retrieve paginated text-only search results
+      // Query DuckDuckGo Lite with Strict SafeSearch (&kp=1) and real-time adult result filtering
       async function fetchDuckDuckGoSearch(spec) {
         const { page, query: cleanQuery } = parseDdgSpec(spec);
         if (!cleanQuery) return renderBuiltInPage("pure://home");
 
+        const queryBlock = checkSearchQueryAdult(cleanQuery);
+        if (queryBlock.blocked) {
+          return renderBlockedSitePage("Search Query", queryBlock);
+        }
+
         setTabTitle(page > 1 ? `Search (p.${page}): ${cleanQuery}` : `Search: ${cleanQuery}`);
         const offset = (page - 1) * 30;
         const ddgUrl = offset > 0
-          ? `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery)}&s=${offset}&dc=${offset + 1}`
-          : `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery)}`;
+          ? `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery)}&kp=1&s=${offset}&dc=${offset + 1}`
+          : `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery)}&kp=1`;
 
         let resultsHtml = [];
         const customUrl = buildCustomProxyUrl(ddgUrl);
@@ -3241,6 +3396,7 @@
         const tryParseDdgHtml = (htmlText) => {
           const parsedItems = parseDdgLiteItems(htmlText);
           parsedItems.forEach(item => {
+            if (isAdultSearchResultItem(item)) return;
             resultsHtml.push(`
               <div class="article-item">
                 <a class="article-link" href="#" data-pure-link="${escapeHtml(item.href)}">${sanitizeText(item.title)}</a>
@@ -3292,6 +3448,8 @@
                 .replace(/\[([^\]]+)\]\([^)]+\)/g, "")
                 .replace(/^\d+\.\s*/, "")
                 .trim();
+
+              if (isAdultSearchResultItem({ href: targetHref, title: first.label, snippet: plainSnippet })) continue;
 
               resultsHtml.push(`
                 <div class="article-item">
@@ -3847,6 +4005,13 @@
         if (Array.isArray(data) && data.length >= 2) {
           const post = data[0]?.data?.children?.[0]?.data;
           if (!post) throw new Error("Missing Reddit post");
+          if (post.over_18) {
+            return renderBlockedSitePage(articleUrl, {
+              blocked: true,
+              category: "nsfw-reddit",
+              reason: "This Reddit post is marked 18+ / NSFW and is blocked in Clean Browser."
+            });
+          }
           const sub = post.subreddit_name_prefixed || "r/reddit";
           setTabTitle(`${(post.title || "Thread").slice(0, 30)} — ${sub}`);
 
@@ -3884,9 +4049,16 @@
         }
 
         // Subreddit / Feed listing
-        const posts = (data?.data?.children || [])
-          .map(c => c && c.data)
-          .filter(p => p && p.title && !p.over_18);
+        const rawChildren = (data?.data?.children || []).map(c => c && c.data).filter(Boolean);
+        const nsfwCount = rawChildren.filter(p => p.over_18).length;
+        if (rawChildren.length > 0 && nsfwCount / rawChildren.length >= 0.4) {
+          return renderBlockedSitePage(articleUrl, {
+            blocked: true,
+            category: "nsfw-subreddit",
+            reason: "This subreddit contains primarily 18+ / NSFW content and is blocked in Clean Browser."
+          });
+        }
+        const posts = rawChildren.filter(p => p.title && !p.over_18);
         if (!posts.length) throw new Error("Empty Reddit feed");
 
         const subTitle = posts[0].subreddit_name_prefixed || "Reddit";
@@ -4498,9 +4670,13 @@
         const customUrl = buildCustomProxyUrl(articleUrl);
         if (customUrl) {
           try {
+            const dnsPrecheck = await checkDomainFamilyDnsViaWorker(articleUrl);
+            if (dnsPrecheck.blocked) return renderBlockedSitePage(articleUrl, dnsPrecheck);
             const res = await fetchWithTimeout(customUrl, 10000);
             if (res.ok) {
               const raw = await res.text();
+              const customAdultCheck = inspectClientContentForAdultSignals(raw);
+              if (customAdultCheck.blocked) return renderBlockedSitePage(articleUrl, customAdultCheck);
               if (/<html|<body|<p\b|<div\b/i.test(raw)) {
                 applyHtmlPayload(raw, articleUrl, "Custom Proxy");
               } else {
@@ -4520,9 +4696,13 @@
           } catch (e) {}
         }
 
-        // 2. Built-in CleanBrowse Cloudflare Worker /api/fetch + Readability Reading Mode!
+        // 2. Built-in CleanBrowse Cloudflare Worker /api/fetch (runs Family DNS + RTA + Explicit Content Scan at the edge!)
         if (!bodyHtml) {
           const workerData = await fetchViaWorkerApi(articleUrl);
+          if (workerData && workerData.blocked) {
+            // HARD STOP: Never fall through to r.jina.ai or AllOrigins when the edge safety filter blocks a site!
+            return renderBlockedSitePage(articleUrl, workerData);
+          }
           if (workerData && workerData.body) {
             applyHtmlPayload(workerData.body, workerData.finalUrl || articleUrl, "CleanBrowse Reader");
           } else if (workerData && workerData.upstreamStatus) {
@@ -4530,13 +4710,15 @@
           }
         }
 
-        // 3. Fallback text-reader stream via r.jina.ai (great for JS-rendered SPAs)
+        // 3. Fallback text-reader stream via r.jina.ai (still gated by client-side pre-render adult content scanner!)
         if (!bodyHtml) {
           try {
             const readerUrl = `https://r.jina.ai/${articleUrl}`;
             const res = await fetchWithTimeout(readerUrl, 12000);
             if (res.ok) {
               const markdown = await res.text();
+              const mdAdultCheck = inspectClientContentForAdultSignals(markdown);
+              if (mdAdultCheck.blocked) return renderBlockedSitePage(articleUrl, mdAdultCheck);
               const parsed = renderMarkdownDocument(markdown, { url: articleUrl });
               const plain = parsed.html.replace(/<[^>]*>/g, " ").trim();
               if (plain.length > 40 && !isAntiBotStubText(plain)) {
@@ -4552,13 +4734,15 @@
           } catch (e) {}
         }
 
-        // 4. Final fallback via AllOrigins HTML + Readability Reading Mode
+        // 4. Final fallback via AllOrigins HTML (still gated by client-side pre-render adult content scanner!)
         if (!bodyHtml) {
           try {
             const aoUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(articleUrl)}`;
             const res = await fetchWithTimeout(aoUrl, 11000);
             if (res.ok) {
               const rawHtml = await res.text();
+              const aoAdultCheck = inspectClientContentForAdultSignals(rawHtml);
+              if (aoAdultCheck.blocked) return renderBlockedSitePage(articleUrl, aoAdultCheck);
               applyHtmlPayload(rawHtml, articleUrl, "AllOrigins");
             }
           } catch (e) {}
@@ -5021,16 +5205,22 @@
             renderedHtml = await fetchDuckDuckGoSearch(normalized.slice(6));
           } else if (isPure) {
             renderedHtml = renderBuiltInPage(normalized.toLowerCase());
-          } else if (/wikipedia\.org/i.test(normalized)) {
-            renderedHtml = await fetchWikipediaArticle(normalized);
           } else {
-            const urlObj = new URL(normalized);
-            const cleanPath = (urlObj.pathname || "/").replace(/\/+$/, "") || "/";
-            const isShallowSectionRoot = cleanPath === "/" || /^\/(news|us|uk|world|home)$/i.test(cleanPath);
-            if (isShallowSectionRoot || resolveSiteRssTarget(normalized)) {
-              renderedHtml = await fetchSiteViaRss(normalized);
+            // Layer 1 instant URL check before ANY external fetch (Wikipedia, Reddit, RSS, or arbitrary site)
+            const instantUrlBlock = checkUrlAdultClient(normalized);
+            if (instantUrlBlock.blocked) {
+              renderedHtml = renderBlockedSitePage(normalized, instantUrlBlock);
+            } else if (/wikipedia\.org/i.test(normalized)) {
+              renderedHtml = await fetchWikipediaArticle(normalized);
             } else {
-              renderedHtml = await fetchArticleSummary(normalized);
+              const urlObj = new URL(normalized);
+              const cleanPath = (urlObj.pathname || "/").replace(/\/+$/, "") || "/";
+              const isShallowSectionRoot = cleanPath === "/" || /^\/(news|us|uk|world|home)$/i.test(cleanPath);
+              if (isShallowSectionRoot || resolveSiteRssTarget(normalized)) {
+                renderedHtml = await fetchSiteViaRss(normalized);
+              } else {
+                renderedHtml = await fetchArticleSummary(normalized);
+              }
             }
           }
 
