@@ -1,5 +1,5 @@
 // =========================================================
-// Clean Browser (Clean Suite) Cloudflare Worker
+// Clean Browser (Clean Studio) Cloudflare Worker
 // Serves static PWA assets + safe, zero-media /api/fetch
 // with real-time multi-layer adult/explicit content blocking:
 //   1. Instant Adult TLD & URL token check (<0.2ms)

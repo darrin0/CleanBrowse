@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Clean Browser — Clean Suite",
+  "name": "Clean Browser — Clean Studio",
   "short_name": "Clean Browser",
-  "description": "Zero-media, ad-stripped, profanity-blocked text-only web browser. Part of Clean Suite.",
+  "description": "Zero-media, ad-stripped, profanity-blocked text-only web browser. Part of Clean Studio.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

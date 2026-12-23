@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Clean Browser — Clean Suite</title>
+  <title>Clean Browser — Clean Studio</title>
 
   <!-- Mobile Home-Screen / Static PWA Support -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1596,7 +1596,7 @@
       }
     }
 
-    /* Clean Suite Break-Out Brand Logo & PWA Install Helper */
+    /* Clean Studio Break-Out Brand Logo & PWA Install Helper */
     #homeBrandBtn.cb-emblem-btn {
       width: 40px;
       height: 40px;
@@ -1697,7 +1697,7 @@
   <!-- Top Browser Chrome (Single Unified Bar + Collapsible Tab Switcher & Find) -->
   <header class="chrome-header">
     <div class="nav-row">
-      <button type="button" class="icon-btn home-shield-btn cb-emblem-btn" id="homeBrandBtn" title="Clean Browser Home (Clean Suite)" aria-label="Clean Browser Search Home">
+      <button type="button" class="icon-btn home-shield-btn cb-emblem-btn" id="homeBrandBtn" title="Clean Browser Home (Clean Studio)" aria-label="Clean Browser Search Home">
         <img class="cb-logo-img" src="./icons/logo-browser.png" alt="" aria-hidden="true" width="40" height="40" />
       </button>
 
@@ -1773,7 +1773,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    Clean Browser &bull; <a href="https://clean-suite.tvstandselect.workers.dev" style="color:inherit;font-weight:700;">Clean Suite</a> &bull; Adult Sites Blocked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
+    Clean Browser &bull; <a href="https://clean-suite.tvstandselect.workers.dev" style="color:inherit;font-weight:700;">Clean Studio</a> &bull; Adult Sites Blocked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
   <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
@@ -1831,11 +1831,11 @@
       </div>
 
       <div class="drawer-section">
-        <h3>Clean Suite Apps</h3>
+        <h3>Clean Studio Apps</h3>
         <div class="cb-suite-links">
           <a class="cb-suite-link-item" href="https://clean-suite.tvstandselect.workers.dev">
             <img class="cb-suite-link-icon" src="./icons/logo-suite.png" alt="" aria-hidden="true" width="28" height="28" />
-            <span>Clean Suite Hub</span>
+            <span>Clean Studio Hub</span>
           </a>
           <a class="cb-suite-link-item" href="https://clean-gemini.tvstandselect.workers.dev">
             <img class="cb-suite-link-icon" src="./icons/logo-ai.png" alt="" aria-hidden="true" width="28" height="28" />
@@ -2012,7 +2012,7 @@
             return 'To install Clean Browser on iPhone/iPad: tap Share (↑) in Safari, then tap "Add to Home Screen".';
           }
           if (/Android/i.test(ua)) {
-            return 'To install Clean Browser: tap the menu (⋮) → "Install app". If opened from Clean Suite app, tap ⋮ → "Open in Chrome" first.';
+            return 'To install Clean Browser: tap the menu (⋮) → "Install app". If opened from Clean Studio app, tap ⋮ → "Open in Chrome" first.';
           }
           return 'To install Clean Browser: click the Install icon in your browser address bar, or open menu (⋮) → "Install Clean Browser".';
         };
@@ -3553,7 +3553,7 @@
       function setTabTitle(title) {
         const tab = getActiveTab();
         if (tab) tab.title = title;
-        document.title = title ? `${title} — Clean Browser` : "Clean Browser — Clean Suite";
+        document.title = title ? `${title} — Clean Browser` : "Clean Browser — Clean Studio";
         renderTabs();
       }
 
@@ -5093,7 +5093,7 @@
           tab.scrollY = snap.scrollY || 0;
           urlInput.value = formatUrlInputValue(targetUrl);
           updateUrlClearBtn();
-          document.title = tab.title ? `${tab.title} — Clean Browser` : "Clean Browser — Clean Suite";
+          document.title = tab.title ? `${tab.title} — Clean Browser` : "Clean Browser — Clean Studio";
           viewport.innerHTML = tab.html;
           updateNavButtons();
           updateStarIcon();
@@ -5164,7 +5164,7 @@
 
         urlInput.value = formatUrlInputValue(target.url);
         updateUrlClearBtn();
-        document.title = target.title ? `${target.title} — Clean Browser` : "Clean Browser — Clean Suite";
+        document.title = target.title ? `${target.title} — Clean Browser` : "Clean Browser — Clean Studio";
         viewport.innerHTML = target.html;
         updateNavButtons();
         updateStarIcon();
