@@ -14,6 +14,14 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
+  <script>
+    window.__cleanInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      window.__cleanInstallPrompt = e;
+      window.dispatchEvent(new CustomEvent("clean-install-ready"));
+    });
+  </script>
 
   <style>
     /* Theme palettes (Daylight, Sepia, Warm Linen, Blush, Night, Midnight Gold, Ocean, Synthwave) */
@@ -1837,6 +1845,10 @@
             <img class="cb-suite-link-icon" src="./icons/logo-music.png" alt="" aria-hidden="true" width="28" height="28" />
             <span>Clean Music</span>
           </a>
+          <button type="button" class="cb-suite-link-item" id="cbDrawerInstallBtn" style="width:100%;cursor:pointer;justify-content:space-between;">
+            <span>Install Clean Browser</span>
+            <span style="font-size:11px;opacity:0.75;">APP</span>
+          </button>
         </div>
       </div>
 
@@ -1973,9 +1985,7 @@
             window.location.reload();
           }
         });
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
-        });
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
 
       (function initCleanBrowseInstall() {
@@ -1983,57 +1993,109 @@
         const textEl = document.getElementById("cbInstallText");
         const installBtn = document.getElementById("cbInstallNowBtn");
         const dismissBtn = document.getElementById("cbInstallDismissBtn");
+        const drawerInstallBtn = document.getElementById("cbDrawerInstallBtn");
         if (!banner || !textEl || !installBtn || !dismissBtn) return;
 
-        let deferredPrompt = null;
+        let deferredPrompt = window.__cleanInstallPrompt || null;
         const isStandalone =
           window.matchMedia("(display-mode: standalone)").matches ||
           window.navigator.standalone === true;
         const requestedInstall = new URLSearchParams(window.location.search).get("install") === "1";
 
+        if (drawerInstallBtn && isStandalone) {
+          drawerInstallBtn.style.display = "none";
+        }
+
+        const getBrowserInstallHint = () => {
+          const ua = navigator.userAgent || "";
+          if (/iPhone|iPad|iPod/i.test(ua)) {
+            return 'To install Clean Browser on iPhone/iPad: tap Share (↑) in Safari, then tap "Add to Home Screen".';
+          }
+          if (/Android/i.test(ua)) {
+            return 'To install Clean Browser: tap the menu (⋮) → "Install app". If opened from Clean Suite app, tap ⋮ → "Open in Chrome" first.';
+          }
+          return 'To install Clean Browser: click the Install icon in your browser address bar, or open menu (⋮) → "Install Clean Browser".';
+        };
+
         const showBanner = (canPrompt) => {
           if (isStandalone) return;
-          if (canPrompt) {
+          if (canPrompt && deferredPrompt) {
             textEl.textContent = "Install Clean Browser to your home screen for standalone app mode.";
             installBtn.style.display = "inline-flex";
           } else {
-            textEl.textContent = "To install Clean Browser, open your browser menu (⋮ or Share) and tap Install App / Add to Home Screen.";
+            textEl.textContent = getBrowserInstallHint();
             installBtn.style.display = "none";
           }
           banner.style.display = "flex";
         };
 
+        const handleInstallReady = () => {
+          if (window.__cleanInstallPrompt) {
+            deferredPrompt = window.__cleanInstallPrompt;
+          }
+          if (deferredPrompt && (requestedInstall || banner.style.display === "flex")) {
+            showBanner(true);
+          }
+        };
+
+        window.addEventListener("clean-install-ready", handleInstallReady);
         window.addEventListener("beforeinstallprompt", (event) => {
           event.preventDefault();
           deferredPrompt = event;
-          if (requestedInstall) showBanner(true);
+          window.__cleanInstallPrompt = event;
+          handleInstallReady();
         });
 
         window.addEventListener("appinstalled", () => {
           deferredPrompt = null;
+          window.__cleanInstallPrompt = null;
           banner.style.display = "none";
+          if (drawerInstallBtn) drawerInstallBtn.style.display = "none";
         });
 
-        installBtn.addEventListener("click", async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          try {
-            const choice = await deferredPrompt.userChoice;
-            if (choice && choice.outcome === "accepted") banner.style.display = "none";
-          } catch {}
+        const triggerInstall = async () => {
+          if (!deferredPrompt) {
+            showBanner(false);
+            return;
+          }
+          const promptEvent = deferredPrompt;
           deferredPrompt = null;
-        });
+          window.__cleanInstallPrompt = null;
+          promptEvent.prompt();
+          try {
+            const choice = await promptEvent.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              banner.style.display = "none";
+              if (drawerInstallBtn) drawerInstallBtn.style.display = "none";
+              return;
+            }
+          } catch {}
+          showBanner(false);
+        };
+
+        installBtn.addEventListener("click", triggerInstall);
+        if (drawerInstallBtn) {
+          drawerInstallBtn.addEventListener("click", () => {
+            const drawer = document.getElementById("drawerBackdrop");
+            if (drawer) drawer.classList.remove("open");
+            triggerInstall();
+          });
+        }
 
         dismissBtn.addEventListener("click", () => {
           banner.style.display = "none";
         });
 
         if (requestedInstall && !isStandalone) {
-          setTimeout(() => {
-            if (banner.style.display !== "flex") {
-              showBanner(Boolean(deferredPrompt));
-            }
-          }, 650);
+          if (deferredPrompt) {
+            showBanner(true);
+          } else {
+            setTimeout(() => {
+              if (banner.style.display !== "flex") {
+                showBanner(Boolean(deferredPrompt));
+              }
+            }, 1500);
+          }
         }
       })();
 
