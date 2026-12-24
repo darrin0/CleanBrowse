@@ -31,7 +31,13 @@ export const LOCKED_AI_CATEGORIES = new Set([
 ]);
 
 export function defaultChildPolicy(ageBand = "under_10") {
+  const isTeen = ageBand === "teen_14_17";
   const isTween = ageBand === "tween_10_13";
+  const aiCategories = { ...AI_CATEGORY_DEFAULTS };
+  if (isTeen) {
+    aiCategories.scary_horror = false;
+    aiCategories.politics_mature_news = false;
+  }
   return {
     quietHoursEnabled: false,
     quietStart: "20:30",
@@ -39,24 +45,24 @@ export function defaultChildPolicy(ageBand = "under_10") {
     customBlockedWords: [],
     ai: {
       enabled: true,
-      agePreset: isTween ? "tween_10_13" : "strict_under_10",
-      dailyMessageLimit: isTween ? 60 : 40,
+      agePreset: isTeen ? "teen_14_17" : isTween ? "tween_10_13" : "strict_under_10",
+      dailyMessageLimit: isTeen ? 100 : isTween ? 60 : 40,
       homeworkHelperMode: true,
-      categories: { ...AI_CATEGORY_DEFAULTS },
+      categories: aiCategories,
     },
     browser: {
       enabled: true,
-      allowlistMode: false,
+      allowlistMode: !isTeen && !isTween,
       allowedDomains: ["wikipedia.org", "nasa.gov", "khanacademy.org", "pbskids.org"],
       blockedDomains: [],
-      flagRedactionThreshold: 5,
+      flagRedactionThreshold: isTeen ? 8 : isTween ? 5 : 3,
     },
     music: {
       enabled: true,
       strictLyricMuteLocked: true,
       podcastsAllowed: true,
-      autoScanAllowed: false,
-      flagMuteThreshold: 5,
+      autoScanAllowed: isTeen,
+      flagMuteThreshold: isTeen ? 8 : isTween ? 5 : 3,
     },
   };
 }
@@ -133,7 +139,12 @@ export function sanitizeChildPolicy(raw, ageBand = "under_10") {
     customBlockedWords: cleanStringList(input.customBlockedWords, 100, 60, false),
     ai: {
       enabled: aiIn.enabled !== false,
-      agePreset: aiIn.agePreset === "tween_10_13" ? "tween_10_13" : "strict_under_10",
+      agePreset:
+        aiIn.agePreset === "teen_14_17"
+          ? "teen_14_17"
+          : aiIn.agePreset === "tween_10_13"
+            ? "tween_10_13"
+            : "strict_under_10",
       dailyMessageLimit: dailyLimit,
       homeworkHelperMode: aiIn.homeworkHelperMode !== false,
       categories,
