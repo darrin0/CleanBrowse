@@ -777,7 +777,7 @@ export async function recordStudioActivityAndNotify(env, paired, event) {
 // ============================================================================
 
 const VALID_BUG_APPS = new Set(["studio", "ai", "music", "browser", "tv"]);
-const VALID_BUG_CATEGORIES = new Set(["bug", "install", "filter", "ui", "other"]);
+const VALID_BUG_CATEGORIES = new Set(["bug", "feature", "install", "filter", "ui", "other"]);
 
 function scrubDiagnosticString(raw) {
   return String(raw || "")

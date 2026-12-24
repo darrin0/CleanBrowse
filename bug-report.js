@@ -1,6 +1,6 @@
 // ============================================================================
-// Clean Studio — Shared In-App Bug Reporter & Zero-PII Diagnostic Collector
-// Strict DOM-only construction (zero innerHTML, strict CSP compliant)
+// Clean Studio — Shared In-App Bug Report & Feature Request Modal
+// Strict DOM-only construction (zero innerHTML, zero PII, strict CSP compliant)
 // ============================================================================
 (function () {
   if (window.__cleanStudioBugReporterLoaded) return;
@@ -99,11 +99,19 @@
     };
   }
 
-  // 4. Build Modal UI strictly via DOM APIs (zero innerHTML)
+  // 4. Build Combined Bug Report & Feature Request Modal (strictly DOM APIs, zero innerHTML)
+  let currentMode = "bug"; // "bug" | "feature"
   let backdropEl = null;
-  let summaryEl = null;
-  let stepsEl = null;
+  let subEl = null;
+  let modeBugBtn = null;
+  let modeFeatureBtn = null;
+  let catWrapEl = null;
   let catEl = null;
+  let summaryLabelText = null;
+  let summaryEl = null;
+  let stepsLabelText = null;
+  let stepsEl = null;
+  let diagWrapEl = null;
   let diagCheckEl = null;
   let diagCountSpan = null;
   let msgEl = null;
@@ -124,6 +132,46 @@
     if (backdropEl) backdropEl.classList.add("cs-bug-hidden");
   }
 
+  function applyMode(mode) {
+    currentMode = mode === "feature" ? "feature" : "bug";
+    const isFeature = currentMode === "feature";
+
+    if (modeBugBtn) modeBugBtn.classList.toggle("cs-bug-mode-active", !isFeature);
+    if (modeFeatureBtn) modeFeatureBtn.classList.toggle("cs-bug-mode-active", isFeature);
+    if (subEl) {
+      subEl.textContent = isFeature
+        ? `Share an idea or improvement you'd love to see in ${APP_LABEL}.`
+        : "Send a quick report so we can diagnose and fix it.";
+    }
+    if (catWrapEl) catWrapEl.classList.toggle("cs-bug-hidden", isFeature);
+    if (summaryLabelText) {
+      summaryLabelText.textContent = isFeature
+        ? "What feature would you like? (Required)"
+        : "What happened? (Required)";
+    }
+    if (summaryEl) {
+      summaryEl.placeholder = isFeature
+        ? "e.g., Add dark mode, weekly summary, or a bedtime timer per app"
+        : "e.g., Tapping Play didn't start the song";
+    }
+    if (stepsLabelText) {
+      stepsLabelText.textContent = isFeature
+        ? "How would this help your family? (Optional)"
+        : "Details or steps to reproduce (Optional)";
+    }
+    if (stepsEl) {
+      stepsEl.placeholder = isFeature
+        ? "Describe how you'd like it to work..."
+        : "What were you doing right before it happened?";
+    }
+    if (diagWrapEl) diagWrapEl.classList.toggle("cs-bug-hidden", isFeature);
+    if (diagCheckEl) diagCheckEl.checked = !isFeature;
+    if (submitBtnEl && !submitBtnEl.disabled) {
+      submitBtnEl.textContent = isFeature ? "Send Feature Request" : "Send Bug Report";
+    }
+    setMsg("", false);
+  }
+
   function ensureModal() {
     if (backdropEl) return;
 
@@ -131,7 +179,7 @@
     backdropEl.className = "cs-bug-backdrop cs-bug-hidden";
     backdropEl.setAttribute("role", "dialog");
     backdropEl.setAttribute("aria-modal", "true");
-    backdropEl.setAttribute("aria-label", `Report a Bug in ${APP_LABEL}`);
+    backdropEl.setAttribute("aria-label", `Send Feedback for ${APP_LABEL}`);
 
     const card = document.createElement("div");
     card.className = "cs-bug-card";
@@ -142,11 +190,10 @@
     const titleWrap = document.createElement("div");
     const h2 = document.createElement("h2");
     h2.className = "cs-bug-title";
-    h2.textContent = `Report a Bug — ${APP_LABEL}`;
-    const sub = document.createElement("div");
-    sub.className = "cs-bug-sub";
-    sub.textContent = "Send a quick report so we can diagnose and fix it.";
-    titleWrap.append(h2, sub);
+    h2.textContent = `Feedback — ${APP_LABEL}`;
+    subEl = document.createElement("div");
+    subEl.className = "cs-bug-sub";
+    titleWrap.append(h2, subEl);
 
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
@@ -156,13 +203,31 @@
 
     head.append(titleWrap, closeBtn);
 
+    // Mode Switcher: Report a Bug | Request a Feature
+    const modeBar = document.createElement("div");
+    modeBar.className = "cs-bug-mode-bar";
+
+    modeBugBtn = document.createElement("button");
+    modeBugBtn.type = "button";
+    modeBugBtn.className = "cs-bug-mode-btn cs-bug-mode-active";
+    modeBugBtn.textContent = "Report a Bug";
+    modeBugBtn.addEventListener("click", () => applyMode("bug"));
+
+    modeFeatureBtn = document.createElement("button");
+    modeFeatureBtn.type = "button";
+    modeFeatureBtn.className = "cs-bug-mode-btn";
+    modeFeatureBtn.textContent = "Request a Feature";
+    modeFeatureBtn.addEventListener("click", () => applyMode("feature"));
+
+    modeBar.append(modeBugBtn, modeFeatureBtn);
+
     const form = document.createElement("form");
     form.className = "cs-bug-form";
 
-    // Category
-    const catLbl = document.createElement("label");
-    catLbl.className = "cs-bug-label";
-    catLbl.textContent = "Issue Type";
+    // Category (shown in Bug mode)
+    catWrapEl = document.createElement("label");
+    catWrapEl.className = "cs-bug-label";
+    catWrapEl.textContent = "Issue Type";
     catEl = document.createElement("select");
     catEl.className = "cs-bug-select";
     [
@@ -170,47 +235,45 @@
       ["install", "App Install / Home Screen"],
       ["filter", "Content Filter / Safety Rule"],
       ["ui", "Layout / Button / Display"],
-      ["other", "Other Feedback"],
+      ["other", "Other Issue"],
     ].forEach(([val, text]) => {
       const opt = document.createElement("option");
       opt.value = val;
       opt.textContent = text;
       catEl.appendChild(opt);
     });
-    catLbl.appendChild(catEl);
+    catWrapEl.appendChild(catEl);
 
     // Summary
     const sumLbl = document.createElement("label");
     sumLbl.className = "cs-bug-label";
-    sumLbl.textContent = "What happened? (Required)";
+    summaryLabelText = document.createElement("span");
     summaryEl = document.createElement("input");
     summaryEl.type = "text";
     summaryEl.className = "cs-bug-input";
     summaryEl.required = true;
     summaryEl.minLength = 5;
     summaryEl.maxLength = 240;
-    summaryEl.placeholder = "e.g., Tapping Play didn't start the song";
-    sumLbl.appendChild(summaryEl);
+    sumLbl.append(summaryLabelText, summaryEl);
 
     // Details / Steps
     const stepsLbl = document.createElement("label");
     stepsLbl.className = "cs-bug-label";
-    stepsLbl.textContent = "Details or steps to reproduce (Optional)";
+    stepsLabelText = document.createElement("span");
     stepsEl = document.createElement("textarea");
     stepsEl.className = "cs-bug-textarea";
     stepsEl.maxLength = 1500;
-    stepsEl.placeholder = "What were you doing right before it happened?";
-    stepsLbl.appendChild(stepsEl);
+    stepsLbl.append(stepsLabelText, stepsEl);
 
-    // Diagnostics checkbox
-    const diagLbl = document.createElement("label");
-    diagLbl.className = "cs-bug-check-row";
+    // Diagnostics checkbox (shown in Bug mode)
+    diagWrapEl = document.createElement("label");
+    diagWrapEl.className = "cs-bug-check-row";
     diagCheckEl = document.createElement("input");
     diagCheckEl.type = "checkbox";
     diagCheckEl.checked = true;
     diagCountSpan = document.createElement("span");
     diagCountSpan.textContent = "Include technical diagnostics (app version, browser info, and recent error codes — never chat or browsing history).";
-    diagLbl.append(diagCheckEl, diagCountSpan);
+    diagWrapEl.append(diagCheckEl, diagCountSpan);
 
     msgEl = document.createElement("div");
     msgEl.className = "cs-bug-msg cs-bug-hidden";
@@ -230,7 +293,7 @@
     submitBtnEl.textContent = "Send Bug Report";
 
     actions.append(cancelBtn, submitBtnEl);
-    form.append(catLbl, sumLbl, stepsLbl, diagLbl, msgEl, actions);
+    form.append(catWrapEl, sumLbl, stepsLbl, diagWrapEl, msgEl, actions);
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -240,6 +303,7 @@
         setMsg("Please enter a short summary (at least 5 characters).", true);
         return;
       }
+      const isFeature = currentMode === "feature";
       submitBtnEl.disabled = true;
       submitBtnEl.textContent = "Sending...";
 
@@ -250,7 +314,7 @@
       const payload = {
         app: APP_ID,
         appVersion: APP_VERSION,
-        category: catEl.value,
+        category: isFeature ? "feature" : catEl.value,
         summary,
         steps: stepsEl.value.trim(),
         pagePath: window.location.pathname || "/",
@@ -258,7 +322,7 @@
         userAgent: navigator.userAgent || "",
         viewport: `${window.innerWidth}x${window.innerHeight}`,
         online: navigator.onLine !== false,
-        diagnostics: diagCheckEl.checked ? diagnostics.slice(-MAX_DIAGS) : [],
+        diagnostics: !isFeature && diagCheckEl.checked ? diagnostics.slice(-MAX_DIAGS) : [],
       };
 
       try {
@@ -269,20 +333,25 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
-          throw new Error(data.error || `Could not submit report (HTTP ${res.status}).`);
+          throw new Error(data.error || `Could not submit feedback (HTTP ${res.status}).`);
         }
         summaryEl.value = "";
         stepsEl.value = "";
-        setMsg(`Saved! Report #${data.shortId || "ok"} sent to Clean Studio.`, false);
+        setMsg(
+          isFeature
+            ? `Thank you! Feature request #${data.shortId || "ok"} saved for Clean Studio.`
+            : `Saved! Bug report #${data.shortId || "ok"} sent to Clean Studio.`,
+          false
+        );
       } catch (err) {
-        setMsg(err.message || "Could not send bug report right now.", true);
+        setMsg(err.message || "Could not send feedback right now.", true);
       } finally {
         submitBtnEl.disabled = false;
-        submitBtnEl.textContent = "Send Bug Report";
+        submitBtnEl.textContent = isFeature ? "Send Feature Request" : "Send Bug Report";
       }
     });
 
-    card.append(head, form);
+    card.append(head, modeBar, form);
     backdropEl.appendChild(card);
     backdropEl.addEventListener("click", (e) => {
       if (e.target === backdropEl) closeModal();
@@ -296,9 +365,9 @@
     document.body.appendChild(backdropEl);
   }
 
-  function openBugReportModal() {
+  function openFeedbackModal(initialMode = "bug") {
     ensureModal();
-    setMsg("", false);
+    applyMode(initialMode);
     if (diagCountSpan) {
       const n = diagnostics.length;
       diagCountSpan.textContent = `Include technical diagnostics (app version, browser info, ${n} captured error event${n === 1 ? "" : "s"} — never chat or browsing history).`;
@@ -307,12 +376,13 @@
     if (summaryEl) summaryEl.focus();
   }
 
-  window.openCleanStudioBugReport = openBugReportModal;
+  window.openCleanStudioBugReport = openFeedbackModal;
 
   document.addEventListener("click", (ev) => {
     const trigger = ev.target && ev.target.closest ? ev.target.closest("#reportBugBtn, [data-open-bug-report]") : null;
     if (!trigger) return;
     ev.preventDefault();
-    openBugReportModal();
+    const mode = trigger.getAttribute("data-feedback-mode") || "bug";
+    openFeedbackModal(mode);
   });
 })();
