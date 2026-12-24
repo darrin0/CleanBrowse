@@ -9,10 +9,6 @@
   const statusPill = document.getElementById("statusPill");
   const copyLinkBtn = document.getElementById("copyLinkBtn");
 
-  const isStandalone =
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.navigator.standalone === true;
-
   let deferredPrompt = window.__cleanInstallPrompt || null;
 
   function showStatus(msg) {
@@ -21,12 +17,8 @@
     statusPill.classList.remove("hidden");
   }
 
-  if (isStandalone) {
-    showStatus("This app is already installed! Tap Open App below to launch it.");
-  }
-
   function revealPromptButton() {
-    if (isStandalone || !deferredPrompt || !promptBox) return;
+    if (!deferredPrompt || !promptBox) return;
     promptBox.classList.remove("hidden");
   }
 
