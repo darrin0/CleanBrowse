@@ -2037,10 +2037,24 @@
           return 'To install Clean Browser: click the Install icon in your browser address bar, or open menu (⋮) → "Install Clean Browser".';
         };
 
+        const isAndroid = /Android/i.test(navigator.userAgent || "");
+        const buildChromeIntentUrl = () => {
+          const target = `${window.location.origin}/?install=1`;
+          const hostAndPath = `${window.location.host}/?install=1`;
+          return `intent://${hostAndPath}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(target)};end`;
+        };
+
         const showBanner = (canPrompt) => {
           if (isStandalone) return;
           if (canPrompt && deferredPrompt) {
             textEl.textContent = "Install Clean Browser to your home screen for standalone app mode.";
+            installBtn.textContent = "Install App";
+            installBtn.dataset.mode = "prompt";
+            installBtn.style.display = "inline-flex";
+          } else if (isAndroid) {
+            textEl.textContent = getBrowserInstallHint();
+            installBtn.textContent = "Open in Chrome";
+            installBtn.dataset.mode = "chrome";
             installBtn.style.display = "inline-flex";
           } else {
             textEl.textContent = getBrowserInstallHint();
@@ -2074,6 +2088,10 @@
         });
 
         const triggerInstall = async () => {
+          if (installBtn.dataset.mode === "chrome" && !deferredPrompt && isAndroid) {
+            window.location.href = buildChromeIntentUrl();
+            return;
+          }
           if (!deferredPrompt) {
             showBanner(false);
             return;
