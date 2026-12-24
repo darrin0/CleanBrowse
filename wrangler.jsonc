@@ -18,5 +18,12 @@
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "STUDIO_DB",
+      "database_name": "clean-studio-db",
+      "database_id": "e1f8e240-e6eb-4025-a2aa-89fe59c51124"
+    }
+  ]
 }

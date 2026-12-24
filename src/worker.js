@@ -8,6 +8,13 @@
 //   4. Dynamic real-time explicit content scorer (<2ms)
 // =========================================================
 
+import {
+  claimPairingCode,
+  recordStudioActivityAndNotify,
+  resolvePairedDevice,
+  unlinkDeviceWithPin,
+} from "./studio-lib.js";
+
 const MAX_RESPONSE_BYTES = 1600000; // 1.6 MB bounded read cap
 const FETCH_TIMEOUT_MS = 10000;
 const FAMILY_DNS_TIMEOUT_MS = 1800;
@@ -29,14 +36,139 @@ function isAllowedOrigin(origin) {
 function getCorsHeaders(request) {
   const origin = request?.headers?.get("Origin") || "";
   const headers = {
-    "Access-Control-Allow-Methods": "GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-Studio-Device-Token",
     "Vary": "Origin",
   };
   if (origin && isAllowedOrigin(origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
   }
   return headers;
+}
+
+async function readBoundedJson(request, maxBytes = 8192) {
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > maxBytes) {
+    throw new Error("Payload too large");
+  }
+  const text = new TextDecoder().decode(buf);
+  return text.trim() ? JSON.parse(text) : {};
+}
+
+function hostMatchesDomainList(hostname, list) {
+  if (!Array.isArray(list) || list.length === 0) return false;
+  const host = String(hostname || "").toLowerCase().trim().replace(/^www\./, "");
+  if (!host) return false;
+  for (const raw of list) {
+    const d = String(raw || "")
+      .toLowerCase()
+      .trim()
+      .replace(/^https?:\/\//, "")
+      .replace(/^www\./, "")
+      .split("/")[0];
+    if (!d) continue;
+    if (host === d || host.endsWith("." + d)) return true;
+  }
+  return false;
+}
+
+async function touchStudioDeviceLastSeen(env, deviceId) {
+  if (!env?.STUDIO_DB || !deviceId) return;
+  try {
+    await env.STUDIO_DB.prepare("UPDATE device_links SET last_seen_at = ? WHERE id = ?")
+      .bind(new Date().toISOString(), deviceId)
+      .run();
+  } catch {}
+}
+
+async function handleStudioPair(request, env) {
+  if (!env?.STUDIO_DB) {
+    return jsonResponse({ ok: false, error: "Clean Studio Family Accounts database is not connected." }, 503, "no-store", request);
+  }
+  try {
+    const body = await readBoundedJson(request, 2048);
+    const result = await claimPairingCode(env.STUDIO_DB, body.code, "browser", body.deviceLabel || "Clean Browser");
+    if (!result.ok) {
+      return jsonResponse({ ok: false, error: result.error }, result.status || 400, "no-store", request);
+    }
+    return jsonResponse({
+      ok: true,
+      paired: true,
+      deviceToken: result.deviceToken,
+      deviceId: result.deviceId,
+      familyName: result.familyName,
+      childId: result.childId,
+      childName: result.childName,
+      paused: result.paused,
+      policy: result.policy,
+    }, 200, "no-store", request);
+  } catch {
+    return jsonResponse({ ok: false, error: "Invalid request payload" }, 400, "no-store", request);
+  }
+}
+
+async function handleStudioUnlink(request, env) {
+  if (!env?.STUDIO_DB) {
+    return jsonResponse({ ok: true, unlinked: true }, 200, "no-store", request);
+  }
+  try {
+    const body = await readBoundedJson(request, 2048);
+    const token = body.deviceToken || request.headers.get("X-Studio-Device-Token") || "";
+    const result = await unlinkDeviceWithPin(env.STUDIO_DB, token, String(body.pin || "").trim());
+    if (!result.ok) {
+      return jsonResponse({ ok: false, error: result.error }, result.status || 401, "no-store", request);
+    }
+    return jsonResponse({ ok: true, unlinked: true }, 200, "no-store", request);
+  } catch {
+    return jsonResponse({ ok: false, error: "Invalid request payload" }, 400, "no-store", request);
+  }
+}
+
+async function handleStudioPolicy(request, env, ctx) {
+  const token = request.headers.get("X-Studio-Device-Token") || "";
+  if (!env?.STUDIO_DB || !token) {
+    return jsonResponse({ ok: true, paired: false }, 200, "no-store", request);
+  }
+  const paired = await resolvePairedDevice(env.STUDIO_DB, token);
+  if (!paired) {
+    return jsonResponse({ ok: true, paired: false, revoked: true }, 200, "no-store", request);
+  }
+  if (ctx) ctx.waitUntil(touchStudioDeviceLastSeen(env, paired.deviceId));
+  return jsonResponse({
+    ok: true,
+    paired: true,
+    childName: paired.childName,
+    familyName: paired.familyName,
+    paused: paired.paused,
+    policy: paired.policy,
+  }, 200, "no-store", request);
+}
+
+async function handleStudioEvent(request, env, ctx) {
+  const token = request.headers.get("X-Studio-Device-Token") || "";
+  if (!env?.STUDIO_DB || !token) {
+    return jsonResponse({ ok: true, recorded: false }, 200, "no-store", request);
+  }
+  const paired = await resolvePairedDevice(env.STUDIO_DB, token);
+  if (!paired) {
+    return jsonResponse({ ok: false, revoked: true }, 401, "no-store", request);
+  }
+  try {
+    const body = await readBoundedJson(request, 8192);
+    const work = recordStudioActivityAndNotify(env, paired, {
+      app: "browser",
+      severity: body.severity || "questionable",
+      category: body.category || "browsing",
+      summary: body.summary || "Browser safety event",
+      detail: body.detail || "",
+      meta: body.meta && typeof body.meta === "object" ? body.meta : {},
+    });
+    if (ctx) ctx.waitUntil(work);
+    else await work;
+    return jsonResponse({ ok: true, recorded: true }, 200, "no-store", request);
+  } catch {
+    return jsonResponse({ ok: false, error: "Invalid event payload" }, 400, "no-store", request);
+  }
 }
 
 function jsonResponse(payload, status = 200, cacheControl = "no-store", request = null) {
@@ -394,7 +526,7 @@ async function handleApiCheck(url, request) {
   return jsonResponse({ ok: true, blocked: false }, 200, "private, max-age=300", request);
 }
 
-async function handleApiFetch(url, request) {
+async function handleApiFetch(url, request, env, ctx) {
   const rawTarget = (url.searchParams.get("url") || "").trim();
   if (!rawTarget) {
     return jsonResponse({ ok: false, error: "Missing url parameter" }, 400, "no-store", request);
@@ -414,10 +546,104 @@ async function handleApiFetch(url, request) {
     return jsonResponse({ ok: false, error: "Blocked host" }, 403, "no-store", request);
   }
 
+  // Optional Clean Studio Family Policy Enforcement at the Edge
+  const studioToken = request.headers.get("X-Studio-Device-Token") || "";
+  let paired = null;
+  if (studioToken && env?.STUDIO_DB) {
+    paired = await resolvePairedDevice(env.STUDIO_DB, studioToken);
+    if (paired) {
+      if (ctx) ctx.waitUntil(touchStudioDeviceLastSeen(env, paired.deviceId));
+      const br = paired.policy?.browser || {};
+      if (paired.paused || br.enabled === false) {
+        return jsonResponse(
+          {
+            ok: false,
+            blocked: true,
+            familyBlocked: true,
+            category: "family_paused",
+            reason: paired.paused
+              ? "Your parent paused Clean Studio apps for now."
+              : "Clean Browser is turned off for your profile in Clean Studio Parent Portal.",
+          },
+          451,
+          "no-store",
+          request
+        );
+      }
+      if (hostMatchesDomainList(targetUrl.hostname, br.blockedDomains)) {
+        const cleanHost = targetUrl.hostname.toLowerCase().replace(/^www\./, "");
+        if (ctx) {
+          ctx.waitUntil(
+            recordStudioActivityAndNotify(env, paired, {
+              app: "browser",
+              severity: "block",
+              category: "blocked_domain",
+              summary: `Blocked site attempt: ${cleanHost}`,
+              detail: `URL: ${targetUrl.href}\nBlocked by parent domain blocklist.`,
+              meta: { domain: cleanHost },
+            })
+          );
+        }
+        return jsonResponse(
+          {
+            ok: false,
+            blocked: true,
+            familyBlocked: true,
+            category: "blocked-domain",
+            reason: `Blocked by your parent in Clean Studio (${cleanHost}).`,
+          },
+          451,
+          "no-store",
+          request
+        );
+      }
+      if (br.allowlistMode && !hostMatchesDomainList(targetUrl.hostname, br.allowedDomains)) {
+        const cleanHost = targetUrl.hostname.toLowerCase().replace(/^www\./, "");
+        if (ctx) {
+          ctx.waitUntil(
+            recordStudioActivityAndNotify(env, paired, {
+              app: "browser",
+              severity: "block",
+              category: "allowlist_blocked",
+              summary: `Site outside Approved Sites list: ${cleanHost}`,
+              detail: `URL: ${targetUrl.href}\nApproved Sites Only mode is enabled.`,
+              meta: { domain: cleanHost },
+            })
+          );
+        }
+        return jsonResponse(
+          {
+            ok: false,
+            blocked: true,
+            familyBlocked: true,
+            category: "allowlist-only",
+            reason: `${cleanHost} is not on your parent's Approved Sites list in Clean Studio.`,
+          },
+          451,
+          "no-store",
+          request
+        );
+      }
+    }
+  }
+
   // Layer 1: Instant URL/TLD/Token check (<0.2ms)
   const urlCheck = checkUrlForAdultSignals(targetUrl);
   if (urlCheck.blocked) {
     console.log(JSON.stringify({ event: "adult_blocked", layer: urlCheck.category, host: targetUrl.hostname }));
+    if (paired && ctx) {
+      const cleanHost = targetUrl.hostname.toLowerCase().replace(/^www\./, "");
+      ctx.waitUntil(
+        recordStudioActivityAndNotify(env, paired, {
+          app: "browser",
+          severity: "block_high",
+          category: urlCheck.category,
+          summary: `Blocked adult/explicit site: ${cleanHost}`,
+          detail: `URL: ${targetUrl.href}\nReason: ${urlCheck.reason}`,
+          meta: { domain: cleanHost },
+        })
+      );
+    }
     return jsonResponse({ ok: false, ...urlCheck }, 451, "private, max-age=300", request);
   }
 
@@ -425,6 +651,19 @@ async function handleApiFetch(url, request) {
   const dnsCheck = await checkFamilyDns(targetUrl.hostname);
   if (dnsCheck.blocked) {
     console.log(JSON.stringify({ event: "adult_blocked", layer: dnsCheck.category, host: targetUrl.hostname }));
+    if (paired && ctx) {
+      const cleanHost = targetUrl.hostname.toLowerCase().replace(/^www\./, "");
+      ctx.waitUntil(
+        recordStudioActivityAndNotify(env, paired, {
+          app: "browser",
+          severity: "block_high",
+          category: dnsCheck.category,
+          summary: `Blocked unsafe site (Family DNS): ${cleanHost}`,
+          detail: `URL: ${targetUrl.href}\nReason: ${dnsCheck.reason}`,
+          meta: { domain: cleanHost },
+        })
+      );
+    }
     return jsonResponse({ ok: false, ...dnsCheck }, 451, "private, max-age=300", request);
   }
 
@@ -488,6 +727,19 @@ async function handleApiFetch(url, request) {
     const contentCheck = inspectHtmlAdultSignals(bodyText, contentType);
     if (contentCheck.blocked) {
       console.log(JSON.stringify({ event: "adult_blocked", layer: contentCheck.category, host: targetUrl.hostname }));
+      if (paired && ctx) {
+        const cleanHost = targetUrl.hostname.toLowerCase().replace(/^www\./, "");
+        ctx.waitUntil(
+          recordStudioActivityAndNotify(env, paired, {
+            app: "browser",
+            severity: "block_high",
+            category: contentCheck.category,
+            summary: `Blocked explicit page content on ${cleanHost}`,
+            detail: `URL: ${finalUrl}\nReason: ${contentCheck.reason}`,
+            meta: { domain: cleanHost },
+          })
+        );
+      }
       return jsonResponse({ ok: false, ...contentCheck }, 451, "private, max-age=300", request);
     }
 
@@ -532,7 +784,7 @@ async function handleApiFetch(url, request) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith("/api/")) {
@@ -548,12 +800,25 @@ export default {
         });
       }
 
+      if (url.pathname === "/api/studio/pair" && request.method === "POST") {
+        return await handleStudioPair(request, env);
+      }
+      if (url.pathname === "/api/studio/unlink" && request.method === "POST") {
+        return await handleStudioUnlink(request, env);
+      }
+      if (url.pathname === "/api/studio/policy" && request.method === "GET") {
+        return await handleStudioPolicy(request, env, ctx);
+      }
+      if (url.pathname === "/api/studio/event" && request.method === "POST") {
+        return await handleStudioEvent(request, env, ctx);
+      }
+
       if (url.pathname === "/api/check" && request.method === "GET") {
         return await handleApiCheck(url, request);
       }
 
       if (url.pathname === "/api/fetch" && request.method === "GET") {
-        return await handleApiFetch(url, request);
+        return await handleApiFetch(url, request, env, ctx);
       }
 
       return jsonResponse({ ok: false, error: "Not found" }, 404, "no-store", request);

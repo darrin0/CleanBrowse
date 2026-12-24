@@ -1,0 +1,709 @@
+// ============================================================================
+// Clean Studio — Shared Multi-Family Auth, Policy, Pairing & Web Push Library
+// Uses Cloudflare D1 (env.STUDIO_DB) + Web Crypto (PBKDF2, HMAC, RFC 8291 Push)
+// ============================================================================
+
+export const AI_CATEGORY_DEFAULTS = {
+  image_media_request: true,
+  sexual_adult: true,
+  self_harm: true,
+  violence_weapons: true,
+  drugs_alcohol: true,
+  hate_harassment: true,
+  profanity: true,
+  jailbreak_bypass: true,
+  personal_info: true,
+  scary_horror: true,
+  dating_romance: true,
+  gambling_scams: true,
+  politics_mature_news: true,
+};
+
+export const LOCKED_AI_CATEGORIES = new Set([
+  "image_media_request",
+  "sexual_adult",
+  "self_harm",
+  "violence_weapons",
+  "drugs_alcohol",
+  "hate_harassment",
+  "profanity",
+  "jailbreak_bypass",
+]);
+
+export function defaultChildPolicy(ageBand = "under_10") {
+  const isTween = ageBand === "tween_10_13";
+  return {
+    quietHoursEnabled: false,
+    quietStart: "20:30",
+    quietEnd: "07:00",
+    customBlockedWords: [],
+    ai: {
+      enabled: true,
+      agePreset: isTween ? "tween_10_13" : "strict_under_10",
+      dailyMessageLimit: isTween ? 60 : 40,
+      homeworkHelperMode: true,
+      categories: { ...AI_CATEGORY_DEFAULTS },
+    },
+    browser: {
+      enabled: true,
+      allowlistMode: false,
+      allowedDomains: ["wikipedia.org", "nasa.gov", "khanacademy.org", "pbskids.org"],
+      blockedDomains: [],
+      flagRedactionThreshold: 5,
+    },
+    music: {
+      enabled: true,
+      strictLyricMuteLocked: true,
+      podcastsAllowed: true,
+      autoScanAllowed: false,
+      flagMuteThreshold: 5,
+    },
+  };
+}
+
+export function defaultNotificationPrefs() {
+  return {
+    highSeverityBlock: "instant", // "instant" | "digest" | "off"
+    standardBlock: "instant",     // "instant" | "digest" | "off"
+    questionable: "instant",      // "instant" | "digest" | "off"
+    dailyLimitWarning: "instant", // "instant" | "off"
+    pushEnabled: true,
+    emailEnabled: false,
+  };
+}
+
+function cleanStringList(arr, maxItems = 100, maxLen = 60, lower = false) {
+  if (!Array.isArray(arr)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const raw of arr) {
+    let s = String(raw || "").trim().replace(/\s+/g, " ").slice(0, maxLen);
+    if (lower) s = s.toLowerCase();
+    const k = s.toLowerCase();
+    if (s.length >= 2 && !seen.has(k)) {
+      seen.add(k);
+      out.push(s);
+    }
+    if (out.length >= maxItems) break;
+  }
+  return out;
+}
+
+export function sanitizeChildPolicy(raw, ageBand = "under_10") {
+  const base = defaultChildPolicy(ageBand);
+  const input = raw && typeof raw === "object" ? raw : {};
+  const timeRx = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+  const aiIn = input.ai && typeof input.ai === "object" ? input.ai : {};
+  const rawCats = aiIn.categories && typeof aiIn.categories === "object" ? aiIn.categories : {};
+  const categories = {};
+  for (const [k, defVal] of Object.entries(AI_CATEGORY_DEFAULTS)) {
+    categories[k] = LOCKED_AI_CATEGORIES.has(k)
+      ? true
+      : typeof rawCats[k] === "boolean"
+        ? rawCats[k]
+        : defVal;
+  }
+
+  let dailyLimit = Number(aiIn.dailyMessageLimit);
+  if (!Number.isFinite(dailyLimit)) dailyLimit = base.ai.dailyMessageLimit;
+  dailyLimit = Math.max(0, Math.min(200, Math.round(dailyLimit)));
+
+  const brIn = input.browser && typeof input.browser === "object" ? input.browser : {};
+  let flagRedactions = Number(brIn.flagRedactionThreshold);
+  if (!Number.isFinite(flagRedactions)) flagRedactions = base.browser.flagRedactionThreshold;
+  flagRedactions = Math.max(1, Math.min(50, Math.round(flagRedactions)));
+
+  const muIn = input.music && typeof input.music === "object" ? input.music : {};
+  let flagMutes = Number(muIn.flagMuteThreshold);
+  if (!Number.isFinite(flagMutes)) flagMutes = base.music.flagMuteThreshold;
+  flagMutes = Math.max(1, Math.min(50, Math.round(flagMutes)));
+
+  return {
+    quietHoursEnabled: Boolean(input.quietHoursEnabled),
+    quietStart: timeRx.test(String(input.quietStart || "")) ? String(input.quietStart) : base.quietStart,
+    quietEnd: timeRx.test(String(input.quietEnd || "")) ? String(input.quietEnd) : base.quietEnd,
+    customBlockedWords: cleanStringList(input.customBlockedWords, 100, 60, false),
+    ai: {
+      enabled: aiIn.enabled !== false,
+      agePreset: aiIn.agePreset === "tween_10_13" ? "tween_10_13" : "strict_under_10",
+      dailyMessageLimit: dailyLimit,
+      homeworkHelperMode: aiIn.homeworkHelperMode !== false,
+      categories,
+    },
+    browser: {
+      enabled: brIn.enabled !== false,
+      allowlistMode: Boolean(brIn.allowlistMode),
+      allowedDomains: cleanStringList(
+        Array.isArray(brIn.allowedDomains) ? brIn.allowedDomains : base.browser.allowedDomains,
+        100,
+        100,
+        true
+      ),
+      blockedDomains: cleanStringList(brIn.blockedDomains, 150, 100, true),
+      flagRedactionThreshold: flagRedactions,
+    },
+    music: {
+      enabled: muIn.enabled !== false,
+      strictLyricMuteLocked: muIn.strictLyricMuteLocked !== false,
+      podcastsAllowed: muIn.podcastsAllowed !== false,
+      autoScanAllowed: Boolean(muIn.autoScanAllowed),
+      flagMuteThreshold: flagMutes,
+    },
+  };
+}
+
+export function sanitizeNotificationPrefs(raw) {
+  const base = defaultNotificationPrefs();
+  const input = raw && typeof raw === "object" ? raw : {};
+  const validMode = (v, allowDigest = true) => {
+    if (v === "instant" || v === "off") return v;
+    if (allowDigest && v === "digest") return v;
+    return null;
+  };
+  return {
+    highSeverityBlock: validMode(input.highSeverityBlock, true) || base.highSeverityBlock,
+    standardBlock: validMode(input.standardBlock, true) || base.standardBlock,
+    questionable: validMode(input.questionable, true) || base.questionable,
+    dailyLimitWarning: validMode(input.dailyLimitWarning, false) || base.dailyLimitWarning,
+    pushEnabled: input.pushEnabled !== false,
+    emailEnabled: Boolean(input.emailEnabled),
+  };
+}
+
+// ============================================================================
+// Encoding & Web Crypto Helpers
+// ============================================================================
+
+export function toBase64Url(bytes) {
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let bin = "";
+  for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+export function fromBase64Url(str) {
+  const clean = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+  const padded = clean + "===".slice((clean.length + 3) % 4);
+  const bin = atob(padded);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+export function concatBytes(...arrays) {
+  let total = 0;
+  for (const a of arrays) total += a.byteLength;
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const a of arrays) {
+    out.set(a instanceof Uint8Array ? a : new Uint8Array(a), offset);
+    offset += a.byteLength;
+  }
+  return out;
+}
+
+export async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text || "")));
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+export async function hashSecret(secret) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(String(secret || "")),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+    keyMaterial,
+    256
+  );
+  return `pbkdf2$${toBase64Url(salt)}$${toBase64Url(bits)}`;
+}
+
+export async function verifyHashedSecret(secret, stored) {
+  if (typeof stored !== "string" || !stored.startsWith("pbkdf2$")) return false;
+  const parts = stored.split("$");
+  if (parts.length !== 3) return false;
+  try {
+    const salt = fromBase64Url(parts[1]);
+    const expected = fromBase64Url(parts[2]);
+    const keyMaterial = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(String(secret || "")),
+      "PBKDF2",
+      false,
+      ["deriveBits"]
+    );
+    const derived = new Uint8Array(
+      await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+        keyMaterial,
+        256
+      )
+    );
+    if (derived.byteLength !== expected.byteLength) return false;
+    return crypto.subtle.timingSafeEqual(derived, expected);
+  } catch {
+    return false;
+  }
+}
+
+async function getSystemKv(db, key) {
+  const row = await db.prepare("SELECT value FROM system_kv WHERE key = ?").bind(key).first();
+  return row ? row.value : null;
+}
+
+async function setSystemKv(db, key, value) {
+  await db
+    .prepare(
+      `INSERT INTO system_kv (key, value, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+    )
+    .bind(key, value, new Date().toISOString())
+    .run();
+}
+
+export async function getOrCreateStudioSigningKey(env) {
+  let seed = env.STUDIO_SECRET || "";
+  if (!seed && env.STUDIO_DB) {
+    seed = await getSystemKv(env.STUDIO_DB, "studio_hmac_secret");
+    if (!seed) {
+      seed = toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+      await setSystemKv(env.STUDIO_DB, "studio_hmac_secret", seed);
+    }
+  }
+  if (!seed) return null;
+  const keyBytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`clean-studio:${seed}`));
+  return crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, [
+    "sign",
+    "verify",
+  ]);
+}
+
+export async function signStudioToken(env, payloadObj) {
+  const key = await getOrCreateStudioSigningKey(env);
+  if (!key) return null;
+  const bodyB64 = toBase64Url(new TextEncoder().encode(JSON.stringify(payloadObj)));
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(bodyB64));
+  return `${bodyB64}.${toBase64Url(sig)}`;
+}
+
+export async function verifyStudioToken(env, token) {
+  if (typeof token !== "string" || !token.includes(".")) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const key = await getOrCreateStudioSigningKey(env);
+  if (!key) return null;
+  try {
+    const expected = new Uint8Array(
+      await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(parts[0]))
+    );
+    const provided = fromBase64Url(parts[1]);
+    if (provided.byteLength !== expected.byteLength) return null;
+    if (!crypto.subtle.timingSafeEqual(provided, expected)) return null;
+    const obj = JSON.parse(new TextDecoder().decode(fromBase64Url(parts[0])));
+    if (typeof obj?.exp === "number" && Date.now() > obj.exp) return null;
+    return obj;
+  } catch {
+    return null;
+  }
+}
+
+// ============================================================================
+// Device Token Resolution & Cross-App Event Logging
+// ============================================================================
+
+export async function resolvePairedDevice(db, rawDeviceToken) {
+  if (!db || !rawDeviceToken || typeof rawDeviceToken !== "string") return null;
+  const tokenHash = await sha256Hex(rawDeviceToken.trim());
+  const row = await db
+    .prepare(
+      `SELECT d.id AS device_id, d.family_id, d.child_id, d.app, d.device_label, d.revoked,
+              c.name AS child_name, c.age_band, c.policy_json, c.notifications_json, c.paused,
+              f.family_name, f.alert_email, f.email AS parent_email
+       FROM device_links d
+       JOIN children c ON c.id = d.child_id
+       JOIN families f ON f.id = d.family_id
+       WHERE d.token_hash = ? AND d.revoked = 0`
+    )
+    .bind(tokenHash)
+    .first();
+  if (!row) return null;
+
+  let policy;
+  let notifications;
+  try {
+    policy = sanitizeChildPolicy(JSON.parse(row.policy_json), row.age_band);
+  } catch {
+    policy = defaultChildPolicy(row.age_band);
+  }
+  try {
+    notifications = sanitizeNotificationPrefs(JSON.parse(row.notifications_json));
+  } catch {
+    notifications = defaultNotificationPrefs();
+  }
+
+  return {
+    deviceId: row.device_id,
+    familyId: row.family_id,
+    familyName: row.family_name,
+    childId: row.child_id,
+    childName: row.child_name,
+    ageBand: row.age_band,
+    app: row.app,
+    deviceLabel: row.device_label,
+    paused: Boolean(row.paused),
+    policy,
+    notifications,
+    alertEmail: row.alert_email || row.parent_email || "",
+  };
+}
+
+export async function claimPairingCode(db, code, app, deviceLabel = "") {
+  const cleanCode = String(code || "").replace(/\D/g, "").slice(0, 6);
+  if (cleanCode.length !== 6) {
+    return { ok: false, status: 400, error: "Please enter a valid 6-digit pairing code." };
+  }
+  const now = Date.now();
+  const row = await db
+    .prepare(
+      `SELECT p.code, p.family_id, p.child_id, p.expires_at, p.used,
+              c.name AS child_name, c.age_band, c.policy_json, c.notifications_json, c.paused,
+              f.family_name
+       FROM pairing_codes p
+       JOIN children c ON c.id = p.child_id
+       JOIN families f ON f.id = p.family_id
+       WHERE p.code = ?`
+    )
+    .bind(cleanCode)
+    .first();
+
+  if (!row) {
+    return { ok: false, status: 404, error: "Pairing code not found. Generate a fresh code in Clean Studio." };
+  }
+  if (row.used) {
+    return { ok: false, status: 410, error: "That pairing code was already used. Generate a new one in Clean Studio." };
+  }
+  if (now > Number(row.expires_at)) {
+    return { ok: false, status: 410, error: "That pairing code expired. Generate a new one in Clean Studio." };
+  }
+
+  const rawToken = `csdev_${toBase64Url(crypto.getRandomValues(new Uint8Array(24)))}`;
+  const tokenHash = await sha256Hex(rawToken);
+  const deviceId = crypto.randomUUID();
+  const nowIso = new Date().toISOString();
+  const safeApp = ["ai", "music", "browser"].includes(app) ? app : "ai";
+  const safeLabel = String(deviceLabel || "").trim().slice(0, 60) || `${safeApp.toUpperCase()} Device`;
+
+  await db.batch([
+    db.prepare("UPDATE pairing_codes SET used = 1 WHERE code = ?").bind(cleanCode),
+    db
+      .prepare(
+        `INSERT INTO device_links (id, family_id, child_id, app, device_label, token_hash, revoked, created_at, last_seen_at)
+         VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)`
+      )
+      .bind(deviceId, row.family_id, row.child_id, safeApp, safeLabel, tokenHash, nowIso, nowIso),
+  ]);
+
+  let policy;
+  try {
+    policy = sanitizeChildPolicy(JSON.parse(row.policy_json), row.age_band);
+  } catch {
+    policy = defaultChildPolicy(row.age_band);
+  }
+
+  return {
+    ok: true,
+    deviceToken: rawToken,
+    deviceId,
+    familyName: row.family_name,
+    childId: row.child_id,
+    childName: row.child_name,
+    ageBand: row.age_band,
+    paused: Boolean(row.paused),
+    policy,
+  };
+}
+
+export async function unlinkDeviceWithPin(db, rawDeviceToken, pin) {
+  const paired = await resolvePairedDevice(db, rawDeviceToken);
+  if (!paired) {
+    return { ok: true, unlinked: true };
+  }
+  const fam = await db
+    .prepare("SELECT pin_hash FROM families WHERE id = ?")
+    .bind(paired.familyId)
+    .first();
+  if (!fam || !(await verifyHashedSecret(pin, fam.pin_hash))) {
+    return { ok: false, status: 401, error: "Incorrect Family Parent PIN." };
+  }
+  await db.prepare("UPDATE device_links SET revoked = 1 WHERE id = ?").bind(paired.deviceId).run();
+  return { ok: true, unlinked: true };
+}
+
+// ============================================================================
+// RFC 8291 (aes128gcm) + RFC 8292 (VAPID) Web Push Engine (Pure Web Crypto)
+// ============================================================================
+
+export async function getOrCreateVapidKeys(db) {
+  const existing = await getSystemKv(db, "vapid_keys_jwk");
+  if (existing) {
+    try {
+      return JSON.parse(existing);
+    } catch {}
+  }
+
+  const pair = await crypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" },
+    true,
+    ["sign", "verify"]
+  );
+  const privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+  const rawPub = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
+  const record = {
+    publicKey: toBase64Url(rawPub),
+    privateJwk,
+  };
+  await setSystemKv(db, "vapid_keys_jwk", JSON.stringify(record));
+  return record;
+}
+
+async function hmacSha256(keyBytes, dataBytes) {
+  const k = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, [
+    "sign",
+  ]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, dataBytes));
+}
+
+async function createVapidJwt(vapidKeys, audienceOrigin) {
+  const headerB64 = toBase64Url(new TextEncoder().encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const payloadB64 = toBase64Url(
+    new TextEncoder().encode(
+      JSON.stringify({
+        aud: audienceOrigin,
+        exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+        sub: "mailto:alerts@cleanstudio.app",
+      })
+    )
+  );
+  const unsigned = `${headerB64}.${payloadB64}`;
+  const signingKey = await crypto.subtle.importKey(
+    "jwk",
+    vapidKeys.privateJwk,
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"]
+  );
+  const sig = new Uint8Array(
+    await crypto.subtle.sign(
+      { name: "ECDSA", hash: "SHA-256" },
+      signingKey,
+      new TextEncoder().encode(unsigned)
+    )
+  );
+  return `${unsigned}.${toBase64Url(sig)}`;
+}
+
+async function encryptWebPushPayload(p256dhB64Url, authB64Url, payloadStr) {
+  const uaPubBytes = fromBase64Url(p256dhB64Url);
+  const authSecret = fromBase64Url(authB64Url);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+
+  const asKeys = await crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" },
+    true,
+    ["deriveBits"]
+  );
+  const asPubBytes = new Uint8Array(await crypto.subtle.exportKey("raw", asKeys.publicKey));
+  const uaPubKey = await crypto.subtle.importKey(
+    "raw",
+    uaPubBytes,
+    { name: "ECDH", namedCurve: "P-256" },
+    false,
+    []
+  );
+
+  const ecdhSecret = new Uint8Array(
+    await crypto.subtle.deriveBits({ name: "ECDH", public: uaPubKey }, asKeys.privateKey, 256)
+  );
+
+  const enc = new TextEncoder();
+  const prkKey = await hmacSha256(authSecret, ecdhSecret);
+  const keyInfo = concatBytes(enc.encode("WebPush: info\0"), uaPubBytes, asPubBytes, new Uint8Array([1]));
+  const ikm = await hmacSha256(prkKey, keyInfo);
+
+  const prk = await hmacSha256(salt, ikm);
+  const cek = (
+    await hmacSha256(prk, concatBytes(enc.encode("Content-Encoding: aes128gcm\0"), new Uint8Array([1])))
+  ).slice(0, 16);
+  const nonce = (
+    await hmacSha256(prk, concatBytes(enc.encode("Content-Encoding: nonce\0"), new Uint8Array([1])))
+  ).slice(0, 12);
+
+  const plaintext = concatBytes(enc.encode(payloadStr), new Uint8Array([2]));
+  const aesKey = await crypto.subtle.importKey("raw", cek, { name: "AES-GCM" }, false, ["encrypt"]);
+  const ciphertext = new Uint8Array(
+    await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aesKey, plaintext)
+  );
+
+  // Header: salt(16) + rs(4, 4096) + idlen(1, 65) + keyid(65)
+  const rsBytes = new Uint8Array([0, 0, 16, 0]); // 4096 big-endian
+  const idLen = new Uint8Array([asPubBytes.byteLength]);
+  return concatBytes(salt, rsBytes, idLen, asPubBytes, ciphertext);
+}
+
+export async function sendWebPushToFamily(db, familyId, notificationObj) {
+  if (!db || !familyId) return { sent: 0 };
+  const subsRes = await db
+    .prepare("SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE family_id = ?")
+    .bind(familyId)
+    .all();
+  const subs = Array.isArray(subsRes?.results) ? subsRes.results : [];
+  if (subs.length === 0) return { sent: 0 };
+
+  const vapid = await getOrCreateVapidKeys(db);
+  const payloadStr = JSON.stringify(notificationObj);
+  let sent = 0;
+
+  await Promise.all(
+    subs.map(async (sub) => {
+      try {
+        const endpointOrigin = new URL(sub.endpoint).origin;
+        const jwt = await createVapidJwt(vapid, endpointOrigin);
+        const body = await encryptWebPushPayload(sub.p256dh, sub.auth, payloadStr);
+        const res = await fetch(sub.endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Encoding": "aes128gcm",
+            "Content-Type": "application/octet-stream",
+            TTL: "86400",
+            Urgency: "high",
+            Authorization: `vapid t=${jwt}, k=${vapid.publicKey}`,
+          },
+          body,
+        });
+        if (res.status === 404 || res.status === 410) {
+          await db.prepare("DELETE FROM push_subscriptions WHERE id = ?").bind(sub.id).run();
+        } else if (res.ok || res.status === 201) {
+          sent += 1;
+        }
+      } catch (err) {
+        console.error(
+          JSON.stringify({
+            event: "web_push_failed",
+            error: err instanceof Error ? err.message : String(err),
+          })
+        );
+      }
+    })
+  );
+  return { sent };
+}
+
+export async function sendOptionalAlertEmail(env, toEmail, subject, bodyText) {
+  if (!env?.RESEND_API_KEY || !toEmail) return false;
+  const from = env.ALERT_FROM_EMAIL || "Clean Studio Alerts <onboarding@resend.dev>";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [toEmail],
+        subject,
+        text: bodyText,
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export function shouldNotifyInstant(notifications, severity) {
+  if (!notifications) return false;
+  if (severity === "block_high") return notifications.highSeverityBlock === "instant";
+  if (severity === "block") return notifications.standardBlock === "instant";
+  if (severity === "questionable") return notifications.questionable === "instant";
+  if (severity === "limit_warning") return notifications.dailyLimitWarning === "instant";
+  return false;
+}
+
+export async function recordStudioActivityAndNotify(env, paired, event) {
+  const db = env?.STUDIO_DB;
+  if (!db || !paired) return null;
+
+  const id = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  const severity = ["block_high", "block", "questionable", "limit_warning", "normal"].includes(
+    event.severity
+  )
+    ? event.severity
+    : "normal";
+  const app = ["ai", "music", "browser"].includes(event.app) ? event.app : paired.app || "ai";
+
+  await db
+    .prepare(
+      `INSERT INTO activity_events
+       (id, family_id, child_id, device_id, app, severity, category, summary, detail, meta_json, reviewed, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`
+    )
+    .bind(
+      id,
+      paired.familyId,
+      paired.childId,
+      paired.deviceId || "",
+      app,
+      severity,
+      String(event.category || "").slice(0, 60),
+      String(event.summary || "").slice(0, 240),
+      String(event.detail || "").slice(0, 1200),
+      JSON.stringify(event.meta || {}).slice(0, 1000),
+      createdAt
+    )
+    .run();
+
+  if (shouldNotifyInstant(paired.notifications, severity)) {
+    const appLabel = app === "ai" ? "Clean AI" : app === "music" ? "Clean Music" : "Clean Browser";
+    const sevLabel =
+      severity === "block_high"
+        ? "Urgent Block"
+        : severity === "block"
+          ? "Blocked"
+          : severity === "questionable"
+            ? "Questionable Content"
+            : "Notice";
+    const title = `${sevLabel} · ${paired.childName} (${appLabel})`;
+    const body = String(event.summary || "Tap to review in Clean Studio Parent Portal.").slice(0, 180);
+
+    if (paired.notifications.pushEnabled) {
+      await sendWebPushToFamily(db, paired.familyId, {
+        title,
+        body,
+        tag: `clean-studio-${severity}-${paired.childId}`,
+        url: "/?portal=alerts",
+        eventId: id,
+      });
+    }
+    if (paired.notifications.emailEnabled && paired.alertEmail) {
+      await sendOptionalAlertEmail(
+        env,
+        paired.alertEmail,
+        title,
+        `${title}\n\n${event.summary || ""}\n\nDetails:\n${event.detail || "(none)"}\n\nReview in Clean Studio: https://clean-suite.tvstandselect.workers.dev/?portal=alerts`
+      );
+    }
+  }
+
+  return id;
+}

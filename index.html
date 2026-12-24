@@ -1830,6 +1830,26 @@
         </div>
       </div>
 
+      <div class="drawer-section" id="studioFamilySection">
+        <h3>Clean Studio Family Link</h3>
+        <div id="cbFamilyPairBox">
+          <div class="meta-line" style="margin-top:0;">Link this browser to a child profile for remote site rules, quiet hours &amp; parent alerts.</div>
+          <input type="text" id="cbPairCodeInput" class="drawer-input" inputmode="numeric" maxlength="6" placeholder="6-digit pairing code" autocomplete="off" />
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="choice-btn active" id="cbPairSubmitBtn">Link Device</button>
+          </div>
+          <div id="cbPairMsg" class="meta-line" style="margin-top:6px;margin-bottom:0;color:var(--danger);display:none;"></div>
+        </div>
+        <div id="cbFamilyLinkedBox" style="display:none;">
+          <div id="cbLinkedBadge" class="meta-line" style="margin-top:0;font-weight:700;color:var(--success);"></div>
+          <input type="password" id="cbUnlinkPinInput" class="drawer-input" inputmode="numeric" maxlength="24" placeholder="Family Parent PIN to unlink" autocomplete="off" />
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="choice-btn" id="cbUnlinkSubmitBtn">Unlink Device</button>
+          </div>
+          <div id="cbUnlinkMsg" class="meta-line" style="margin-top:6px;margin-bottom:0;color:var(--danger);display:none;"></div>
+        </div>
+      </div>
+
       <div class="drawer-section">
         <h3>Clean Studio Apps</h3>
         <div class="cb-suite-links">
@@ -2408,8 +2428,69 @@
         }
       }
 
+      const STUDIO_DEVICE_KEY = "clean_studio_device_token_v1";
+      let studioFamilyState = { paired: false, childName: "", familyName: "", paused: false, policy: null };
+
+      function getStoredStudioDevice() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STUDIO_DEVICE_KEY) || "null");
+          if (raw && typeof raw.token === "string" && raw.token) return raw;
+        } catch (e) {}
+        return null;
+      }
+
+      function saveStoredStudioDevice(data) {
+        try {
+          if (!data) localStorage.removeItem(STUDIO_DEVICE_KEY);
+          else localStorage.setItem(STUDIO_DEVICE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      function isStudioQuietHoursNow() {
+        const p = studioFamilyState.policy;
+        if (!studioFamilyState.paired || !p || !p.quietHoursEnabled) return false;
+        const now = new Date();
+        const mins = now.getHours() * 60 + now.getMinutes();
+        const toMin = (hhmm) => {
+          const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+          return h * 60 + m;
+        };
+        const start = toMin(p.quietStart);
+        const end = toMin(p.quietEnd);
+        if (start === end) return false;
+        return start < end ? mins >= start && mins < end : mins >= start || mins < end;
+      }
+
+      function studioHostMatches(hostname, list) {
+        if (!Array.isArray(list) || !list.length) return false;
+        const host = String(hostname || "").toLowerCase().trim().replace(/^www\./, "");
+        if (!host) return false;
+        return list.some(raw => {
+          const d = String(raw || "").toLowerCase().trim().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
+          return d && (host === d || host.endsWith("." + d));
+        });
+      }
+
+      function reportStudioBrowserEvent(evt) {
+        const dev = getStoredStudioDevice();
+        if (!dev || !dev.token) return;
+        fetch(`${CLEANBROWSE_API_BASE}/api/studio/event`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Studio-Device-Token": dev.token
+          },
+          body: JSON.stringify(evt)
+        }).catch(() => {});
+      }
+
+      const QUESTIONABLE_SEARCH_RX = /\b(tiktok|instagram|snapchat|discord|omegle|reddit|twitch|vaping|alcohol|beer|drugs|weed|smoking|suicide|depressed|depression|self[\s-]?harm|bullied|bullying|nobody\s+likes\s+me|hate\s+myself|run\s+away|dating\s+app|tinder|kissing|sexy|puberty)\b/i;
+
       function buildStrictRegex() {
-        const customEscaped = (state.customBlockedWords || [])
+        const remoteWords = (studioFamilyState.paired && studioFamilyState.policy && Array.isArray(studioFamilyState.policy.customBlockedWords))
+          ? studioFamilyState.policy.customBlockedWords
+          : [];
+        const customEscaped = [...(state.customBlockedWords || []), ...remoteWords]
           .map(w => String(w || "").trim().toLowerCase())
           .filter(Boolean)
           .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -2799,7 +2880,9 @@
         if (!targetUrl || !/^https?:/i.test(targetUrl)) return null;
         try {
           const endpoint = `${CLEANBROWSE_API_BASE}/api/fetch?url=${encodeURIComponent(targetUrl)}`;
-          const res = await fetchWithTimeout(endpoint, 11000);
+          const dev = getStoredStudioDevice();
+          const headers = dev && dev.token ? { "X-Studio-Device-Token": dev.token } : undefined;
+          const res = await fetchWithTimeout(endpoint, 11000, headers);
           let data = null;
           try { data = await res.json(); } catch (e) {}
           if (res.status === 451 || (data && data.blocked)) {
@@ -3717,11 +3800,13 @@
       }
 
       /* ---------------- HTTPS-Safe External Fetchers & Markdown Renderer ---------------- */
-      async function fetchWithTimeout(url, ms) {
+      async function fetchWithTimeout(url, ms, extraHeaders) {
         const controller = new AbortController();
         const id = setTimeout(() => controller.abort(), ms || 9000);
         try {
-          const res = await fetch(url, { signal: controller.signal });
+          const opts = { signal: controller.signal };
+          if (extraHeaders) opts.headers = extraHeaders;
+          const res = await fetch(url, opts);
           clearTimeout(id);
           return res;
         } catch (err) {
@@ -5272,26 +5357,116 @@
 
         try {
           let renderedHtml = "";
-          if (normalized.startsWith("ddg://")) {
-            renderedHtml = await fetchDuckDuckGoSearch(normalized.slice(6));
+          const familyPolicy = studioFamilyState.paired ? studioFamilyState.policy : null;
+          const familyBrowser = familyPolicy && familyPolicy.browser ? familyPolicy.browser : null;
+          const familyPausedOrOff = studioFamilyState.paired && (studioFamilyState.paused || (familyBrowser && familyBrowser.enabled === false));
+          const familyQuiet = isStudioQuietHoursNow();
+
+          if (!isPure && (familyPausedOrOff || familyQuiet)) {
+            const msg = studioFamilyState.paused
+              ? "Your parent paused Clean Studio apps for now. Check in with them when you're ready!"
+              : familyQuiet
+                ? `Clean Browser is resting for Quiet Hours (${familyPolicy.quietStart} to ${familyPolicy.quietEnd}).`
+                : "Clean Browser is currently turned off for your profile in Clean Studio Parent Portal.";
+            setTabTitle("Paused by Parent");
+            renderedHtml = `
+              <div class="card">
+                <h2 style="margin-top:0;color:var(--warn);">Clean Browser Is Paused</h2>
+                <p>${escapeHtml(msg)}</p>
+                <div style="margin-top:12px;">
+                  <button type="button" class="choice-btn" data-nav="pure://home">Return Home</button>
+                </div>
+              </div>`;
+          } else if (normalized.startsWith("ddg://")) {
+            const query = normalized.slice(6);
+            if (CLIENT_EXPLICIT_QUERY_RX.test(query)) {
+              reportStudioBrowserEvent({
+                severity: "block_high",
+                category: "explicit_search",
+                summary: `Blocked explicit search: "${query.slice(0, 110)}"`,
+                detail: `Search query: ${query}`,
+              });
+            } else if (QUESTIONABLE_SEARCH_RX.test(query)) {
+              reportStudioBrowserEvent({
+                severity: "questionable",
+                category: "questionable_search",
+                summary: `Questionable search: "${query.slice(0, 110)}"`,
+                detail: `Search query: ${query}`,
+              });
+            }
+            renderedHtml = await fetchDuckDuckGoSearch(query);
           } else if (isPure) {
             renderedHtml = renderBuiltInPage(normalized.toLowerCase());
           } else {
-            // Layer 1 instant URL check before ANY external fetch (Wikipedia, Reddit, RSS, or arbitrary site)
-            const instantUrlBlock = checkUrlAdultClient(normalized);
-            if (instantUrlBlock.blocked) {
-              renderedHtml = renderBlockedSitePage(normalized, instantUrlBlock);
-            } else if (/wikipedia\.org/i.test(normalized)) {
-              renderedHtml = await fetchWikipediaArticle(normalized);
+            // Check Clean Studio Family domain rules first (before any external request)
+            const navUrlObj = new URL(normalized);
+            const navHost = (navUrlObj.hostname || "").toLowerCase().replace(/^www\./, "");
+            if (familyBrowser && studioHostMatches(navHost, familyBrowser.blockedDomains)) {
+              reportStudioBrowserEvent({
+                severity: "block",
+                category: "blocked_domain",
+                summary: `Blocked site attempt: ${navHost}`,
+                detail: `URL: ${normalized}\nBlocked by parent domain blocklist.`,
+                meta: { domain: navHost }
+              });
+              renderedHtml = renderBlockedSitePage(normalized, {
+                blocked: true,
+                category: "blocked-domain",
+                reason: `Blocked by your parent in Clean Studio (${navHost}).`
+              });
+            } else if (familyBrowser && familyBrowser.allowlistMode && !studioHostMatches(navHost, familyBrowser.allowedDomains)) {
+              reportStudioBrowserEvent({
+                severity: "block",
+                category: "allowlist_blocked",
+                summary: `Site outside Approved Sites list: ${navHost}`,
+                detail: `URL: ${normalized}\nApproved Sites Only mode is active.`,
+                meta: { domain: navHost }
+              });
+              renderedHtml = renderBlockedSitePage(normalized, {
+                blocked: true,
+                category: "allowlist-only",
+                reason: `${navHost} is not on your parent's Approved Sites list in Clean Studio.`
+              });
             } else {
-              const urlObj = new URL(normalized);
-              const cleanPath = (urlObj.pathname || "/").replace(/\/+$/, "") || "/";
-              const isShallowSectionRoot = cleanPath === "/" || /^\/(news|us|uk|world|home)$/i.test(cleanPath);
-              if (isShallowSectionRoot || resolveSiteRssTarget(normalized)) {
-                renderedHtml = await fetchSiteViaRss(normalized);
+              // Layer 1 instant URL check before ANY external fetch (Wikipedia, Reddit, RSS, or arbitrary site)
+              const instantUrlBlock = checkUrlAdultClient(normalized);
+              if (instantUrlBlock.blocked) {
+                reportStudioBrowserEvent({
+                  severity: "block_high",
+                  category: instantUrlBlock.category || "explicit_url",
+                  summary: `Blocked explicit site: ${navHost}`,
+                  detail: `URL: ${normalized}\nReason: ${instantUrlBlock.reason}`,
+                  meta: { domain: navHost }
+                });
+                renderedHtml = renderBlockedSitePage(normalized, instantUrlBlock);
+              } else if (/wikipedia\.org/i.test(normalized)) {
+                renderedHtml = await fetchWikipediaArticle(normalized);
               } else {
-                renderedHtml = await fetchArticleSummary(normalized);
+                const cleanPath = (navUrlObj.pathname || "/").replace(/\/+$/, "") || "/";
+                const isShallowSectionRoot = cleanPath === "/" || /^\/(news|us|uk|world|home)$/i.test(cleanPath);
+                if (isShallowSectionRoot || resolveSiteRssTarget(normalized)) {
+                  renderedHtml = await fetchSiteViaRss(normalized);
+                } else {
+                  renderedHtml = await fetchArticleSummary(normalized);
+                }
               }
+            }
+          }
+
+          // Report questionable content alert when an allowed page triggers heavy profanity/custom-word redactions
+          if (!isPure && !normalized.startsWith("ddg://") && studioFamilyState.paired && familyBrowser) {
+            const thresh = Number(familyBrowser.flagRedactionThreshold || 5);
+            if (tab.stats && tab.stats.words >= thresh) {
+              try {
+                const h = new URL(normalized).hostname.toLowerCase().replace(/^www\./, "");
+                reportStudioBrowserEvent({
+                  severity: "questionable",
+                  category: "high_redactions",
+                  summary: `Flagged page on ${h} (${tab.stats.words} filtered words)`,
+                  detail: `URL: ${normalized}\nFiltered terms sample: ${(tab.stats.wordItems || []).slice(0, 12).join(", ")}`,
+                  meta: { domain: h, count: tab.stats.words }
+                });
+              } catch (e) {}
             }
           }
 
@@ -6149,6 +6324,143 @@
           renderBookmarkManager();
         }
       });
+
+      /* ---------------- Clean Studio Family Sync & Pairing UI ---------------- */
+      const cbFamilyPairBox = document.getElementById("cbFamilyPairBox");
+      const cbFamilyLinkedBox = document.getElementById("cbFamilyLinkedBox");
+      const cbPairCodeInput = document.getElementById("cbPairCodeInput");
+      const cbPairSubmitBtn = document.getElementById("cbPairSubmitBtn");
+      const cbPairMsg = document.getElementById("cbPairMsg");
+      const cbLinkedBadge = document.getElementById("cbLinkedBadge");
+      const cbUnlinkPinInput = document.getElementById("cbUnlinkPinInput");
+      const cbUnlinkSubmitBtn = document.getElementById("cbUnlinkSubmitBtn");
+      const cbUnlinkMsg = document.getElementById("cbUnlinkMsg");
+
+      function renderStudioFamilyUI() {
+        const dev = getStoredStudioDevice();
+        if (dev && dev.token) {
+          if (cbFamilyPairBox) cbFamilyPairBox.style.display = "none";
+          if (cbFamilyLinkedBox) cbFamilyLinkedBox.style.display = "block";
+          if (cbLinkedBadge) {
+            const cName = studioFamilyState.childName || dev.childName || "Child Profile";
+            const fName = studioFamilyState.familyName || dev.familyName || "Clean Studio";
+            const statusSuffix = studioFamilyState.paused ? " · PAUSED" : "";
+            cbLinkedBadge.textContent = `Linked: ${cName} (${fName})${statusSuffix}`;
+          }
+        } else {
+          if (cbFamilyLinkedBox) cbFamilyLinkedBox.style.display = "none";
+          if (cbFamilyPairBox) cbFamilyPairBox.style.display = "block";
+        }
+      }
+
+      async function syncStudioFamilyPolicy() {
+        const dev = getStoredStudioDevice();
+        if (!dev || !dev.token) {
+          studioFamilyState = { paired: false, childName: "", familyName: "", paused: false, policy: null };
+          activeStrictRegex = buildStrictRegex();
+          renderStudioFamilyUI();
+          return;
+        }
+        try {
+          const res = await fetch(`${CLEANBROWSE_API_BASE}/api/studio/policy`, {
+            headers: { "X-Studio-Device-Token": dev.token },
+            cache: "no-store"
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.revoked) {
+              saveStoredStudioDevice(null);
+              studioFamilyState = { paired: false, childName: "", familyName: "", paused: false, policy: null };
+              showToast("Device unlinked from Clean Studio by parent.");
+            } else if (data.paired) {
+              studioFamilyState = {
+                paired: true,
+                childName: data.childName || dev.childName || "",
+                familyName: data.familyName || dev.familyName || "",
+                paused: Boolean(data.paused),
+                policy: data.policy || null
+              };
+              saveStoredStudioDevice({ ...dev, childName: studioFamilyState.childName, familyName: studioFamilyState.familyName });
+            }
+          }
+        } catch (e) {}
+        activeStrictRegex = buildStrictRegex();
+        renderStudioFamilyUI();
+      }
+
+      async function claimStudioBrowserCode(code) {
+        const res = await fetch(`${CLEANBROWSE_API_BASE}/api/studio/pair`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, deviceLabel: "Clean Browser" })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.paired) throw new Error(data.error || "Could not pair device.");
+        saveStoredStudioDevice({ token: data.deviceToken, childName: data.childName, familyName: data.familyName });
+        studioFamilyState = { paired: true, childName: data.childName, familyName: data.familyName, paused: Boolean(data.paused), policy: data.policy };
+        activeStrictRegex = buildStrictRegex();
+        renderStudioFamilyUI();
+        showToast(`Linked to ${data.childName}'s Clean Studio profile!`);
+      }
+
+      if (cbPairSubmitBtn) {
+        cbPairSubmitBtn.addEventListener("click", async () => {
+          if (cbPairMsg) cbPairMsg.style.display = "none";
+          try {
+            await claimStudioBrowserCode((cbPairCodeInput?.value || "").trim());
+            if (cbPairCodeInput) cbPairCodeInput.value = "";
+          } catch (err) {
+            if (cbPairMsg) {
+              cbPairMsg.textContent = err.message;
+              cbPairMsg.style.display = "block";
+            }
+          }
+        });
+      }
+
+      if (cbUnlinkSubmitBtn) {
+        cbUnlinkSubmitBtn.addEventListener("click", async () => {
+          if (cbUnlinkMsg) cbUnlinkMsg.style.display = "none";
+          const dev = getStoredStudioDevice();
+          try {
+            const res = await fetch(`${CLEANBROWSE_API_BASE}/api/studio/unlink`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ deviceToken: dev?.token || "", pin: (cbUnlinkPinInput?.value || "").trim() })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Incorrect Family PIN.");
+            saveStoredStudioDevice(null);
+            studioFamilyState = { paired: false, childName: "", familyName: "", paused: false, policy: null };
+            activeStrictRegex = buildStrictRegex();
+            if (cbUnlinkPinInput) cbUnlinkPinInput.value = "";
+            renderStudioFamilyUI();
+            showToast("Device unlinked from Clean Studio.");
+          } catch (err) {
+            if (cbUnlinkMsg) {
+              cbUnlinkMsg.textContent = err.message;
+              cbUnlinkMsg.style.display = "block";
+            }
+          }
+        });
+      }
+
+      // Auto-pair if opened with ?pair=123456 from Clean Studio Parent Portal
+      (function checkAutoPairParam() {
+        const pairCode = new URLSearchParams(window.location.search).get("pair");
+        if (pairCode && /^\d{6}$/.test(pairCode)) {
+          try {
+            const u = new URL(window.location.href);
+            u.searchParams.delete("pair");
+            window.history.replaceState({}, "", u.toString());
+          } catch (e) {}
+          claimStudioBrowserCode(pairCode).catch(err => showToast(err.message));
+        }
+      })();
+
+      renderStudioFamilyUI();
+      syncStudioFamilyPolicy();
+      setInterval(syncStudioFamilyPolicy, 60000);
 
       /* ---------------- Boot: restore saved appearance, bookmarks, and persisted tabs ---------------- */
       applyAppearance();
