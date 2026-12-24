@@ -12,6 +12,7 @@ import {
   claimPairingCode,
   recordStudioActivityAndNotify,
   resolvePairedDevice,
+  submitStudioBugReport,
   unlinkDeviceWithPin,
 } from "./studio-lib.js";
 
@@ -800,6 +801,15 @@ export default {
         });
       }
 
+      if (url.pathname === "/api/bug-report" && request.method === "POST") {
+        try {
+          const body = await readBoundedJson(request, 16384);
+          const result = await submitStudioBugReport(request, env, body, "browser");
+          return jsonResponse(result, result.ok ? 201 : result.status || 400, "no-store", request);
+        } catch {
+          return jsonResponse({ ok: false, error: "Invalid bug report payload" }, 400, "no-store", request);
+        }
+      }
       if (url.pathname === "/api/studio/pair" && request.method === "POST") {
         return await handleStudioPair(request, env);
       }

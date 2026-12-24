@@ -760,3 +760,111 @@ export async function recordStudioActivityAndNotify(env, paired, event) {
 
   return id;
 }
+
+// ============================================================================
+// Privacy-Safe In-App Bug Reporting (Zero PII, IP-Hash Rate Limited)
+// ============================================================================
+
+const VALID_BUG_APPS = new Set(["studio", "ai", "music", "browser", "tv"]);
+const VALID_BUG_CATEGORIES = new Set(["bug", "install", "filter", "ui", "other"]);
+
+function scrubDiagnosticString(raw) {
+  return String(raw || "")
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[email]")
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [redacted]")
+    .replace(/csdev_[A-Za-z0-9_-]+/g, "[token]")
+    .replace(/\?[^\s)]+/g, "") // strip query params
+    .trim()
+    .slice(0, 260);
+}
+
+export async function submitStudioBugReport(request, env, body, defaultApp = "studio", extra = {}) {
+  const db = env?.STUDIO_DB;
+  if (!db) {
+    return { ok: false, status: 503, error: "Bug report storage is not connected." };
+  }
+
+  const input = body && typeof body === "object" ? body : {};
+  const app = VALID_BUG_APPS.has(input.app) ? input.app : (VALID_BUG_APPS.has(defaultApp) ? defaultApp : "studio");
+  const category = VALID_BUG_CATEGORIES.has(input.category) ? input.category : "bug";
+  const summary = String(input.summary || "").trim().replace(/\s+/g, " ").slice(0, 240);
+  const steps = String(input.steps || "").trim().slice(0, 1500);
+  const expected = String(input.expected || "").trim().slice(0, 600);
+
+  if (summary.length < 5) {
+    return { ok: false, status: 400, error: "Please write a brief summary of the issue (at least 5 characters)." };
+  }
+
+  // Rate limit: max 5 reports per hour per hashed client IP
+  const rawIp =
+    request?.headers?.get("CF-Connecting-IP") ||
+    request?.headers?.get("X-Forwarded-For") ||
+    "unknown";
+  const ipHash = await sha256Hex(`bug-rl:${rawIp.split(",")[0].trim()}`);
+  const oneHourAgoIso = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const recentRow = await db
+    .prepare("SELECT COUNT(*) AS cnt FROM bug_reports WHERE ip_hash = ? AND created_at >= ?")
+    .bind(ipHash, oneHourAgoIso)
+    .first();
+  if (Number(recentRow?.cnt || 0) >= 5) {
+    return { ok: false, status: 429, error: "Too many reports submitted recently. Please try again in an hour." };
+  }
+
+  const rawDiags = Array.isArray(input.diagnostics) ? input.diagnostics.slice(-25) : [];
+  const safeDiags = rawDiags
+    .filter((d) => d && typeof d === "object")
+    .map((d) => ({
+      t: String(d.t || "").slice(0, 30),
+      kind: String(d.kind || "err").slice(0, 20),
+      msg: scrubDiagnosticString(d.msg || ""),
+    }))
+    .filter((d) => d.msg);
+
+  const id = crypto.randomUUID();
+  const nowIso = new Date().toISOString();
+  const appVersion = String(input.appVersion || "").trim().slice(0, 40);
+  const pagePath = String(input.pagePath || "").split("?")[0].trim().slice(0, 120);
+  const displayMode = input.displayMode === "standalone" ? "standalone" : "browser";
+  const userAgent = String(input.userAgent || request?.headers?.get("User-Agent") || "").slice(0, 260);
+  const viewport = String(input.viewport || "").trim().slice(0, 30);
+  const online = input.online === false ? 0 : 1;
+  const reporterRole = extra.reporterRole === "parent" ? "parent" : "user";
+  const familyId = String(extra.familyId || "").slice(0, 64);
+
+  await db
+    .prepare(
+      `INSERT INTO bug_reports (
+        id, app, status, category, summary, steps, expected,
+        app_version, page_path, display_mode, user_agent, viewport, online,
+        diagnostics_json, reporter_role, family_id, ip_hash, resolution_note, created_at, updated_at
+      ) VALUES (?, ?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?)`
+    )
+    .bind(
+      id,
+      app,
+      category,
+      summary,
+      steps,
+      expected,
+      appVersion,
+      pagePath,
+      displayMode,
+      userAgent,
+      viewport,
+      online,
+      JSON.stringify(safeDiags).slice(0, 6000),
+      reporterRole,
+      familyId,
+      ipHash,
+      nowIso,
+      nowIso
+    )
+    .run();
+
+  return {
+    ok: true,
+    reportId: id,
+    shortId: id.slice(0, 8),
+    createdAt: nowIso,
+  };
+}
