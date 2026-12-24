@@ -72,6 +72,13 @@ export function defaultNotificationPrefs() {
   };
 }
 
+export function defaultMemberNotificationPrefs() {
+  return {
+    ...defaultNotificationPrefs(),
+    useChildRules: true,
+  };
+}
+
 function cleanStringList(arr, maxItems = 100, maxLen = 60, lower = false) {
   if (!Array.isArray(arr)) return [];
   const out = [];
@@ -153,15 +160,15 @@ export function sanitizeChildPolicy(raw, ageBand = "under_10") {
   };
 }
 
-export function sanitizeNotificationPrefs(raw) {
-  const base = defaultNotificationPrefs();
+export function sanitizeNotificationPrefs(raw, includeMemberFlag = false) {
+  const base = includeMemberFlag ? defaultMemberNotificationPrefs() : defaultNotificationPrefs();
   const input = raw && typeof raw === "object" ? raw : {};
   const validMode = (v, allowDigest = true) => {
     if (v === "instant" || v === "off") return v;
     if (allowDigest && v === "digest") return v;
     return null;
   };
-  return {
+  const out = {
     highSeverityBlock: validMode(input.highSeverityBlock, true) || base.highSeverityBlock,
     standardBlock: validMode(input.standardBlock, true) || base.standardBlock,
     questionable: validMode(input.questionable, true) || base.questionable,
@@ -169,6 +176,10 @@ export function sanitizeNotificationPrefs(raw) {
     pushEnabled: input.pushEnabled !== false,
     emailEnabled: Boolean(input.emailEnabled),
   };
+  if (includeMemberFlag) {
+    out.useChildRules = input.useChildRules !== false;
+  }
+  return out;
 }
 
 // ============================================================================
@@ -559,12 +570,20 @@ async function encryptWebPushPayload(p256dhB64Url, authB64Url, payloadStr) {
   return concatBytes(salt, rsBytes, idLen, asPubBytes, ciphertext);
 }
 
-export async function sendWebPushToFamily(db, familyId, notificationObj) {
+export async function sendWebPushToFamily(db, familyId, notificationObj, memberId = null) {
   if (!db || !familyId) return { sent: 0 };
-  const subsRes = await db
-    .prepare("SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE family_id = ?")
-    .bind(familyId)
-    .all();
+  let subsRes;
+  if (memberId !== null && memberId !== undefined) {
+    subsRes = await db
+      .prepare("SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE family_id = ? AND COALESCE(member_id, '') = ?")
+      .bind(familyId, String(memberId))
+      .all();
+  } else {
+    subsRes = await db
+      .prepare("SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE family_id = ?")
+      .bind(familyId)
+      .all();
+  }
   const subs = Array.isArray(subsRes?.results) ? subsRes.results : [];
   if (subs.length === 0) return { sent: 0 };
 
@@ -673,35 +692,69 @@ export async function recordStudioActivityAndNotify(env, paired, event) {
     )
     .run();
 
-  if (shouldNotifyInstant(paired.notifications, severity)) {
-    const appLabel = app === "ai" ? "Clean AI" : app === "music" ? "Clean Music" : "Clean Browser";
-    const sevLabel =
-      severity === "block_high"
-        ? "Urgent Block"
-        : severity === "block"
-          ? "Blocked"
-          : severity === "questionable"
-            ? "Questionable Content"
-            : "Notice";
-    const title = `${sevLabel} · ${paired.childName} (${appLabel})`;
-    const body = String(event.summary || "Tap to review in Clean Studio Parent Portal.").slice(0, 180);
+  const appLabel = app === "ai" ? "Clean AI" : app === "music" ? "Clean Music" : "Clean Browser";
+  const sevLabel =
+    severity === "block_high"
+      ? "Urgent Block"
+      : severity === "block"
+        ? "Blocked"
+        : severity === "questionable"
+          ? "Questionable Content"
+          : "Notice";
+  const title = `${sevLabel} · ${paired.childName} (${appLabel})`;
+  const body = String(event.summary || "Tap to review in Clean Studio Parent Portal.").slice(0, 180);
+  const pushPayload = {
+    title,
+    body,
+    tag: `clean-studio-${severity}-${paired.childId}`,
+    url: "/?portal=alerts",
+    eventId: id,
+  };
+  const emailBody = `${title}\n\n${event.summary || ""}\n\nDetails:\n${event.detail || "(none)"}\n\nReview in Clean Studio: https://clean-suite.tvstandselect.workers.dev/?portal=alerts`;
 
+  // Check for separate co-parent accounts in family_members so each parent gets alerts per their own preferences
+  let members = [];
+  try {
+    const mRes = await db
+      .prepare("SELECT id, email, alert_email, notifications_json FROM family_members WHERE family_id = ?")
+      .bind(paired.familyId)
+      .all();
+    members = Array.isArray(mRes?.results) ? mRes.results : [];
+  } catch {
+    members = [];
+  }
+
+  if (members.length > 0) {
+    await Promise.all(
+      members.map(async (m) => {
+        let mPrefs;
+        try {
+          mPrefs = sanitizeNotificationPrefs(JSON.parse(m.notifications_json), true);
+        } catch {
+          mPrefs = defaultMemberNotificationPrefs();
+        }
+        const effective = mPrefs.useChildRules !== false ? paired.notifications : mPrefs;
+        if (!shouldNotifyInstant(effective, severity)) return;
+
+        if (effective.pushEnabled) {
+          await sendWebPushToFamily(db, paired.familyId, pushPayload, m.id);
+        }
+        const targetEmail = m.alert_email || m.email || "";
+        if (effective.emailEnabled && targetEmail) {
+          await sendOptionalAlertEmail(env, targetEmail, title, emailBody);
+        }
+      })
+    );
+    // Also deliver to any legacy push subscriptions not yet tied to a member_id
+    if (shouldNotifyInstant(paired.notifications, severity) && paired.notifications.pushEnabled) {
+      await sendWebPushToFamily(db, paired.familyId, pushPayload, "");
+    }
+  } else if (shouldNotifyInstant(paired.notifications, severity)) {
     if (paired.notifications.pushEnabled) {
-      await sendWebPushToFamily(db, paired.familyId, {
-        title,
-        body,
-        tag: `clean-studio-${severity}-${paired.childId}`,
-        url: "/?portal=alerts",
-        eventId: id,
-      });
+      await sendWebPushToFamily(db, paired.familyId, pushPayload);
     }
     if (paired.notifications.emailEnabled && paired.alertEmail) {
-      await sendOptionalAlertEmail(
-        env,
-        paired.alertEmail,
-        title,
-        `${title}\n\n${event.summary || ""}\n\nDetails:\n${event.detail || "(none)"}\n\nReview in Clean Studio: https://clean-suite.tvstandselect.workers.dev/?portal=alerts`
-      );
+      await sendOptionalAlertEmail(env, paired.alertEmail, title, emailBody);
     }
   }
 
