@@ -1,8 +1,12 @@
 // Cache identifier and static app shell assets for offline Clean Browser startup
-const CACHE_NAME = "clean-browse-shell-v23";
+const CACHE_NAME = "clean-browse-shell-v24";
 const APP_SHELL_URLS = [
   "./",
   "./index.html",
+  "./install.html",
+  "./install.css",
+  "./install-hook.js",
+  "./install-page.js",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
