@@ -16,6 +16,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./bug-report.css" />
   <link rel="stylesheet" href="./parent-allowlist.css" />
+  <script src="./studio-sync.js" data-sync-app="browser"></script>
   <script>
     window.__cleanInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", function (e) {
@@ -1835,7 +1836,7 @@
       <div class="drawer-section" id="studioFamilySection">
         <h3>Clean Studio Family Link</h3>
         <div id="cbFamilyPairBox">
-          <div class="meta-line" style="margin-top:0;">Link this browser to a child profile for remote site rules, quiet hours &amp; parent alerts.</div>
+          <div class="meta-line" style="margin-top:0;">Pair once to link Clean Browser, Clean AI &amp; Clean Music together for remote rules, quiet hours &amp; parent alerts.</div>
           <input type="text" id="cbPairCodeInput" class="drawer-input" inputmode="numeric" maxlength="6" placeholder="6-digit pairing code" autocomplete="off" />
           <div style="display:flex;gap:6px;align-items:center;">
             <button type="button" class="choice-btn active" id="cbPairSubmitBtn">Link Device</button>
@@ -6415,15 +6416,19 @@
         const res = await fetch(`${CLEANBROWSE_API_BASE}/api/studio/pair`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code, deviceLabel: "Clean Browser" })
+          body: JSON.stringify({ code, deviceLabel: "Child Device" })
         });
         const data = await res.json();
         if (!res.ok || !data.paired) throw new Error(data.error || "Could not pair device.");
-        saveStoredStudioDevice({ token: data.deviceToken, childName: data.childName, familyName: data.familyName });
+        const pairPayload = { token: data.deviceToken, childName: data.childName, familyName: data.familyName };
+        saveStoredStudioDevice(pairPayload);
+        if (window.CleanStudioSync && window.CleanStudioSync.propagatePair(pairPayload)) {
+          return;
+        }
         studioFamilyState = { paired: true, childName: data.childName, familyName: data.familyName, paused: Boolean(data.paused), policy: data.policy };
         activeStrictRegex = buildStrictRegex();
         renderStudioFamilyUI();
-        showToast(`Linked to ${data.childName}'s Clean Studio profile!`);
+        showToast(`Linked to ${data.childName}'s Clean Studio profile (all apps)!`);
       }
 
       if (cbPairSubmitBtn) {
@@ -6454,11 +6459,14 @@
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Incorrect Family PIN.");
             saveStoredStudioDevice(null);
+            if (window.CleanStudioSync && window.CleanStudioSync.propagateUnlink()) {
+              return;
+            }
             studioFamilyState = { paired: false, childName: "", familyName: "", paused: false, policy: null };
             activeStrictRegex = buildStrictRegex();
             if (cbUnlinkPinInput) cbUnlinkPinInput.value = "";
             renderStudioFamilyUI();
-            showToast("Device unlinked from Clean Studio.");
+            showToast("Device unlinked across all Clean Studio apps.");
           } catch (err) {
             if (cbUnlinkMsg) {
               cbUnlinkMsg.textContent = err.message;
@@ -6466,6 +6474,17 @@
             }
           }
         });
+      }
+
+      // Show confirmation toast after cross-app pairing/unlinking relay returns
+      if (window.CleanStudioSync && typeof window.CleanStudioSync.consumeSyncResultFlags === "function") {
+        const syncFlags = window.CleanStudioSync.consumeSyncResultFlags();
+        if (syncFlags.pairedAll) {
+          const dev = getStoredStudioDevice();
+          showToast(`Paired ${dev?.childName || "this device"} across Clean AI, Clean Music & Clean Browser!`);
+        } else if (syncFlags.unlinkedAll) {
+          showToast("Device unlinked across all Clean Studio apps.");
+        }
       }
 
       // Auto-pair if opened with ?pair=123456 from Clean Studio Parent Portal
@@ -6507,6 +6526,6 @@
       updateUrlClearBtn();
     })();
   </script>
-  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v28"></script>
+  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v29"></script>
 </body>
 </html>

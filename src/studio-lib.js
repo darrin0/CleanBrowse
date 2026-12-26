@@ -421,8 +421,9 @@ export async function claimPairingCode(db, code, app, deviceLabel = "") {
   const tokenHash = await sha256Hex(rawToken);
   const deviceId = crypto.randomUUID();
   const nowIso = new Date().toISOString();
-  const safeApp = ["ai", "music", "browser"].includes(app) ? app : "ai";
-  const safeLabel = String(deviceLabel || "").trim().slice(0, 60) || `${safeApp.toUpperCase()} Device`;
+  // Unified pairing: one device link covers Clean AI, Clean Music & Clean Browser together
+  const safeApp = "all";
+  const safeLabel = String(deviceLabel || "").trim().slice(0, 60) || "Child Device";
 
   await db.batch([
     db.prepare("UPDATE pairing_codes SET used = 1 WHERE code = ?").bind(cleanCode),
