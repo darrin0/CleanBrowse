@@ -1,5 +1,5 @@
 // Cache identifier and static app shell assets for offline Clean Browser startup
-const CACHE_NAME = "clean-browse-shell-v33";
+const CACHE_NAME = "clean-browse-shell-v34";
 const APP_SHELL_URLS = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const APP_SHELL_URLS = [
   "./link-gate.css",
   "./link-gate.js",
   "./studio-sync.js",
+  "./custom-skin.js",
   "./install-hook.js",
   "./install-page.js",
   "./manifest.json",
@@ -20,7 +21,8 @@ const APP_SHELL_URLS = [
   "./icons/logo-browser.png",
   "./icons/logo-suite.png",
   "./icons/logo-ai.png",
-  "./icons/logo-music.png"
+  "./icons/logo-music.png",
+  "./icons/logo-code.png"
 ];
 
 // Install phase: precache the Clean Browser shell and activate immediately

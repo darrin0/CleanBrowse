@@ -16,6 +16,7 @@
     ai: "Clean AI",
     music: "Clean Music",
     browser: "Clean Browser",
+    code: "Clean Code",
   };
 
   // Basic, plain-English site groups (exact domains for Google Family Link & DNS filters)
@@ -23,12 +24,13 @@
     {
       id: "apps",
       title: "1. Clean Studio Kid Apps (Required on Kids' Phones)",
-      note: "Approve these 3 apps on your child's phone. Keep Clean Studio itself on parents' phones only!",
+      note: "Approve these 4 apps on your child's phone. Keep Clean Studio itself on parents' phones only!",
       includeInFullCopy: true,
       sites: [
         { domain: "clean-ai.tvstandselect.workers.dev", label: "Clean AI" },
         { domain: "clean-music.tvstandselect.workers.dev", label: "Clean Music" },
         { domain: "clean-browser.tvstandselect.workers.dev", label: "Clean Browser" },
+        { domain: "clean-code.tvstandselect.workers.dev", label: "Clean Code" },
       ],
     },
     {

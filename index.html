@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="./parent-allowlist.css" />
   <link rel="stylesheet" href="./link-gate.css" />
   <script src="./studio-sync.js" data-sync-app="browser"></script>
+  <script src="./custom-skin.js"></script>
   <script src="./link-gate.js" data-gate-app="browser"></script>
   <script>
     window.__cleanInstallPrompt = null;
@@ -1870,6 +1871,10 @@
             <img class="cb-suite-link-icon" src="./icons/logo-music.png" alt="" aria-hidden="true" width="28" height="28" />
             <span>Clean Music</span>
           </a>
+          <a class="cb-suite-link-item" href="https://clean-code.tvstandselect.workers.dev">
+            <img class="cb-suite-link-icon" src="./icons/logo-code.png" alt="" aria-hidden="true" width="28" height="28" />
+            <span>Clean Code</span>
+          </a>
           <button type="button" class="cb-suite-link-item" id="cbDrawerInstallBtn" style="width:100%;cursor:pointer;justify-content:space-between;">
             <span>Install Clean Browser</span>
             <span style="font-size:11px;opacity:0.75;">APP</span>
@@ -1978,7 +1983,7 @@
       </div>
 
       <div class="drawer-section">
-        <h3>Reader Paper Theme</h3>
+        <h3>Skins &amp; Paper Theme</h3>
         <div class="pill-group" id="themeGroup">
           <button type="button" class="choice-btn" data-val="daylight"><span class="theme-swatch" style="background:#f8fafc;"></span>Daylight</button>
           <button type="button" class="choice-btn" data-val="sepia"><span class="theme-swatch" style="background:#f4ecd8;"></span>Sepia</button>
@@ -1988,6 +1993,11 @@
           <button type="button" class="choice-btn" data-val="midnight"><span class="theme-swatch" style="background:#e5b84b;"></span>Midnight Gold</button>
           <button type="button" class="choice-btn" data-val="ocean"><span class="theme-swatch" style="background:#22d3ee;"></span>Ocean</button>
           <button type="button" class="choice-btn" data-val="retro"><span class="theme-swatch" style="background:#f43f8e;"></span>Synthwave</button>
+          <button type="button" class="choice-btn" data-val="custom"><span class="theme-swatch" id="customThemeSwatch" style="background:#1e3a5f;"></span>Custom Color</button>
+        </div>
+        <div id="customSkinRow" style="display:none;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <input type="color" id="customSkinColorInput" value="#1e3a5f" aria-label="Pick custom skin color" style="width:36px;height:32px;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer;" />
+          <button type="button" class="choice-btn" id="customSkinSyncBtn">Apply to All Apps</button>
         </div>
       </div>
 
@@ -2608,10 +2618,192 @@
         return pills.length ? `<div class="pure-jump-bar">${pills.join("")}</div>` : "";
       }
 
+      const SITE_SEARCH_CONFIGS = {
+        "slickdeals.net": {
+          action: "https://slickdeals.net/search",
+          queryParam: "q",
+          placeholder: "Search Slickdeals deals...",
+          label: "Search Slickdeals"
+        }
+      };
+
+      function isSameSiteHost(hostA, hostB) {
+        const a = String(hostA || "").toLowerCase().replace(/^www\./, "");
+        const b = String(hostB || "").toLowerCase().replace(/^www\./, "");
+        if (!a || !b) return false;
+        return a === b || a.endsWith("." + b) || b.endsWith("." + a);
+      }
+
+      // Safely extract a read-only GET search form from untrusted HTML before stripping all <form>/<input> tags
+      function extractSafeSiteSearchForm(doc, baseUrl) {
+        if (!doc || !baseUrl || !/^https?:/i.test(baseUrl)) return null;
+        let parsedBase;
+        try { parsedBase = new URL(baseUrl); } catch (e) { return null; }
+        const baseHost = parsedBase.hostname.replace(/^www\./i, "").toLowerCase();
+
+        const forms = Array.from(doc.querySelectorAll("form"));
+        for (const form of forms) {
+          const method = (form.getAttribute("method") || "get").trim().toLowerCase();
+          if (method && method !== "get") continue;
+          if (form.querySelector('input[type="password"], input[type="email"], input[type="file"]')) continue;
+
+          const formMeta = `${form.getAttribute("role") || ""} ${form.id || ""} ${form.className || ""} ${form.getAttribute("aria-label") || ""} ${form.getAttribute("action") || ""}`;
+          if (/(login|signin|sign-in|register|signup|sign-up|subscribe|newsletter|checkout|cart|comment|contact)/i.test(formMeta)) {
+            continue;
+          }
+
+          const rawAction = (form.getAttribute("action") || "").trim();
+          if (/^\s*(javascript|data|mailto|vbscript):/i.test(rawAction)) continue;
+
+          let actionUrl;
+          try {
+            actionUrl = new URL(rawAction || baseUrl, baseUrl);
+          } catch (e) { continue; }
+          if (actionUrl.protocol !== "https:" && actionUrl.protocol !== "http:") continue;
+          if (!isSameSiteHost(actionUrl.hostname, parsedBase.hostname)) continue;
+
+          const isSearchFormRole =
+            (form.getAttribute("role") || "").toLowerCase() === "search" ||
+            Boolean(form.closest('[role="search"]')) ||
+            /search/i.test(`${form.id || ""} ${form.className || ""} ${form.getAttribute("aria-label") || ""} ${actionUrl.pathname || ""}`);
+
+          const inputs = Array.from(form.querySelectorAll("input"));
+          let matchedInput = null;
+          for (const inp of inputs) {
+            if (inp.disabled) continue;
+            const type = (inp.getAttribute("type") || "text").trim().toLowerCase();
+            if (type !== "" && type !== "text" && type !== "search") continue;
+            const name = (inp.getAttribute("name") || "").trim();
+            if (!name || !/^[a-zA-Z0-9_.\[\]-]{1,40}$/.test(name)) continue;
+
+            const inpMeta = `${name} ${inp.getAttribute("placeholder") || ""} ${inp.getAttribute("aria-label") || ""} ${inp.id || ""} ${inp.className || ""}`;
+            if (/(email|e-mail|password|pass|user|login|subscribe|newsletter|zip|phone)/i.test(inpMeta)) continue;
+
+            const isSearchField =
+              type === "search" ||
+              isSearchFormRole ||
+              /^(q|query|s|search|search_query|keyword|keywords|term|terms|find|text|k)$/i.test(name) ||
+              /\b(search|find)\b/i.test(inpMeta);
+
+            if (isSearchField) {
+              matchedInput = inp;
+              break;
+            }
+          }
+          if (!matchedInput) continue;
+
+          const queryParam = (matchedInput.getAttribute("name") || "").trim();
+          const hiddenParams = {};
+          let hiddenCount = 0;
+          for (const inp of inputs) {
+            if (hiddenCount >= 6) break;
+            const type = (inp.getAttribute("type") || "").trim().toLowerCase();
+            if (type !== "hidden") continue;
+            const hName = (inp.getAttribute("name") || "").trim();
+            const hVal = (inp.getAttribute("value") || "").trim();
+            if (!hName || hName === queryParam || !/^[a-zA-Z0-9_.-]{1,40}$/.test(hName)) continue;
+            if (/(token|csrf|nonce|auth|sig|session|secret|key|pass)/i.test(hName)) continue;
+            if (hVal.length > 120) continue;
+            hiddenParams[hName] = hVal;
+            hiddenCount += 1;
+          }
+
+          // Preserve base action URL without stale query param of the same name
+          actionUrl.searchParams.delete(queryParam);
+          const cleanPlaceholder = (
+            matchedInput.getAttribute("placeholder") ||
+            matchedInput.getAttribute("aria-label") ||
+            ""
+          ).replace(/\s+/g, " ").trim().slice(0, 60);
+          const currentValue = (
+            parsedBase.searchParams.get(queryParam) ||
+            matchedInput.getAttribute("value") ||
+            ""
+          ).trim().slice(0, 140);
+
+          return {
+            action: actionUrl.href,
+            queryParam,
+            hiddenParams,
+            placeholder: cleanPlaceholder || `Search ${baseHost}...`,
+            label: `Search ${baseHost}`,
+            currentValue,
+            host: baseHost
+          };
+        }
+        return null;
+      }
+
+      function getSiteSearchConfigForUrl(rawUrl, extractedForm = null) {
+        if (!rawUrl || !/^https?:/i.test(rawUrl)) return extractedForm || null;
+        try {
+          const u = new URL(rawUrl);
+          const host = u.hostname.replace(/^www\./i, "").toLowerCase();
+          const preset = SITE_SEARCH_CONFIGS[host];
+          if (preset) {
+            const currentValue = (
+              u.searchParams.get(preset.queryParam) ||
+              u.searchParams.get("q") ||
+              u.searchParams.get("search") ||
+              ""
+            ).trim().slice(0, 140);
+            return {
+              action: preset.action,
+              queryParam: preset.queryParam,
+              hiddenParams: preset.hiddenParams || {},
+              placeholder: preset.placeholder || `Search ${host}...`,
+              label: preset.label || `Search ${host}`,
+              currentValue,
+              host
+            };
+          }
+          if (extractedForm) {
+            return {
+              ...extractedForm,
+              currentValue: extractedForm.currentValue || (u.searchParams.get(extractedForm.queryParam) || "").trim().slice(0, 140),
+              host: extractedForm.host || host
+            };
+          }
+        } catch (e) {}
+        return extractedForm || null;
+      }
+
+      function buildSiteSearchBarHtml(searchCfg) {
+        if (!searchCfg || !searchCfg.action || !searchCfg.queryParam) return "";
+        const hiddenJson = JSON.stringify(searchCfg.hiddenParams || {});
+        const placeholder = searchCfg.placeholder || `Search ${searchCfg.host || "this site"}...`;
+        const ariaLabel = searchCfg.label || placeholder;
+        return `
+          <form
+            class="ddg-search-box"
+            data-site-search-form="1"
+            data-search-action="${escapeHtml(searchCfg.action)}"
+            data-search-param="${escapeHtml(searchCfg.queryParam)}"
+            data-search-hidden="${escapeHtml(hiddenJson)}"
+            data-search-host="${escapeHtml(searchCfg.host || "")}"
+            action="#"
+            style="margin-top:0;margin-bottom:12px;"
+          >
+            <input
+              type="search"
+              class="ddg-search-input"
+              name="q"
+              value="${escapeHtml(searchCfg.currentValue || "")}"
+              placeholder="${escapeHtml(placeholder)}"
+              aria-label="${escapeHtml(ariaLabel)}"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="true"
+            />
+            <button type="submit" class="go-btn">Search</button>
+          </form>`;
+      }
+
       // Parse fetched HTML into an isolated DOM, strip scripts/forms/ads/media/code clutter, consolidate nav/link lists into dropdowns, and add section dividers
       function sanitizeHtmlContent(rawHtml, baseUrl, opts = {}) {
         const parser = new DOMParser();
         const doc = parser.parseFromString(rawHtml || "", "text/html");
+        const siteSearchForm = opts.returnMeta ? extractSafeSiteSearchForm(doc, baseUrl) : null;
 
         doc.querySelectorAll("script, style, link, meta, noscript, iframe, object, embed, canvas, svg, form, input, button, textarea, base, template").forEach(el => {
           const tag = el.tagName.toLowerCase();
@@ -2821,7 +3013,7 @@
         const html = `${navDropdown}<div class="pure-article-body">${rootEl.innerHTML}</div>`;
 
         if (opts.returnMeta) {
-          return { html, sections };
+          return { html, sections, siteSearchForm };
         }
         return html;
       }
@@ -3180,6 +3372,9 @@
           } catch (e) {}
         });
 
+        // Extract any safe GET site-search form BEFORE stripping untrusted <form>/<input> markup
+        const siteSearchForm = extractSafeSiteSearchForm(doc, baseUrl);
+
         // 2. Remove scripts, styles, forms, media placeholders, and known ad/cookie containers
         doc.querySelectorAll("script, style, link, meta, noscript, iframe, object, embed, canvas, svg, form, input, button, textarea, base, template, dialog").forEach(el => {
           const tag = el.tagName.toLowerCase();
@@ -3223,6 +3418,7 @@
               sections: [],
               hasRepliesAnchor: answerEls.length > 0,
               replyCount: answerEls.length,
+              siteSearchForm,
               html: `
                 ${navDrop}
                 <div class="pure-op-card">
@@ -3338,6 +3534,7 @@
               sections: [],
               hasRepliesAnchor: false,
               replyCount: 0,
+              siteSearchForm,
               html: `${navDrop}${feedHtml}`
             };
           }
@@ -3397,6 +3594,7 @@
           sections: sanitized.sections || [],
           hasRepliesAnchor: false,
           replyCount: 0,
+          siteSearchForm,
           html: `${navDrop}${sanitized.html}`
         };
       }
@@ -4279,6 +4477,13 @@
         return `<div class="card">${itemsHtml}</div>`;
       }
 
+      function isValidRssXml(xmlText) {
+        const raw = String(xmlText || "").trim();
+        if (!raw || !/<(rss|feed|rdf:rdf)\b/i.test(raw.slice(0, 2000))) return false;
+        const doc = new DOMParser().parseFromString(raw, "application/xml");
+        return !doc.querySelector("parsererror") && Boolean(doc.querySelector("rss, feed, channel, item, entry"));
+      }
+
       // Parse raw RSS/Atom XML into normalized headline items without loading remote images
       function parseRssXmlItems(xmlText) {
         const doc = new DOMParser().parseFromString(xmlText || "", "application/xml");
@@ -4330,6 +4535,10 @@
           { slug: "economy", label: "Economy", feed: "https://feeds.content.dowjones.io/public/rss/socialeconomyfeed" },
           { slug: "opinion", label: "Opinion", feed: "https://feeds.content.dowjones.io/public/rss/RSSOpinion" },
           { slug: "personal-finance", label: "Finance", feed: "https://feeds.content.dowjones.io/public/rss/RSSPersonalFinance" }
+        ],
+        "slickdeals.net": [
+          { slug: "frontpage", label: "Frontpage Deals", feed: "https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1" },
+          { slug: "popular", label: "Popular Deals", feed: "https://slickdeals.net/newsearch.php?mode=popdeals&searcharea=deals&searchin=first&rss=1" }
         ]
       };
 
@@ -4351,6 +4560,25 @@
           const host = u.hostname.replace(/^www\./i, "").toLowerCase();
           const cleanPath = (u.pathname || "/").replace(/^\/+|\/+$/g, "").toLowerCase();
           const sections = SITE_RSS_SECTIONS[host];
+
+          if (host === "slickdeals.net") {
+            const q = (u.searchParams.get("q") || u.searchParams.get("search") || "").trim();
+            if ((cleanPath === "search" || cleanPath === "newsearch.php") && q) {
+              return {
+                host,
+                feedUrl: `https://slickdeals.net/newsearch.php?q=${encodeURIComponent(q)}&searcharea=deals&searchin=first&rss=1`,
+                section: { slug: "search", label: `Search: ${q}` },
+                sections: sections || null,
+                searchQuery: q
+              };
+            }
+            if (cleanPath === "newsearch.php") {
+              const mode = (u.searchParams.get("mode") || "").toLowerCase();
+              const targetSec = mode === "popdeals" ? sections[1] : sections[0];
+              return { host, feedUrl: targetSec.feed, section: targetSec, sections };
+            }
+          }
+
           if (sections) {
             if (!cleanPath || cleanPath === "home" || cleanPath === "news" || cleanPath === "us") {
               return { host, feedUrl: sections[0].feed, section: sections[0], sections };
@@ -4400,34 +4628,53 @@
           return fetchArticleSummary(domainOrUrl);
         }
 
-        const { host, feedUrl, section, sections } = resolved;
+        const { host, feedUrl, section, sections, searchQuery } = resolved;
+        if (searchQuery) {
+          const adultQueryCheck = checkSearchQueryAdult(searchQuery);
+          if (adultQueryCheck.blocked) {
+            return renderBlockedSitePage(domainOrUrl, adultQueryCheck);
+          }
+        }
+
         let items = [];
+        let receivedValidFeed = false;
 
         // 1. Try user's custom Worker proxy first if configured
         const customUrl = buildCustomProxyUrl(feedUrl);
         if (customUrl) {
           try {
             const res = await fetchWithTimeout(customUrl, 8000);
-            if (res.ok) items = parseRssXmlItems(await res.text());
+            if (res.ok) {
+              const rawXml = await res.text();
+              if (isValidRssXml(rawXml)) {
+                receivedValidFeed = true;
+                items = parseRssXmlItems(rawXml);
+              }
+            }
           } catch (e) {}
         }
 
         // 2. Try built-in CleanBrowse Cloudflare Worker /api/fetch for direct RSS XML
-        if (!items.length) {
+        if (!items.length && !receivedValidFeed) {
           const workerFeed = await fetchViaWorkerApi(feedUrl);
-          if (workerFeed && workerFeed.body) {
+          if (workerFeed && workerFeed.blocked) {
+            return renderBlockedSitePage(domainOrUrl, workerFeed);
+          }
+          if (workerFeed && workerFeed.body && isValidRssXml(workerFeed.body)) {
+            receivedValidFeed = true;
             items = parseRssXmlItems(workerFeed.body);
           }
         }
 
         // 3. Fallback to rss2json
-        if (!items.length) {
+        if (!items.length && !receivedValidFeed) {
           try {
             const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
             const res = await fetchWithTimeout(apiUrl, 9000);
             if (res.ok) {
               const data = await res.json();
-              if (data.status === "ok" && Array.isArray(data.items) && data.items.length) {
+              if (data.status === "ok" && Array.isArray(data.items)) {
+                receivedValidFeed = true;
                 items = data.items;
               }
             }
@@ -4435,15 +4682,64 @@
         }
 
         // 4. Fallback to AllOrigins raw XML
-        if (!items.length) {
+        if (!items.length && !receivedValidFeed) {
           try {
             const aoUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}`;
             const res = await fetchWithTimeout(aoUrl, 9000);
-            if (res.ok) items = parseRssXmlItems(await res.text());
+            if (res.ok) {
+              const rawXml = await res.text();
+              if (isValidRssXml(rawXml)) {
+                receivedValidFeed = true;
+                items = parseRssXmlItems(rawXml);
+              }
+            }
           } catch (e) {}
         }
 
+        const siteSearchBarHtml = buildSiteSearchBarHtml(getSiteSearchConfigForUrl(domainOrUrl));
+        const sectionPillsHtml = sections
+          ? `<div class="pure-jump-bar" style="margin-bottom:10px;">` +
+            sections.map(s => {
+              const isActive = section && section.slug === s.slug;
+              const styleAttr = isActive ? ` style="background:var(--primary);color:var(--primary-text);border-color:var(--primary);"` : "";
+              return `<button type="button" class="pure-jump-pill"${styleAttr} data-nav="https://${escapeHtml(host)}/${escapeHtml(s.slug)}">${escapeHtml(s.label)}</button>`;
+            }).join("") +
+            `</div>`
+          : "";
+
         if (!items.length) {
+          if (searchQuery && receivedValidFeed) {
+            setTabTitle(`${host} — Search: ${searchQuery}`);
+            return `
+              ${siteSearchBarHtml}
+              ${sectionPillsHtml}
+              <div class="card">
+                <h2 style="margin-top:0;font-size:18px;">No Deals Found</h2>
+                <p class="meta-line" style="margin-bottom:12px;">No matching deals were returned on <strong>${escapeHtml(host)}</strong> for <strong>"${sanitizeText(searchQuery)}"</strong>.</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <button type="button" class="go-btn" data-nav="ddg://site:${escapeHtml(host)} ${escapeHtml(searchQuery)}">Search ${escapeHtml(host)} via Web Search</button>
+                  <button type="button" class="choice-btn" data-nav="https://${escapeHtml(host)}">Back to ${escapeHtml(host)}</button>
+                </div>
+              </div>`;
+          }
+          if (searchQuery) {
+            try {
+              return await fetchArticleSummary(domainOrUrl);
+            } catch (e) {
+              setTabTitle(`${host} — Search: ${searchQuery}`);
+              return `
+                ${siteSearchBarHtml}
+                ${sectionPillsHtml}
+                <div class="card">
+                  <h2 style="margin-top:0;font-size:18px;">Direct Search Unavailable</h2>
+                  <p class="meta-line" style="margin-bottom:12px;">Could not load live search results directly from <strong>${escapeHtml(host)}</strong> right now.</p>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button type="button" class="go-btn" data-nav="ddg://site:${escapeHtml(host)} ${escapeHtml(searchQuery)}">Search ${escapeHtml(host)} via Web Search</button>
+                    <button type="button" class="choice-btn" data-nav="https://${escapeHtml(host)}">Back to ${escapeHtml(host)}</button>
+                  </div>
+                </div>`;
+            }
+          }
           return fetchArticleSummary(domainOrUrl);
         }
 
@@ -4481,19 +4777,14 @@
             </div>`;
         }).join("");
 
-        const sectionPillsHtml = sections
-          ? `<div class="pure-jump-bar" style="margin-bottom:10px;">` +
-            sections.map(s => {
-              const isActive = section && section.slug === s.slug;
-              const styleAttr = isActive ? ` style="background:var(--primary);color:var(--primary-text);border-color:var(--primary);"` : "";
-              return `<button type="button" class="pure-jump-pill"${styleAttr} data-nav="https://${escapeHtml(host)}/${escapeHtml(s.slug)}">${escapeHtml(s.label)}</button>`;
-            }).join("") +
-            `</div>`
+        const searchStatusHtml = searchQuery
+          ? `<div class="meta-line" style="margin-bottom:10px;">Showing <strong>${items.length}</strong> result${items.length === 1 ? "" : "s"} on ${escapeHtml(host)} for <strong>"${sanitizeText(searchQuery)}"</strong></div>`
           : "";
 
         return `
+          ${siteSearchBarHtml}
           ${sectionPillsHtml}
-          <div class="card">${itemsHtml}</div>`;
+          <div class="card">${searchStatusHtml}${itemsHtml}</div>`;
       }
 
       // Render multi-block Markdown cleanly: strips Jina headers & privacy/signup walls, hides/collapses code snippets,
@@ -4829,6 +5120,7 @@
         let sections = [];
         let hasRepliesAnchor = false;
         let replyCount = 0;
+        let siteSearchForm = null;
         let sourceNote = "";
 
         const applyHtmlPayload = (rawHtml, resolvedUrl, label) => {
@@ -4844,6 +5136,7 @@
               sections = distilled.sections || [];
               hasRepliesAnchor = Boolean(distilled.hasRepliesAnchor);
               replyCount = distilled.replyCount || 0;
+              if (distilled.siteSearchForm) siteSearchForm = distilled.siteSearchForm;
               sourceNote = `${label} • Reading Mode`;
               return true;
             }
@@ -4853,6 +5146,7 @@
           if (parsed && plainFull.length > 40 && !isAntiBotStubText(plainFull)) {
             bodyHtml = parsed.html;
             sections = parsed.sections || [];
+            if (parsed.siteSearchForm) siteSearchForm = parsed.siteSearchForm;
             sourceNote = `${label} • Full Page`;
             return true;
           }
@@ -4951,6 +5245,7 @@
           const activeTab = getActiveTab();
           const activeTabId = activeTab ? activeTab.id : null;
           const libraryActionHtml = buildLibraryPassActionHtml();
+          const fallbackSiteSearchBar = buildSiteSearchBarHtml(getSiteSearchConfigForUrl(articleUrl));
 
           if (cachedPreview) {
             const cleanTitle = sanitizeText(cachedPreview.title || host);
@@ -4959,6 +5254,7 @@
             setTabTitle(cleanTitle.slice(0, 42));
             setTimeout(() => hydrateFreeCoverageMatches(searchQuery, bareHost, activeTabId, articleUrl), 30);
             return `
+              ${fallbackSiteSearchBar}
               <div class="card">
                 <h1 style="margin-top:0;font-size:21px;">${cleanTitle}</h1>
                 <div class="meta-line" style="margin-bottom:12px;">${escapeHtml(bareHost)}${cachedPreview.sectionLabel ? ` &bull; ${escapeHtml(cachedPreview.sectionLabel)}` : ""} &bull; ${escapeHtml(cachedPreview.pubDate || "Latest")}</div>
@@ -4988,6 +5284,7 @@
               setTimeout(() => hydrateFreeCoverageMatches(searchQuery, bareHost, activeTabId, articleUrl), 30);
             }
             return `
+              ${fallbackSiteSearchBar}
               <div class="card">
                 <h1 style="margin-top:0;font-size:21px;">${escapeHtml(slugTopic ? slugTopic.replace(/\b\w/g, c => c.toUpperCase()) : bareHost.toUpperCase())}</h1>
                 <div class="meta-line" style="margin-bottom:12px;">${escapeHtml(bareHost)} &bull; Publisher Access Restricted${upstreamBlockStatus ? ` (HTTP ${upstreamBlockStatus})` : ""}</div>
@@ -5027,8 +5324,10 @@
         });
 
         const modeToggleLabel = useReaderMode ? "Full Page" : "Reader Mode";
+        const siteSearchBarHtml = buildSiteSearchBarHtml(getSiteSearchConfigForUrl(articleUrl, siteSearchForm));
 
         return `
+          ${siteSearchBarHtml}
           <div class="card">
             <h1 style="margin-top:0;font-size:22px;line-height:1.28;">${sanitizeText(displayTitle)}</h1>
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
@@ -5690,12 +5989,32 @@
       function applyAppearance() {
         const themeClasses = ["theme-sepia", "theme-linen", "theme-blush", "theme-night", "theme-midnight", "theme-ocean", "theme-retro"];
         document.body.classList.remove(...themeClasses, "font-serif");
-        if (state.theme && state.theme !== "daylight" && THEME_META_COLORS[state.theme]) {
-          document.body.classList.add("theme-" + state.theme);
-        }
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) {
-          metaTheme.setAttribute("content", THEME_META_COLORS[state.theme] || "#ffffff");
+        const customRow = document.getElementById("customSkinRow");
+        const customInput = document.getElementById("customSkinColorInput");
+        const customSwatch = document.getElementById("customThemeSwatch");
+
+        if (state.theme === "custom" && window.CleanStudioCustomSkin) {
+          const st = window.CleanStudioCustomSkin.getState();
+          const color = st.color || "#1e3a5f";
+          window.CleanStudioCustomSkin.apply(color);
+          if (customInput) customInput.value = color;
+          if (customSwatch) customSwatch.style.background = color;
+          if (customRow) customRow.style.display = "flex";
+        } else {
+          if (window.CleanStudioCustomSkin) {
+            const st = window.CleanStudioCustomSkin.getState();
+            if (customInput && st.color) customInput.value = st.color;
+            if (customSwatch && st.color) customSwatch.style.background = st.color;
+            window.CleanStudioCustomSkin.clear();
+          }
+          if (customRow) customRow.style.display = "none";
+          if (state.theme && state.theme !== "daylight" && THEME_META_COLORS[state.theme]) {
+            document.body.classList.add("theme-" + state.theme);
+          }
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute("content", THEME_META_COLORS[state.theme] || "#ffffff");
+          }
         }
         if (state.fontFamily === "serif") document.body.classList.add("font-serif");
         document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
@@ -5750,6 +6069,61 @@
           if (qInput && qInput.value.trim()) {
             navigateTo("ddg://" + qInput.value.trim());
           }
+          return;
+        }
+        const siteForm = e.target.closest("form[data-site-search-form]");
+        if (siteForm) {
+          e.preventDefault();
+          const qInput = siteForm.querySelector("input[name='q']");
+          const query = qInput ? qInput.value.trim() : "";
+          const action = siteForm.getAttribute("data-search-action") || "";
+          const param = siteForm.getAttribute("data-search-param") || "q";
+          const hostLabel = siteForm.getAttribute("data-search-host") || action;
+          if (!query || !action) return;
+
+          const adultQueryCheck = checkSearchQueryAdult(query);
+          if (adultQueryCheck.blocked) {
+            reportStudioBrowserEvent({
+              severity: "block_high",
+              category: "explicit_search",
+              summary: `Blocked explicit site search on ${hostLabel}: "${query.slice(0, 90)}"`,
+              detail: `Site: ${hostLabel}\nSearch query: ${query}`,
+            });
+            const blockedHtml = renderBlockedSitePage(hostLabel, adultQueryCheck);
+            const activeTab = getActiveTab();
+            if (activeTab) {
+              activeTab.html = blockedHtml;
+              viewport.innerHTML = blockedHtml;
+              window.scrollTo(0, 0);
+            }
+            return;
+          }
+          if (QUESTIONABLE_SEARCH_RX.test(query)) {
+            reportStudioBrowserEvent({
+              severity: "questionable",
+              category: "questionable_search",
+              summary: `Questionable site search on ${hostLabel}: "${query.slice(0, 90)}"`,
+              detail: `Site: ${hostLabel}\nSearch query: ${query}`,
+            });
+          }
+
+          try {
+            const targetUrl = new URL(action);
+            if (targetUrl.protocol !== "https:" && targetUrl.protocol !== "http:") return;
+            const rawHidden = siteForm.getAttribute("data-search-hidden") || "{}";
+            try {
+              const hiddenObj = JSON.parse(rawHidden);
+              if (hiddenObj && typeof hiddenObj === "object") {
+                Object.entries(hiddenObj).forEach(([k, v]) => {
+                  if (k && k !== param && typeof v === "string") {
+                    targetUrl.searchParams.set(k, v);
+                  }
+                });
+              }
+            } catch (err) {}
+            targetUrl.searchParams.set(param, query);
+            navigateTo(targetUrl.href);
+          } catch (err) {}
         }
       });
 
@@ -6298,6 +6672,34 @@
       bindOptionGroup("themeGroup", "theme", false);
       bindOptionGroup("fontGroup", "fontFamily", false);
 
+      const cbCustomColorInput = document.getElementById("customSkinColorInput");
+      if (cbCustomColorInput) {
+        cbCustomColorInput.addEventListener("input", (e) => {
+          if (!window.CleanStudioCustomSkin) return;
+          state.theme = "custom";
+          window.CleanStudioCustomSkin.apply(e.target.value);
+          saveState();
+          applyAppearance();
+        });
+      }
+      const cbCustomSyncBtn = document.getElementById("customSkinSyncBtn");
+      if (cbCustomSyncBtn) {
+        cbCustomSyncBtn.addEventListener("click", () => {
+          if (!window.CleanStudioCustomSkin) return;
+          const color = (cbCustomColorInput && cbCustomColorInput.value) || window.CleanStudioCustomSkin.getState().color;
+          state.theme = "custom";
+          window.CleanStudioCustomSkin.apply(color);
+          saveState();
+          if (window.CleanStudioSync && window.CleanStudioSync.propagateSkin({ active: true, color })) {
+            return;
+          }
+          showToast("Custom skin saved for this device");
+        });
+      }
+      if (window.CleanStudioCustomSkin && window.CleanStudioCustomSkin.getState().active) {
+        state.theme = "custom";
+      }
+
       document.getElementById("fontDownBtn").addEventListener("click", () => {
         state.fontSize = Math.max(13, state.fontSize - 1);
         saveState();
@@ -6567,6 +6969,6 @@
       updateUrlClearBtn();
     })();
   </script>
-  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v33"></script>
+  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v34"></script>
 </body>
 </html>
