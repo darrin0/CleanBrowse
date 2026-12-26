@@ -60,6 +60,7 @@ export function defaultChildPolicy(ageBand = "under_10") {
     music: {
       enabled: true,
       strictLyricMuteLocked: true,
+      filterLordsNameInVain: true,
       podcastsAllowed: true,
       autoScanAllowed: isTeen,
       flagMuteThreshold: isTeen ? 8 : isTween ? 5 : 3,
@@ -164,6 +165,7 @@ export function sanitizeChildPolicy(raw, ageBand = "under_10") {
     music: {
       enabled: muIn.enabled !== false,
       strictLyricMuteLocked: muIn.strictLyricMuteLocked !== false,
+      filterLordsNameInVain: muIn.filterLordsNameInVain !== false,
       podcastsAllowed: muIn.podcastsAllowed !== false,
       autoScanAllowed: Boolean(muIn.autoScanAllowed),
       flagMuteThreshold: flagMutes,
@@ -484,6 +486,7 @@ export function buildParentAdultPolicy() {
     music: {
       enabled: true,
       strictLyricMuteLocked: false,
+      filterLordsNameInVain: true,
       podcastsAllowed: true,
       autoScanAllowed: true,
       flagMuteThreshold: 999,
