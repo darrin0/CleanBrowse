@@ -16,7 +16,9 @@
     music: "https://clean-player.tvstandselect.workers.dev/",
     browser: "https://cleanbrowse.tvstandselect.workers.dev/",
   };
-  const ALL_KEYS = ["studio", "ai", "music", "browser"];
+  // Child apps only — Clean Studio (clean-suite) is Parents-Only and kept blocked on kids' phones
+  const CHILD_KEYS = ["ai", "music", "browser"];
+  const CHILD_ORIGINS = new Set(CHILD_KEYS.map((k) => new URL(APPS[k]).origin));
   const ALLOWED_ORIGINS = new Set(
     Object.values(APPS).map((u) => new URL(u).origin)
   );
@@ -71,10 +73,14 @@
     return "";
   }
 
+  function isValidToken(t) {
+    return typeof t === "string" && (t.startsWith("csdev_") || t.startsWith("csparent_"));
+  }
+
   function getStoredDevice() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (raw && typeof raw.token === "string" && raw.token.startsWith("csdev_")) {
+      if (raw && isValidToken(raw.token)) {
         return raw;
       }
     } catch {}
@@ -86,12 +92,14 @@
       if (!data) {
         localStorage.removeItem(STORAGE_KEY);
       } else {
+        const tok = String(data.token);
         localStorage.setItem(
           STORAGE_KEY,
           JSON.stringify({
-            token: String(data.token),
+            token: tok,
             childName: String(data.childName || ""),
             familyName: String(data.familyName || ""),
+            isParent: Boolean(data.isParent || tok.startsWith("csparent_")),
           })
         );
       }
@@ -119,21 +127,22 @@
     const mode = payload.m === "unlink" ? "unlink" : "pair";
     if (mode === "unlink") {
       saveStoredDevice(null);
-    } else if (typeof payload.t === "string" && payload.t.startsWith("csdev_")) {
+    } else if (isValidToken(payload.t)) {
       saveStoredDevice({
         token: payload.t,
         childName: payload.c || "",
         familyName: payload.f || "",
+        isParent: Boolean(payload.p || payload.t.startsWith("csparent_")),
       });
     } else {
       return;
     }
 
-    // Continue relay to any remaining Clean Studio apps
+    // Continue relay strictly across remaining child apps (never bouncing through clean-suite)
     const rawQueue = Array.isArray(payload.q) ? payload.q : [];
     const queue = rawQueue
-      .filter((k) => ALL_KEYS.includes(k) && k !== CURRENT_APP)
-      .slice(0, 4);
+      .filter((k) => CHILD_KEYS.includes(k) && k !== CURRENT_APP)
+      .slice(0, 3);
     const returnUrl = sanitizeReturnUrl(payload.r);
 
     if (queue.length > 0 && navigator.onLine) {
@@ -142,6 +151,7 @@
         t: mode === "unlink" ? "" : payload.t,
         c: payload.c || "",
         f: payload.f || "",
+        p: Boolean(payload.p || (payload.t && payload.t.startsWith("csparent_"))),
         q: queue.slice(1),
         r: returnUrl,
         m: mode,
@@ -163,20 +173,21 @@
     }
   })();
 
-  // 2. Propagate a newly paired unified token to all sibling Clean Studio apps
+  // 2. Propagate a newly paired unified token (child OR parent) across all 3 child apps
   function propagatePair(opts) {
     const info = opts || {};
-    if (!info.token || typeof info.token !== "string" || !info.token.startsWith("csdev_")) {
+    if (!isValidToken(info.token)) {
       return false;
     }
-    saveStoredDevice(info);
+    const isParent = Boolean(info.isParent || info.token.startsWith("csparent_"));
+    saveStoredDevice({ ...info, isParent });
 
     // Only perform cross-origin relay on deployed workers.dev origins while online
     if (!navigator.onLine || !window.location.hostname.endsWith(".workers.dev")) {
       return false;
     }
 
-    const queue = ALL_KEYS.filter((k) => k !== CURRENT_APP);
+    const queue = CHILD_KEYS.filter((k) => k !== CURRENT_APP);
     if (queue.length === 0) return false;
 
     const retUrlObj = new URL(window.location.origin + window.location.pathname);
@@ -187,6 +198,7 @@
       t: info.token,
       c: info.childName || "",
       f: info.familyName || "",
+      p: isParent,
       q: queue.slice(1),
       r: returnUrl,
       m: "pair",
@@ -197,14 +209,14 @@
     return true;
   }
 
-  // 3. Propagate an unlink across all sibling Clean Studio apps
+  // 3. Propagate an unlink across all 3 child apps
   function propagateUnlink(opts) {
     saveStoredDevice(null);
     if (!navigator.onLine || !window.location.hostname.endsWith(".workers.dev")) {
       return false;
     }
 
-    const queue = ALL_KEYS.filter((k) => k !== CURRENT_APP);
+    const queue = CHILD_KEYS.filter((k) => k !== CURRENT_APP);
     if (queue.length === 0) return false;
 
     const retUrlObj = new URL(window.location.origin + window.location.pathname);
@@ -216,6 +228,7 @@
       t: "",
       c: "",
       f: "",
+      p: false,
       q: queue.slice(1),
       r: returnUrl,
       m: "unlink",
@@ -263,7 +276,7 @@
       } catch {
         return;
       }
-      if (!ALLOWED_ORIGINS.has(targetUrl.origin)) return;
+      if (!CHILD_ORIGINS.has(targetUrl.origin)) return;
       if (targetUrl.origin === window.location.origin) return;
       if (targetUrl.pathname.endsWith("/install.html")) return;
       if (targetUrl.searchParams.has("pair")) return;
@@ -275,6 +288,7 @@
         t: dev.token,
         c: dev.childName || "",
         f: dev.familyName || "",
+        p: Boolean(dev.isParent || dev.token.startsWith("csparent_")),
         q: [],
         r: "",
         m: "pair",

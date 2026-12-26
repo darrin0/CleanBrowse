@@ -22,11 +22,10 @@
   const SITE_GROUPS = [
     {
       id: "apps",
-      title: "1. Clean Studio Apps (Required)",
-      note: "Approve these so your child can open Clean Studio, Clean AI, Clean Music, and Clean Browser.",
+      title: "1. Clean Studio Kid Apps (Required on Kids' Phones)",
+      note: "Approve these 3 apps on your child's phone. Keep Clean Studio itself on parents' phones only!",
       includeInFullCopy: true,
       sites: [
-        { domain: "clean-suite.tvstandselect.workers.dev", label: "Clean Studio Hub" },
         { domain: "clean-gemini.tvstandselect.workers.dev", label: "Clean AI" },
         { domain: "clean-player.tvstandselect.workers.dev", label: "Clean Music" },
         { domain: "cleanbrowse.tvstandselect.workers.dev", label: "Clean Browser" },
@@ -72,11 +71,12 @@
     },
     {
       id: "blocked",
-      title: "5. Keep Blocked (Recommended in Family Link → Blocked)",
-      note: "Stops kids from opening regular Spotify in Chrome while Clean Music still works.",
+      title: "5. Keep Blocked on Kids' Phones (Parents Only / Lockdown)",
+      note: "Do NOT approve Clean Studio on kids' phones (stops them from opening Parent Portal or making a fake parent account), and keep regular Spotify blocked.",
       includeInFullCopy: false,
       isBlockedList: true,
       sites: [
+        { domain: "clean-suite.tvstandselect.workers.dev", label: "Parents' phones ONLY — Parent Portal" },
         { domain: "open.spotify.com", label: "Regular Spotify web player" },
         { domain: "www.spotify.com", label: "Regular Spotify website" },
       ],

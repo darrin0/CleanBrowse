@@ -455,7 +455,154 @@ export async function claimPairingCode(db, code, app, deviceLabel = "") {
   };
 }
 
+export function buildParentAdultPolicy() {
+  return {
+    quietHoursEnabled: false,
+    quietStart: "20:30",
+    quietEnd: "07:00",
+    customBlockedWords: [],
+    ai: {
+      enabled: true,
+      agePreset: "adult_clean",
+      dailyMessageLimit: 0,
+      homeworkHelperMode: false,
+      categories: {
+        personal_info: false,
+        scary_horror: false,
+        dating_romance: false,
+        gambling_scams: false,
+        politics_news: false,
+      },
+    },
+    browser: {
+      enabled: true,
+      allowlistOnly: false,
+      allowedDomains: [],
+      blockedDomains: [],
+      flagThreshold: 999,
+    },
+    music: {
+      enabled: true,
+      strictLyricMuteLocked: false,
+      podcastsAllowed: true,
+      autoScanAllowed: true,
+      flagMuteThreshold: 999,
+    },
+  };
+}
+
+export async function authenticateParentForApps(env, rawEmail, rawPassword) {
+  if (!env?.STUDIO_DB) {
+    return { ok: false, status: 503, error: "Clean Studio database is not connected." };
+  }
+  const email = String(rawEmail || "").trim().toLowerCase();
+  const password = String(rawPassword || "");
+  if (!email || !password) {
+    return { ok: false, status: 400, error: "Enter your Clean Studio parent email and password." };
+  }
+
+  let familyId = "";
+  let memberId = "";
+  let displayName = "Parent";
+  let familyName = "Clean Studio";
+  let passwordHash = "";
+
+  const memberRow = await env.STUDIO_DB.prepare(
+    `SELECT m.id, m.family_id, m.email, m.display_name, m.password_hash, f.family_name
+     FROM family_members m
+     JOIN families f ON f.id = m.family_id
+     WHERE m.email = ?`
+  )
+    .bind(email)
+    .first();
+
+  if (memberRow) {
+    familyId = memberRow.family_id;
+    memberId = memberRow.id;
+    displayName = memberRow.display_name || "Parent";
+    familyName = memberRow.family_name || "Clean Studio";
+    passwordHash = memberRow.password_hash || "";
+  } else {
+    const famRow = await env.STUDIO_DB.prepare(
+      "SELECT id, family_name, email, password_hash FROM families WHERE email = ?"
+    )
+      .bind(email)
+      .first();
+    if (famRow) {
+      familyId = famRow.id;
+      memberId = `owner_${famRow.id}`;
+      displayName = (famRow.email || "Parent").split("@")[0].slice(0, 30) || "Parent";
+      familyName = famRow.family_name || "Clean Studio";
+      passwordHash = famRow.password_hash || "";
+    }
+  }
+
+  if (!familyId || !passwordHash || !(await verifyHashedSecret(password, passwordHash))) {
+    return { ok: false, status: 401, error: "Incorrect parent email or password." };
+  }
+
+  const signed = await signStudioToken(env, {
+    kind: "parent_app",
+    familyId,
+    memberId,
+    displayName,
+    familyName,
+    exp: Date.now() + 90 * 24 * 60 * 60 * 1000,
+  });
+  if (!signed) {
+    return { ok: false, status: 500, error: "Could not create parent session token." };
+  }
+
+  return {
+    ok: true,
+    paired: true,
+    isParent: true,
+    deviceToken: `csparent_${signed}`,
+    familyName,
+    displayName,
+    childName: `${displayName} (Parent)`,
+    paused: false,
+    policy: buildParentAdultPolicy(),
+  };
+}
+
+export async function resolveStudioAccess(env, rawToken) {
+  if (!env?.STUDIO_DB || !rawToken || typeof rawToken !== "string") return null;
+  const trimmed = rawToken.trim();
+  if (trimmed.startsWith("csparent_")) {
+    const payload = await verifyStudioToken(env, trimmed.slice("csparent_".length));
+    if (!payload || payload.kind !== "parent_app" || !payload.familyId) return null;
+    const fam = await env.STUDIO_DB.prepare("SELECT id, family_name FROM families WHERE id = ?")
+      .bind(payload.familyId)
+      .first();
+    if (!fam) return null;
+    const displayName = String(payload.displayName || "Parent").slice(0, 40);
+    return {
+      isParent: true,
+      deviceId: null,
+      familyId: fam.id,
+      familyName: fam.family_name || payload.familyName || "Clean Studio",
+      childId: null,
+      childName: `${displayName} (Parent)`,
+      displayName,
+      ageBand: "adult_clean",
+      app: "all",
+      deviceLabel: `${displayName} (Parent)`,
+      paused: false,
+      policy: buildParentAdultPolicy(),
+      notifications: defaultNotificationPrefs(),
+      alertEmail: "",
+    };
+  }
+  const paired = await resolvePairedDevice(env.STUDIO_DB, trimmed);
+  if (!paired) return null;
+  return { isParent: false, ...paired };
+}
+
 export async function unlinkDeviceWithPin(db, rawDeviceToken, pin) {
+  if (typeof rawDeviceToken === "string" && rawDeviceToken.trim().startsWith("csparent_")) {
+    return { ok: true, unlinked: true };
+  }
   const paired = await resolvePairedDevice(db, rawDeviceToken);
   if (!paired) {
     return { ok: true, unlinked: true };
@@ -672,7 +819,7 @@ export function shouldNotifyInstant(notifications, severity) {
 
 export async function recordStudioActivityAndNotify(env, paired, event) {
   const db = env?.STUDIO_DB;
-  if (!db || !paired) return null;
+  if (!db || !paired || paired.isParent || !paired.childId) return null;
 
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();

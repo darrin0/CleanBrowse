@@ -16,7 +16,9 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./bug-report.css" />
   <link rel="stylesheet" href="./parent-allowlist.css" />
+  <link rel="stylesheet" href="./link-gate.css" />
   <script src="./studio-sync.js" data-sync-app="browser"></script>
+  <script src="./link-gate.js" data-gate-app="browser"></script>
   <script>
     window.__cleanInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", function (e) {
@@ -2908,6 +2910,18 @@
           const res = await fetchWithTimeout(endpoint, 11000, headers);
           let data = null;
           try { data = await res.json(); } catch (e) {}
+          if (res.status === 403 && data && data.linkRequired) {
+            if (window.CleanStudioLinkGate) {
+              window.CleanStudioLinkGate.lock(data.reason || "Parent setup required.");
+            }
+            return {
+              ok: false,
+              blocked: true,
+              category: "link_required",
+              reason: data.reason || "Parent setup required.",
+              upstreamStatus: 403
+            };
+          }
           if (res.status === 451 || (data && data.blocked)) {
             return {
               ok: false,
@@ -3035,6 +3049,18 @@
           const res = await fetchWithTimeout(endpoint, 2500);
           let data = null;
           try { data = await res.json(); } catch (e) {}
+          if (res.status === 403 && data && data.linkRequired) {
+            if (window.CleanStudioLinkGate) {
+              window.CleanStudioLinkGate.lock(data.reason || "Parent setup required.");
+            }
+            return {
+              ok: false,
+              blocked: true,
+              category: "link_required",
+              reason: data.reason || "Parent setup required.",
+              upstreamStatus: 403
+            };
+          }
           if (res.status === 451 || (data && data.blocked)) {
             return {
               blocked: true,
@@ -6362,15 +6388,20 @@
 
       function renderStudioFamilyUI() {
         const dev = getStoredStudioDevice();
+        const isParent = Boolean(dev && (dev.isParent || (dev.token && dev.token.startsWith("csparent_"))));
         if (dev && dev.token) {
           if (cbFamilyPairBox) cbFamilyPairBox.style.display = "none";
           if (cbFamilyLinkedBox) cbFamilyLinkedBox.style.display = "block";
           if (cbLinkedBadge) {
-            const cName = studioFamilyState.childName || dev.childName || "Child Profile";
+            const cName = studioFamilyState.childName || dev.childName || (isParent ? "Parent" : "Child Profile");
             const fName = studioFamilyState.familyName || dev.familyName || "Clean Studio";
             const statusSuffix = studioFamilyState.paused ? " · PAUSED" : "";
-            cbLinkedBadge.textContent = `Linked: ${cName} (${fName})${statusSuffix}`;
+            cbLinkedBadge.textContent = isParent
+              ? `Parent Mode: ${cName} (${fName})`
+              : `Linked: ${cName} (${fName})${statusSuffix}`;
           }
+          if (cbUnlinkPinInput) cbUnlinkPinInput.style.display = isParent ? "none" : "";
+          if (cbUnlinkSubmitBtn) cbUnlinkSubmitBtn.textContent = isParent ? "Sign Out Parent Mode" : "Unlink Device";
         } else {
           if (cbFamilyLinkedBox) cbFamilyLinkedBox.style.display = "none";
           if (cbFamilyPairBox) cbFamilyPairBox.style.display = "block";
@@ -6383,6 +6414,9 @@
           studioFamilyState = { paired: false, childName: "", familyName: "", paused: false, policy: null };
           activeStrictRegex = buildStrictRegex();
           renderStudioFamilyUI();
+          if (window.CleanStudioLinkGate && !new URLSearchParams(window.location.search).get("pair")) {
+            window.CleanStudioLinkGate.lock("");
+          }
           return;
         }
         try {
@@ -6392,19 +6426,33 @@
           });
           if (res.ok) {
             const data = await res.json();
-            if (data.revoked) {
+            if (data.revoked || data.linkRequired) {
               saveStoredStudioDevice(null);
               studioFamilyState = { paired: false, childName: "", familyName: "", paused: false, policy: null };
               showToast("Device unlinked from Clean Studio by parent.");
+              if (window.CleanStudioLinkGate) {
+                window.CleanStudioLinkGate.lock(
+                  data.revoked
+                    ? "This device was unlinked by a parent. Enter a new 6-digit pairing code (or sign in as a parent) to continue."
+                    : ""
+                );
+              }
             } else if (data.paired) {
               studioFamilyState = {
                 paired: true,
+                isParent: Boolean(data.isParent || dev.isParent || dev.token.startsWith("csparent_")),
                 childName: data.childName || dev.childName || "",
                 familyName: data.familyName || dev.familyName || "",
                 paused: Boolean(data.paused),
                 policy: data.policy || null
               };
-              saveStoredStudioDevice({ ...dev, childName: studioFamilyState.childName, familyName: studioFamilyState.familyName });
+              saveStoredStudioDevice({
+                ...dev,
+                childName: studioFamilyState.childName,
+                familyName: studioFamilyState.familyName,
+                isParent: studioFamilyState.isParent
+              });
+              if (window.CleanStudioLinkGate) window.CleanStudioLinkGate.unlock();
             }
           }
         } catch (e) {}
@@ -6496,7 +6544,10 @@
             u.searchParams.delete("pair");
             window.history.replaceState({}, "", u.toString());
           } catch (e) {}
-          claimStudioBrowserCode(pairCode).catch(err => showToast(err.message));
+          claimStudioBrowserCode(pairCode).catch(err => {
+            showToast(err.message);
+            if (window.CleanStudioLinkGate) window.CleanStudioLinkGate.lock(err.message);
+          });
         }
       })();
 
@@ -6526,6 +6577,6 @@
       updateUrlClearBtn();
     })();
   </script>
-  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v29"></script>
+  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v30"></script>
 </body>
 </html>

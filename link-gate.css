@@ -1,0 +1,220 @@
+/* ============================================================================
+   Clean Studio — Mandatory Link Gate & Parent Sign-In Overlay (link-gate.css)
+   100% CSP-safe (zero inline styles, zero SVG/images), blocks unlinked usage
+   until paired to a child profile or signed in with a Clean Studio parent login.
+   ============================================================================ */
+
+body.cs-gate-locked {
+  overflow: hidden !important;
+}
+
+.cs-gate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: #0f172a;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.cs-gate-backdrop.cs-gate-hidden {
+  display: none !important;
+}
+
+.cs-gate-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 22px 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  text-align: left;
+  line-height: 1.45;
+}
+
+.cs-gate-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0f766e;
+  background: #ccfbf1;
+  border: 1px solid #99f6e4;
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 10px;
+}
+
+.cs-gate-title {
+  margin: 0 0 6px;
+  font-size: 21px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.cs-gate-sub {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: #475569;
+}
+
+.cs-gate-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.cs-gate-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #475569;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cs-gate-tab.is-active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+.cs-gate-error {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cs-gate-notice {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cs-gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cs-gate-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.cs-gate-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 15px;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.cs-gate-input:focus {
+  outline: none;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+}
+
+.cs-gate-code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-align: center;
+}
+
+.cs-gate-submit {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 14px;
+  background: #0f766e;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cs-gate-submit:hover {
+  background: #115e59;
+}
+
+.cs-gate-submit:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.cs-gate-hint {
+  font-size: 12px;
+  color: #64748b;
+  margin: 0;
+}
+
+.cs-gate-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cs-gate-link-btn {
+  appearance: none;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cs-gate-link-btn:hover {
+  background: #e2e8f0;
+}
+
+.cs-gate-hidden {
+  display: none !important;
+}
