@@ -3472,7 +3472,8 @@
           if (uddgMatch) {
             try { targetHref = decodeURIComponent(uddgMatch[1]); } catch (e) {}
           }
-          if (!/^https?:/i.test(targetHref) || /duckduckgo\.com\/(lite|html|settings)/i.test(targetHref)) return;
+          if (!/^https?:/i.test(targetHref) || /(?:^|\.)duckduckgo\.com/i.test(targetHref)) return;
+          if (/\.(?:jpe?g|png|gif|webp|svg|ico|bmp|avif)(?:[?#]|$)/i.test(targetHref)) return;
           if (seen.has(targetHref)) return;
           const label = (a.textContent || "").trim();
           if (!label) return;
@@ -3576,7 +3577,7 @@
         snapshotCurrentTabPage(activeTab);
       }
 
-      // Query DuckDuckGo Lite with Strict SafeSearch (&kp=1) and real-time adult result filtering
+      // Query Clean Browser /api/search (DuckDuckGo primary + official Instant Answer + automatic Strict SafeSearch backup when DuckDuckGo challenges)
       async function fetchDuckDuckGoSearch(spec) {
         const { page, query: cleanQuery } = parseDdgSpec(spec);
         if (!cleanQuery) return renderBuiltInPage("pure://home");
@@ -3587,81 +3588,65 @@
         }
 
         setTabTitle(page > 1 ? `Search (p.${page}): ${cleanQuery}` : `Search: ${cleanQuery}`);
-        const offset = (page - 1) * 30;
-        const ddgUrl = offset > 0
-          ? `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery)}&kp=1&s=${offset}&dc=${offset + 1}`
-          : `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(cleanQuery)}&kp=1`;
 
-        let resultsHtml = [];
-        const customUrl = buildCustomProxyUrl(ddgUrl);
-        let parsedViaHtml = false;
+        const dev = getStoredStudioDevice();
+        const headers = dev && dev.token ? { "X-Studio-Device-Token": dev.token } : undefined;
+        const searchEndpoint = `${CLEANBROWSE_API_BASE}/api/search?q=${encodeURIComponent(cleanQuery)}&page=${page}`;
+        const res = await fetchWithTimeout(searchEndpoint, 12000, headers);
+        let data = null;
+        try { data = await res.json(); } catch (e) {}
 
-        const tryParseDdgHtml = (htmlText) => {
-          const parsedItems = parseDdgLiteItems(htmlText);
-          parsedItems.forEach(item => {
-            if (isAdultSearchResultItem(item)) return;
-            resultsHtml.push(`
-              <div class="article-item">
-                <a class="article-link" href="#" data-pure-link="${escapeHtml(item.href)}">${sanitizeText(item.title)}</a>
-                <div class="meta-line">${escapeHtml(item.href)}</div>
-                ${item.snippet ? `<p style="margin:4px 0 0;">${sanitizeText(item.snippet)}</p>` : ""}
-              </div>`);
-          });
-          return resultsHtml.length > 0;
-        };
-
-        if (customUrl) {
-          try {
-            const res = await fetchWithTimeout(customUrl, 9000);
-            if (res.ok) parsedViaHtml = tryParseDdgHtml(await res.text());
-          } catch (e) {}
+        if (res.status === 403 && data && data.linkRequired) {
+          if (window.CleanStudioLinkGate) {
+            window.CleanStudioLinkGate.lock(data.reason || "Parent setup required.");
+          }
+          return renderBlockedSitePage("Search", { blocked: true, reason: data.reason || "Parent setup required." });
+        }
+        if (res.status === 451 || (data && data.blocked)) {
+          return renderBlockedSitePage("Search", { blocked: true, reason: (data && data.reason) || "Blocked by Clean Browser." });
         }
 
-        if (!parsedViaHtml) {
-          const workerDdg = await fetchViaWorkerApi(ddgUrl);
-          if (workerDdg && workerDdg.body) {
-            parsedViaHtml = tryParseDdgHtml(workerDdg.body);
-          }
-        }
+        const items = Array.isArray(data && data.items) ? data.items : [];
+        const resultsHtml = [];
+        items.forEach(item => {
+          if (!item || !item.href) return;
+          if (/(?:^|\.)duckduckgo\.com\/assets\/anomaly/i.test(item.href)) return;
+          if (/\.(?:jpe?g|png|gif|webp|svg|ico|bmp|avif)(?:[?#]|$)/i.test(item.href)) return;
+          if (isAdultSearchResultItem(item)) return;
+          resultsHtml.push(`
+            <div class="article-item">
+              <a class="article-link" href="#" data-pure-link="${escapeHtml(item.href)}">${sanitizeText(item.title || item.href)}</a>
+              <div class="meta-line">${escapeHtml(item.href)}</div>
+              ${item.snippet ? `<p style="margin:4px 0 0;">${sanitizeText(decodeHtmlEntities(item.snippet))}</p>` : ""}
+            </div>`);
+        });
 
-        if (!parsedViaHtml) {
-          const readerUrl = `https://r.jina.ai/${ddgUrl}`;
-          const res = await fetchWithTimeout(readerUrl, 10000);
-          if (!res.ok) throw new Error("DuckDuckGo search status " + res.status);
-          const markdown = await res.text();
+        const engine = (data && data.engine) || "duckduckgo";
+        const ddgChallenged = Boolean(data && data.ddgChallenged);
+        const engineLabel = engine === "duckduckgo"
+          ? "DuckDuckGo Strict SafeSearch"
+          : engine === "brave"
+            ? "Brave Strict SafeSearch (Backup — DuckDuckGo asked for a bot check)"
+            : engine === "yahoo"
+              ? "Backup Strict SafeSearch (DuckDuckGo asked for a bot check)"
+              : engine === "duckduckgo-ia"
+                ? "DuckDuckGo Instant Answers"
+                : "Wikipedia Safe Search (Backup — DuckDuckGo asked for a bot check)";
 
-          const blocks = markdown.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
-          const seen = new Set();
+        const retryDdgBtn = ddgChallenged
+          ? `<button type="button" class="choice-btn" style="padding:3px 9px;font-size:12px;" data-nav="ddg://page=${page}&q=${encodeURIComponent(cleanQuery)}">Retry DuckDuckGo</button>`
+          : "";
 
-          for (const block of blocks) {
-            if (isAdOrClutterLine(block)) continue;
-            const links = extractMarkdownLinks(block);
-            if (links.length) {
-              const first = links[0];
-              let targetHref = first.href;
-              const uddgMatch = targetHref.match(/[?&]uddg=([^&]+)/i);
-              if (uddgMatch) {
-                try { targetHref = decodeURIComponent(uddgMatch[1]); } catch (e) {}
-              }
-              if (/duckduckgo\.com\/(lite|html|settings)/i.test(targetHref)) continue;
-              if (seen.has(targetHref)) continue;
-              seen.add(targetHref);
-
-              const plainSnippet = block
-                .replace(/\[([^\]]+)\]\([^)]+\)/g, "")
-                .replace(/^\d+\.\s*/, "")
-                .trim();
-
-              if (isAdultSearchResultItem({ href: targetHref, title: first.label, snippet: plainSnippet })) continue;
-
-              resultsHtml.push(`
-                <div class="article-item">
-                  <a class="article-link" href="#" data-pure-link="${escapeHtml(targetHref)}">${sanitizeText(first.label)}</a>
-                  <div class="meta-line">${escapeHtml(targetHref)}</div>
-                  ${plainSnippet ? `<p style="margin:4px 0 0;">${sanitizeText(decodeHtmlEntities(plainSnippet))}</p>` : ""}
-                </div>`);
-            }
-          }
+        let instantCardHtml = "";
+        const ia = data && data.instantAnswer;
+        if (ia && ia.text) {
+          instantCardHtml = `
+            <div class="card" style="margin-bottom:10px;border-left:4px solid var(--primary);">
+              <div class="meta-line" style="margin-top:0;font-weight:700;color:var(--primary);">Instant Answer · ${escapeHtml(ia.source || "DuckDuckGo")}</div>
+              <h3 style="margin:4px 0 6px;">${sanitizeText(ia.heading || cleanQuery)}</h3>
+              <p style="margin:0 0 8px;">${sanitizeText(decodeHtmlEntities(ia.text))}</p>
+              ${ia.url ? `<a class="article-link" style="font-size:13.5px;" href="#" data-pure-link="${escapeHtml(ia.url)}">Read full article &#8594;</a>` : ""}
+            </div>`;
         }
 
         const prevNav = page > 1
@@ -3675,8 +3660,13 @@
           <div style="margin-bottom:10px;">
             ${buildSearchBoxHtml(cleanQuery)}
           </div>
+          ${instantCardHtml}
           <div class="card">
-            ${resultsHtml.length ? resultsHtml.join("") : `<p>No text results returned for <strong>${escapeHtml(cleanQuery)}</strong> on page ${page}. Try different words or tap a Wikipedia search below.</p>`}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--border);">
+              <span class="meta-line" style="margin:0;">${escapeHtml(engineLabel)}</span>
+              ${retryDdgBtn}
+            </div>
+            ${resultsHtml.length ? resultsHtml.join("") : `<p>No text results returned for <strong>${escapeHtml(cleanQuery)}</strong> on page ${page}. Try different words or tap Wikipedia below.</p>`}
             <div class="pagination-row">${prevNav}<span class="meta-line" style="margin:0;">Page ${page}</span>${nextNav}</div>
           </div>`;
       }
@@ -6577,6 +6567,6 @@
       updateUrlClearBtn();
     })();
   </script>
-  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v32"></script>
+  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v33"></script>
 </body>
 </html>
