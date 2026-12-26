@@ -15,6 +15,7 @@
   <link id="apple-touch-icon" rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./bug-report.css" />
+  <link rel="stylesheet" href="./parent-allowlist.css" />
   <script>
     window.__cleanInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", function (e) {
@@ -1870,6 +1871,10 @@
             <span>Install Clean Browser</span>
             <span style="font-size:11px;opacity:0.75;">APP</span>
           </button>
+          <button type="button" class="cb-suite-link-item" id="cbSitesHelpBtn" data-open-allowlist="1" style="width:100%;cursor:pointer;justify-content:space-between;">
+            <span>Sites to Approve</span>
+            <span style="font-size:11px;opacity:0.75;">SETUP</span>
+          </button>
           <button type="button" class="cb-suite-link-item" id="reportBugBtn" style="width:100%;cursor:pointer;justify-content:space-between;">
             <span>Bug / Feature Request</span>
             <span style="font-size:11px;opacity:0.75;">FEEDBACK</span>
@@ -1998,6 +2003,7 @@
     </aside>
   </div>
 
+  <script src="./parent-allowlist.js" data-allowlist-app="browser"></script>
   <script>
     (function () {
       /* ---------------- PWA Service Worker & Install Helper ---------------- */
@@ -5509,6 +5515,7 @@
                 <button type="button" class="choice-btn" data-nav="pure://home">Return to Search Home</button>
                 <button type="button" class="choice-btn" data-nav="pure://saved">Open Offline Shelf (${savedArticles.length})</button>
                 <button type="button" class="choice-btn" data-nav="https://en.wikipedia.org/wiki/${encodeURIComponent(fallbackTopic)}">Search "${escapeHtml(fallbackTopic)}" on Wikipedia</button>
+                <button type="button" class="choice-btn" data-open-allowlist="1" data-allowlist-domain="${escapeHtml(window.location.hostname || "cleanbrowse.tvstandselect.workers.dev")}">Parent Help: Sites to Approve</button>
               </div>
             </div>`;
           tab.html = errHtml;
@@ -6500,6 +6507,6 @@
       updateUrlClearBtn();
     })();
   </script>
-  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v27"></script>
+  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v28"></script>
 </body>
 </html>

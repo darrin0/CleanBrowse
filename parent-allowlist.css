@@ -1,0 +1,352 @@
+/* ============================================================================
+   Clean Studio — Shared Parent Site Approval List & Block-Help Modal
+   100% CSP-safe (no inline styles, no images/SVGs), high contrast, mobile-first
+   ============================================================================ */
+
+.cs-allow-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(15, 23, 42, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.cs-allow-backdrop.cs-allow-hidden {
+  display: none !important;
+}
+
+.cs-allow-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.cs-allow-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cs-allow-modal-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.cs-allow-modal-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.cs-allow-close {
+  flex-shrink: 0;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cs-allow-close:hover {
+  background: #e2e8f0;
+}
+
+/* Specific Blocked Domain Alert Box (shown when an app detects a block) */
+.cs-allow-alert {
+  background: #fef2f2;
+  border: 1.5px solid #f87171;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.cs-allow-alert-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #991b1b;
+  margin: 0 0 4px;
+}
+
+.cs-allow-alert-text {
+  font-size: 13px;
+  color: #7f1d1d;
+  margin: 0 0 8px;
+}
+
+.cs-allow-alert-domain-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #fca5a5;
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+
+.cs-allow-alert-domain {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #991b1b;
+  word-break: break-all;
+}
+
+/* Main Panel Container (used both inline in Clean Studio & inside the popup) */
+.cs-allow-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  text-align: left;
+}
+
+.cs-allow-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+
+.cs-allow-top-info {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.cs-allow-top-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.cs-allow-top-hint {
+  font-size: 12px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.cs-allow-copy-all-btn {
+  border: 1px solid #0f766e;
+  background: #0f766e;
+  color: #ffffff;
+  border-radius: 9px;
+  padding: 8px 13px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cs-allow-copy-all-btn:hover {
+  background: #115e59;
+}
+
+.cs-allow-copy-all-btn.is-copied {
+  background: #15803d;
+  border-color: #15803d;
+}
+
+/* Highlighted Temporary Warning Box (google.com for Spotify Sign-In) */
+.cs-allow-temp-box {
+  background: #fffbeb;
+  border: 1.5px solid #f59e0b;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.cs-allow-temp-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #92400e;
+  margin: 0 0 4px;
+}
+
+.cs-allow-temp-desc {
+  font-size: 12.5px;
+  color: #78350f;
+  margin: 0 0 8px;
+}
+
+.cs-allow-temp-steps {
+  margin: 0 0 10px 18px;
+  padding: 0;
+  font-size: 12.5px;
+  color: #78350f;
+}
+
+.cs-allow-temp-steps li {
+  margin-bottom: 3px;
+}
+
+/* Section Cards */
+.cs-allow-section {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+
+.cs-allow-section-block {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.cs-allow-section-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 3px;
+}
+
+.cs-allow-section-note {
+  font-size: 12px;
+  color: #475569;
+  margin: 0 0 8px;
+}
+
+.cs-allow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cs-allow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 7px 9px;
+}
+
+.cs-allow-temp-box .cs-allow-row {
+  background: #ffffff;
+  border-color: #fcd34d;
+}
+
+.cs-allow-row.is-highlighted {
+  background: #fef2f2;
+  border-color: #f87171;
+}
+
+.cs-allow-row-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.cs-allow-domain {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  word-break: break-all;
+}
+
+.cs-allow-label {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.cs-allow-copy-btn {
+  flex-shrink: 0;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 62px;
+  text-align: center;
+}
+
+.cs-allow-copy-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.cs-allow-copy-btn.is-copied {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.cs-allow-footer-note {
+  font-size: 12px;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+/* Inline Parent Setup Launcher Button (used in Clean Studio auth & login screens) */
+.cs-allow-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cs-allow-inline-btn:hover {
+  background: #e2e8f0;
+}
+
+.cs-allow-copy-ta {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .cs-allow-modal {
+    padding: 14px;
+  }
+  .cs-allow-domain {
+    font-size: 12px;
+  }
+  .cs-allow-copy-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+    min-width: 56px;
+  }
+}
