@@ -11,10 +11,10 @@
 
   const STORAGE_KEY = "clean_studio_device_token_v1";
   const APPS = {
-    studio: "https://clean-suite.tvstandselect.workers.dev/",
-    ai: "https://clean-gemini.tvstandselect.workers.dev/",
-    music: "https://clean-player.tvstandselect.workers.dev/",
-    browser: "https://cleanbrowse.tvstandselect.workers.dev/",
+    studio: "https://clean-studio.tvstandselect.workers.dev/",
+    ai: "https://clean-ai.tvstandselect.workers.dev/",
+    music: "https://clean-music.tvstandselect.workers.dev/",
+    browser: "https://clean-browser.tvstandselect.workers.dev/",
   };
   // Child apps only — Clean Studio (clean-suite) is Parents-Only and kept blocked on kids' phones
   const CHILD_KEYS = ["ai", "music", "browser"];
@@ -30,9 +30,9 @@
 
   function detectCurrentAppKey() {
     const h = window.location.hostname.toLowerCase();
-    if (h.includes("clean-gemini")) return "ai";
-    if (h.includes("clean-player")) return "music";
-    if (h.includes("cleanbrowse")) return "browser";
+    if (h.includes("clean-ai") || h.includes("clean-gemini")) return "ai";
+    if (h.includes("clean-music") || h.includes("clean-player")) return "music";
+    if (h.includes("clean-browser") || h.includes("cleanbrowse")) return "browser";
     return "studio";
   }
 

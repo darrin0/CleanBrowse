@@ -869,7 +869,7 @@ export async function recordStudioActivityAndNotify(env, paired, event) {
     url: "/?portal=alerts",
     eventId: id,
   };
-  const emailBody = `${title}\n\n${event.summary || ""}\n\nDetails:\n${event.detail || "(none)"}\n\nReview in Clean Studio: https://clean-suite.tvstandselect.workers.dev/?portal=alerts`;
+  const emailBody = `${title}\n\n${event.summary || ""}\n\nDetails:\n${event.detail || "(none)"}\n\nReview in Clean Studio: https://clean-studio.tvstandselect.workers.dev/?portal=alerts`;
 
   // Check for separate co-parent accounts in family_members so each parent gets alerts per their own preferences
   let members = [];

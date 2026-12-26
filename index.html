@@ -1778,7 +1778,7 @@
   <main class="viewport" id="viewport"></main>
 
   <footer class="footer-note">
-    Clean Browser &bull; <a href="https://clean-suite.tvstandselect.workers.dev" style="color:inherit;font-weight:700;">Clean Studio</a> &bull; Adult Sites Blocked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
+    Clean Browser &bull; <a href="https://clean-studio.tvstandselect.workers.dev" style="color:inherit;font-weight:700;">Clean Studio</a> &bull; Adult Sites Blocked &bull; Zero Media &bull; Shortcuts: Ctrl+L, Ctrl+F, Esc
   </footer>
 
   <div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
@@ -1858,15 +1858,15 @@
       <div class="drawer-section">
         <h3>Clean Studio Apps</h3>
         <div class="cb-suite-links">
-          <a class="cb-suite-link-item" href="https://clean-suite.tvstandselect.workers.dev">
+          <a class="cb-suite-link-item" href="https://clean-studio.tvstandselect.workers.dev">
             <img class="cb-suite-link-icon" src="./icons/logo-suite.png" alt="" aria-hidden="true" width="28" height="28" />
             <span>Clean Studio Hub</span>
           </a>
-          <a class="cb-suite-link-item" href="https://clean-gemini.tvstandselect.workers.dev">
+          <a class="cb-suite-link-item" href="https://clean-ai.tvstandselect.workers.dev">
             <img class="cb-suite-link-icon" src="./icons/logo-ai.png" alt="" aria-hidden="true" width="28" height="28" />
             <span>Clean AI</span>
           </a>
-          <a class="cb-suite-link-item" href="https://clean-player.tvstandselect.workers.dev">
+          <a class="cb-suite-link-item" href="https://clean-music.tvstandselect.workers.dev">
             <img class="cb-suite-link-icon" src="./icons/logo-music.png" alt="" aria-hidden="true" width="28" height="28" />
             <span>Clean Music</span>
           </a>
@@ -2103,7 +2103,7 @@
               await navigator.clipboard.writeText(`${window.location.origin}/?install=1`);
               textEl.textContent = "Link copied! Open Chrome, paste into the address bar, and tap Install.";
             } catch {
-              textEl.textContent = "Open cleanbrowse.tvstandselect.workers.dev directly in Chrome to install.";
+              textEl.textContent = "Open clean-browser.tvstandselect.workers.dev directly in Chrome to install.";
             }
             return;
           }
@@ -2899,7 +2899,7 @@
       /* ---------------- Built-In Worker /api/fetch & Readability DOM Distiller ---------------- */
       const CLEANBROWSE_API_BASE = window.location.hostname.endsWith("workers.dev")
         ? ""
-        : "https://cleanbrowse.tvstandselect.workers.dev";
+        : "https://clean-browser.tvstandselect.workers.dev";
 
       async function fetchViaWorkerApi(targetUrl) {
         if (!targetUrl || !/^https?:/i.test(targetUrl)) return null;
@@ -5542,7 +5542,7 @@
                 <button type="button" class="choice-btn" data-nav="pure://home">Return to Search Home</button>
                 <button type="button" class="choice-btn" data-nav="pure://saved">Open Offline Shelf (${savedArticles.length})</button>
                 <button type="button" class="choice-btn" data-nav="https://en.wikipedia.org/wiki/${encodeURIComponent(fallbackTopic)}">Search "${escapeHtml(fallbackTopic)}" on Wikipedia</button>
-                <button type="button" class="choice-btn" data-open-allowlist="1" data-allowlist-domain="${escapeHtml(window.location.hostname || "cleanbrowse.tvstandselect.workers.dev")}">Parent Help: Sites to Approve</button>
+                <button type="button" class="choice-btn" data-open-allowlist="1" data-allowlist-domain="${escapeHtml(window.location.hostname || "clean-browser.tvstandselect.workers.dev")}">Parent Help: Sites to Approve</button>
               </div>
             </div>`;
           tab.html = errHtml;
@@ -6577,6 +6577,6 @@
       updateUrlClearBtn();
     })();
   </script>
-  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v30"></script>
+  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v31"></script>
 </body>
 </html>

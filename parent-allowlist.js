@@ -26,9 +26,9 @@
       note: "Approve these 3 apps on your child's phone. Keep Clean Studio itself on parents' phones only!",
       includeInFullCopy: true,
       sites: [
-        { domain: "clean-gemini.tvstandselect.workers.dev", label: "Clean AI" },
-        { domain: "clean-player.tvstandselect.workers.dev", label: "Clean Music" },
-        { domain: "cleanbrowse.tvstandselect.workers.dev", label: "Clean Browser" },
+        { domain: "clean-ai.tvstandselect.workers.dev", label: "Clean AI" },
+        { domain: "clean-music.tvstandselect.workers.dev", label: "Clean Music" },
+        { domain: "clean-browser.tvstandselect.workers.dev", label: "Clean Browser" },
       ],
     },
     {
@@ -76,7 +76,7 @@
       includeInFullCopy: false,
       isBlockedList: true,
       sites: [
-        { domain: "clean-suite.tvstandselect.workers.dev", label: "Parents' phones ONLY — Parent Portal" },
+        { domain: "clean-studio.tvstandselect.workers.dev", label: "Parents' phones ONLY — Parent Portal" },
         { domain: "open.spotify.com", label: "Regular Spotify web player" },
         { domain: "www.spotify.com", label: "Regular Spotify website" },
       ],

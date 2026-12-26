@@ -27,7 +27,7 @@ const FAMILY_DNS_CACHE_MAX = 2000;
 const familyDnsCache = new Map(); // hostname -> { blocked: boolean, expiresAt: number }
 
 const ALLOWED_ORIGINS = new Set([
-  "https://cleanbrowse.tvstandselect.workers.dev",
+  "https://clean-browser.tvstandselect.workers.dev",
 ]);
 
 function isAllowedOrigin(origin) {

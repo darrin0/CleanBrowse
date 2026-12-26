@@ -25,10 +25,10 @@
     window.location.hostname === "127.0.0.1"
       ? ""
       : APP_KEY === "music"
-        ? "https://clean-player.tvstandselect.workers.dev"
+        ? "https://clean-music.tvstandselect.workers.dev"
         : APP_KEY === "browser"
-          ? "https://cleanbrowse.tvstandselect.workers.dev"
-          : "https://clean-gemini.tvstandselect.workers.dev";
+          ? "https://clean-browser.tvstandselect.workers.dev"
+          : "https://clean-ai.tvstandselect.workers.dev";
 
   let backdropEl = null;
   let errorEl = null;
