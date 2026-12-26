@@ -730,7 +730,7 @@ async function encryptWebPushPayload(p256dhB64Url, authB64Url, payloadStr) {
 }
 
 export async function sendWebPushToFamily(db, familyId, notificationObj, memberId = null) {
-  if (!db || !familyId) return { sent: 0 };
+  if (!db || !familyId) return { sent: 0, attempted: 0, failed: 0, lastError: "" };
   let subsRes;
   if (memberId !== null && memberId !== undefined) {
     subsRes = await db
@@ -744,11 +744,13 @@ export async function sendWebPushToFamily(db, familyId, notificationObj, memberI
       .all();
   }
   const subs = Array.isArray(subsRes?.results) ? subsRes.results : [];
-  if (subs.length === 0) return { sent: 0 };
+  if (subs.length === 0) return { sent: 0, attempted: 0, failed: 0, lastError: "" };
 
   const vapid = await getOrCreateVapidKeys(db);
   const payloadStr = JSON.stringify(notificationObj);
   let sent = 0;
+  let failed = 0;
+  let lastError = "";
 
   await Promise.all(
     subs.map(async (sub) => {
@@ -768,21 +770,39 @@ export async function sendWebPushToFamily(db, familyId, notificationObj, memberI
           body,
         });
         if (res.status === 404 || res.status === 410) {
+          failed += 1;
+          lastError = `Expired subscription (HTTP ${res.status}) — please re-enable Push Alerts on that device.`;
           await db.prepare("DELETE FROM push_subscriptions WHERE id = ?").bind(sub.id).run();
+          console.warn(JSON.stringify({ event: "web_push_expired", status: res.status, origin: endpointOrigin }));
         } else if (res.ok || res.status === 201) {
           sent += 1;
+        } else {
+          failed += 1;
+          let errBody = "";
+          try { errBody = (await res.text()).slice(0, 200); } catch {}
+          lastError = `Push endpoint returned HTTP ${res.status}${errBody ? `: ${errBody}` : ""}`;
+          console.error(
+            JSON.stringify({
+              event: "web_push_rejected",
+              status: res.status,
+              origin: endpointOrigin,
+              body: errBody,
+            })
+          );
         }
       } catch (err) {
+        failed += 1;
+        lastError = err instanceof Error ? err.message : String(err);
         console.error(
           JSON.stringify({
             event: "web_push_failed",
-            error: err instanceof Error ? err.message : String(err),
+            error: lastError,
           })
         );
       }
     })
   );
-  return { sent };
+  return { sent, attempted: subs.length, failed, lastError };
 }
 
 export async function sendOptionalAlertEmail(env, toEmail, subject, bodyText) {
