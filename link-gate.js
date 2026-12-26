@@ -104,6 +104,7 @@
     backdropEl = document.createElement("div");
     backdropEl.id = "cs-link-gate";
     backdropEl.className = "cs-gate-backdrop cs-gate-hidden";
+    backdropEl.setAttribute("data-gate-theme", APP_KEY);
     backdropEl.setAttribute("role", "dialog");
     backdropEl.setAttribute("aria-modal", "true");
     backdropEl.setAttribute("aria-labelledby", "csGateTitle");
@@ -113,17 +114,17 @@
 
     const badge = document.createElement("div");
     badge.className = "cs-gate-badge";
-    badge.textContent = APP_NAME + " · Family Protected";
+    badge.textContent = APP_NAME + " · Setup Required";
 
     const title = document.createElement("h2");
     title.id = "csGateTitle";
     title.className = "cs-gate-title";
-    title.textContent = "Parent Setup Required";
+    title.textContent = "Unlock " + APP_NAME;
 
     const sub = document.createElement("p");
     sub.className = "cs-gate-sub";
     sub.textContent =
-      "Link this device once to unlock Clean AI, Clean Music, and Clean Browser with your family's safety rules.";
+      "You're opening " + APP_NAME + ". Link this device once to unlock Clean AI, Clean Music, and Clean Browser together.";
 
     const tabs = document.createElement("div");
     tabs.className = "cs-gate-tabs";
@@ -219,12 +220,12 @@
     parentSubmitBtn = document.createElement("button");
     parentSubmitBtn.type = "submit";
     parentSubmitBtn.className = "cs-gate-submit";
-    parentSubmitBtn.textContent = "Sign In as Parent (Adult Clean)";
+    parentSubmitBtn.textContent = "Sign In & Unlock " + APP_NAME;
 
     const parentHint = document.createElement("p");
     parentHint.className = "cs-gate-hint";
     parentHint.textContent =
-      "Unlocks Adult Clean mode (zero images, no daily AI limit, no quiet hours) across Clean AI, Clean Music, and Clean Browser on a parent's own device.";
+      "Unlocks Adult Clean mode across Clean AI, Clean Music & Clean Browser on your own phone. To manage children, rules, or alerts, open Clean Studio instead.";
 
     parentFormEl.append(emailLabel, passLabel, parentSubmitBtn, parentHint);
     parentFormEl.addEventListener("submit", handleParentLoginSubmit);
@@ -335,7 +336,7 @@
     } finally {
       if (parentSubmitBtn) {
         parentSubmitBtn.disabled = false;
-        parentSubmitBtn.textContent = "Sign In as Parent (Adult Clean)";
+        parentSubmitBtn.textContent = "Sign In & Unlock " + APP_NAME;
       }
     }
   }

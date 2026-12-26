@@ -9,10 +9,15 @@ body.cs-gate-locked {
 }
 
 .cs-gate-backdrop {
+  --gate-accent: #0f766e;
+  --gate-accent-hover: #115e59;
+  --gate-badge-bg: #ccfbf1;
+  --gate-badge-border: #99f6e4;
+  --gate-bg: #0f172a;
   position: fixed;
   inset: 0;
   z-index: 9500;
-  background: #0f172a;
+  background: var(--gate-bg);
   color: #0f172a;
   display: flex;
   align-items: center;
@@ -20,6 +25,30 @@ body.cs-gate-locked {
   padding: 18px;
   overflow-y: auto;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.cs-gate-backdrop[data-gate-theme="ai"] {
+  --gate-accent: #6d28d9;
+  --gate-accent-hover: #5b21b6;
+  --gate-badge-bg: #f3e8ff;
+  --gate-badge-border: #d8b4fe;
+  --gate-bg: #1e1136;
+}
+
+.cs-gate-backdrop[data-gate-theme="music"] {
+  --gate-accent: #15803d;
+  --gate-accent-hover: #166534;
+  --gate-badge-bg: #dcfce7;
+  --gate-badge-border: #86efac;
+  --gate-bg: #0b2616;
+}
+
+.cs-gate-backdrop[data-gate-theme="browser"] {
+  --gate-accent: #1d4ed8;
+  --gate-accent-hover: #1e40af;
+  --gate-badge-bg: #dbeafe;
+  --gate-badge-border: #93c5fd;
+  --gate-bg: #0d1d40;
 }
 
 .cs-gate-backdrop.cs-gate-hidden {
@@ -45,9 +74,9 @@ body.cs-gate-locked {
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #0f766e;
-  background: #ccfbf1;
-  border: 1px solid #99f6e4;
+  color: var(--gate-accent);
+  background: var(--gate-badge-bg);
+  border: 1px solid var(--gate-badge-border);
   border-radius: 999px;
   padding: 3px 10px;
   margin-bottom: 10px;
@@ -147,8 +176,8 @@ body.cs-gate-locked {
 
 .cs-gate-input:focus {
   outline: none;
-  border-color: #0f766e;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+  border-color: var(--gate-accent);
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.14);
 }
 
 .cs-gate-code-input {
@@ -164,7 +193,7 @@ body.cs-gate-locked {
   border: 0;
   border-radius: 10px;
   padding: 11px 14px;
-  background: #0f766e;
+  background: var(--gate-accent);
   color: #ffffff;
   font-family: inherit;
   font-size: 14.5px;
@@ -173,7 +202,7 @@ body.cs-gate-locked {
 }
 
 .cs-gate-submit:hover {
-  background: #115e59;
+  background: var(--gate-accent-hover);
 }
 
 .cs-gate-submit:disabled {
