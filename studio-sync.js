@@ -1,17 +1,17 @@
 // ============================================================================
-// Clean Studio — Unified Cross-App Device Pairing & Custom Skin Sync (studio-sync.js)
+// Clean Studio — Unified Cross-App Device Pairing Sync (studio-sync.js)
 // Runs in <head> before app boot (100% CSP-safe, zero inline scripts).
 // Pairing ONCE in any Clean Studio app automatically propagates the unified
-// device token across Clean Studio, Clean AI, Clean Music, Clean Browser & Clean Code
+// device token across Clean AI, Clean Music, Clean Browser & Clean Code
 // via URL fragment (#cs_sync=...) — never sent to servers, cleared instantly.
-// Also propagates the user's single-color Custom Skin across apps on this device.
+// Cross-app Skins sync silently via D1 (/api/studio/skin) — NEVER redirects.
 // ============================================================================
 (function () {
   if (window.__cleanStudioSyncLoaded) return;
   window.__cleanStudioSyncLoaded = true;
 
   const STORAGE_KEY = "clean_studio_device_token_v1";
-  const SKIN_STORAGE_KEY = "clean_studio_custom_skin_v1";
+  const SKIN_STORAGE_KEY = "clean_studio_skin_v2";
   const APPS = {
     studio: "https://clean-studio.tvstandselect.workers.dev/",
     ai: "https://clean-ai.tvstandselect.workers.dev/",
@@ -118,9 +118,12 @@
   function getStoredSkin() {
     try {
       const raw = JSON.parse(localStorage.getItem(SKIN_STORAGE_KEY) || "null");
-      if (raw && typeof raw === "object") {
-        const c = normalizeHex(raw.color);
-        if (c) return { active: Boolean(raw.active), color: c };
+      if (raw && typeof raw === "object" && raw.skin) {
+        return {
+          skin: String(raw.skin),
+          color: normalizeHex(raw.color) || "#1e3a5f",
+          updatedAt: String(raw.updatedAt || ""),
+        };
       }
     } catch {}
     return null;
@@ -128,16 +131,17 @@
 
   function saveStoredSkin(sk) {
     if (!sk || typeof sk !== "object") return;
-    const c = normalizeHex(sk.color || sk.c);
-    const active = Boolean(sk.active !== undefined ? sk.active : sk.a);
-    if (!c && active) return;
+    if (CURRENT_APP === "studio") return; // Clean Studio Hub does not use app skins
+    const skin = String(sk.skin || sk.s || "").trim().toLowerCase();
+    const color = normalizeHex(sk.color || sk.c) || "#1e3a5f";
+    if (!skin) return;
     try {
-      const prev = getStoredSkin();
       localStorage.setItem(
         SKIN_STORAGE_KEY,
         JSON.stringify({
-          active,
-          color: c || (prev && prev.color) || "#1e3a5f",
+          skin,
+          color,
+          updatedAt: String(sk.updatedAt || sk.u || new Date().toISOString()),
         })
       );
     } catch {}
@@ -152,7 +156,6 @@
     if (!hash.startsWith("#cs_sync=")) return;
 
     const rawEncoded = hash.slice("#cs_sync=".length);
-    // Strip the fragment immediately so tokens never remain in the URL bar or history
     try {
       window.history.replaceState(
         null,
@@ -179,12 +182,14 @@
           familyName: payload.f || "",
           isParent: Boolean(payload.p || payload.t.startsWith("csparent_")),
         });
-      } else if (!payload.sk) {
+      } else {
         return;
       }
+    } else {
+      // Passive skin carryover on normal link click — never redirect
+      return;
     }
 
-    // Continue relay strictly across remaining child apps (never bouncing through clean-suite)
     const rawQueue = Array.isArray(payload.q) ? payload.q : [];
     const queue = rawQueue
       .filter((k) => CHILD_KEYS.includes(k) && k !== CURRENT_APP)
@@ -198,7 +203,6 @@
         c: mode === "pair" ? payload.c || "" : "",
         f: mode === "pair" ? payload.f || "" : "",
         p: mode === "pair" ? Boolean(payload.p || (payload.t && payload.t.startsWith("csparent_"))) : false,
-        sk: payload.sk || undefined,
         q: queue.slice(1),
         r: returnUrl,
         m: mode,
@@ -209,7 +213,6 @@
       }
     }
 
-    // All sibling apps synced — return cleanly to the starting app
     if (returnUrl) {
       try {
         const retU = new URL(returnUrl);
@@ -223,13 +226,10 @@
   // 2. Propagate a newly paired unified token (child OR parent) across all child apps
   function propagatePair(opts) {
     const info = opts || {};
-    if (!isValidToken(info.token)) {
-      return false;
-    }
+    if (!isValidToken(info.token)) return false;
     const isParent = Boolean(info.isParent || info.token.startsWith("csparent_"));
     saveStoredDevice({ ...info, isParent });
 
-    // Only perform cross-origin relay on deployed workers.dev origins while online
     if (!navigator.onLine || !window.location.hostname.endsWith(".workers.dev")) {
       return false;
     }
@@ -240,14 +240,12 @@
     const retUrlObj = new URL(window.location.origin + window.location.pathname);
     retUrlObj.searchParams.set("paired_all", "1");
     const returnUrl = sanitizeReturnUrl(info.returnUrl) || retUrlObj.toString();
-    const skin = getStoredSkin();
 
     const encoded = encodePayload({
       t: info.token,
       c: info.childName || "",
       f: info.familyName || "",
       p: isParent,
-      sk: skin ? { a: skin.active ? 1 : 0, c: skin.color } : undefined,
       q: queue.slice(1),
       r: returnUrl,
       m: "pair",
@@ -288,37 +286,7 @@
     return true;
   }
 
-  // 4. Propagate the device's single-color Custom Skin across Clean Studio apps
-  function propagateSkin(opts) {
-    const info = opts || {};
-    const c = normalizeHex(info.color);
-    const active = Boolean(info.active && c);
-    saveStoredSkin({ active, color: c });
-
-    if (!navigator.onLine || !window.location.hostname.endsWith(".workers.dev")) {
-      return false;
-    }
-
-    const queue = CHILD_KEYS.filter((k) => k !== CURRENT_APP);
-    if (queue.length === 0) return false;
-
-    const retUrlObj = new URL(window.location.origin + window.location.pathname);
-    retUrlObj.searchParams.set("skin_synced", "1");
-    const returnUrl = sanitizeReturnUrl(info.returnUrl) || retUrlObj.toString();
-
-    const encoded = encodePayload({
-      sk: { a: active ? 1 : 0, c: c || "" },
-      q: queue.slice(1),
-      r: returnUrl,
-      m: "skin",
-    });
-    if (!encoded) return false;
-
-    window.location.replace(APPS[queue[0]] + "#cs_sync=" + encoded);
-    return true;
-  }
-
-  // 5. Read & strip ?paired_all=1, ?unlinked_all=1, or ?skin_synced=1 after returning from relay
+  // 4. Read & strip ?paired_all=1 or ?unlinked_all=1 after returning from relay
   function consumeSyncResultFlags() {
     const params = new URLSearchParams(window.location.search);
     const pairedAll = params.get("paired_all") === "1";
@@ -340,9 +308,7 @@
     return { pairedAll, unlinkedAll, skinSynced };
   }
 
-  // 6. Self-healing cross-app link carryover:
-  // When navigating between Clean Studio apps via links, attach #cs_sync so even if
-  // one app's storage was cleared, it inherits both pairing and the device's Custom Skin.
+  // 5. Passive cross-app link carryover (ONLY when user clicks a link to a sibling child app)
   document.addEventListener(
     "click",
     (e) => {
@@ -357,23 +323,22 @@
       } catch {
         return;
       }
-      if (!ALLOWED_ORIGINS.has(targetUrl.origin)) return;
+      if (!CHILD_ORIGINS.has(targetUrl.origin)) return;
       if (targetUrl.origin === window.location.origin) return;
       if (targetUrl.pathname.endsWith("/install.html")) return;
       if (targetUrl.searchParams.has("pair")) return;
 
       const dev = getStoredDevice();
-      const skin = getStoredSkin();
+      const skin = CURRENT_APP !== "studio" ? getStoredSkin() : null;
       if (!dev && !skin) return;
 
-      const isTargetChild = CHILD_ORIGINS.has(targetUrl.origin);
       const payload = {
-        sk: skin ? { a: skin.active ? 1 : 0, c: skin.color } : undefined,
+        sk: skin ? { s: skin.skin, c: skin.color, u: skin.updatedAt } : undefined,
         q: [],
         r: "",
-        m: dev && isTargetChild ? "pair" : "skin",
+        m: dev ? "pair" : "skin",
       };
-      if (dev && isTargetChild) {
+      if (dev) {
         payload.t = dev.token;
         payload.c = dev.childName || "";
         payload.f = dev.familyName || "";
@@ -392,7 +357,6 @@
   window.CleanStudioSync = {
     propagatePair,
     propagateUnlink,
-    propagateSkin,
     consumeSyncResultFlags,
     getStoredDevice,
     saveStoredDevice,

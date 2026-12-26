@@ -11,9 +11,11 @@
 import {
   authenticateParentForApps,
   claimPairingCode,
+  getDeviceSkin,
   recordStudioActivityAndNotify,
   resolvePairedDevice,
   resolveStudioAccess,
+  saveDeviceSkin,
   submitStudioBugReport,
   unlinkDeviceWithPin,
 } from "./studio-lib.js";
@@ -150,6 +152,7 @@ async function handleStudioPolicy(request, env, ctx) {
     return jsonResponse({ ok: true, paired: false, revoked: true, linkRequired: true }, 200, "no-store", request);
   }
   if (ctx && paired.deviceId) ctx.waitUntil(touchStudioDeviceLastSeen(env, paired.deviceId));
+  const deviceSkin = await getDeviceSkin(env, token);
   return jsonResponse({
     ok: true,
     paired: true,
@@ -158,7 +161,26 @@ async function handleStudioPolicy(request, env, ctx) {
     familyName: paired.familyName,
     paused: paired.paused,
     policy: paired.policy,
+    deviceSkin,
   }, 200, "no-store", request);
+}
+
+async function handleStudioSkin(request, env) {
+  const token = request.headers.get("X-Studio-Device-Token") || "";
+  if (!env?.STUDIO_DB || !token) {
+    return jsonResponse({ ok: false, error: "Link this device to Clean Studio first." }, 401, "no-store", request);
+  }
+  const paired = await resolveStudioAccess(env, token);
+  if (!paired) {
+    return jsonResponse({ ok: false, revoked: true, error: "Device link expired." }, 401, "no-store", request);
+  }
+  try {
+    const body = await readBoundedJson(request, 2048);
+    const result = await saveDeviceSkin(env, token, body);
+    return jsonResponse(result, result.ok ? 200 : result.status || 400, "no-store", request);
+  } catch {
+    return jsonResponse({ ok: false, error: "Invalid skin payload" }, 400, "no-store", request);
+  }
 }
 
 async function handleStudioEvent(request, env, ctx) {
@@ -1270,6 +1292,9 @@ export default {
       }
       if (url.pathname === "/api/studio/policy" && request.method === "GET") {
         return await handleStudioPolicy(request, env, ctx);
+      }
+      if (url.pathname === "/api/studio/skin" && request.method === "POST") {
+        return await handleStudioSkin(request, env);
       }
       if (url.pathname === "/api/studio/event" && request.method === "POST") {
         return await handleStudioEvent(request, env, ctx);

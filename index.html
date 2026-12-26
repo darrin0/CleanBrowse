@@ -1983,22 +1983,24 @@
       </div>
 
       <div class="drawer-section">
-        <h3>Skins &amp; Paper Theme</h3>
-        <div class="pill-group" id="themeGroup">
-          <button type="button" class="choice-btn" data-val="daylight"><span class="theme-swatch" style="background:#f8fafc;"></span>Daylight</button>
-          <button type="button" class="choice-btn" data-val="sepia"><span class="theme-swatch" style="background:#f4ecd8;"></span>Sepia</button>
-          <button type="button" class="choice-btn" data-val="linen"><span class="theme-swatch" style="background:#f5efe6;"></span>Warm Linen</button>
-          <button type="button" class="choice-btn" data-val="blush"><span class="theme-swatch" style="background:#ffeaf2;"></span>Blush</button>
-          <button type="button" class="choice-btn" data-val="night"><span class="theme-swatch" style="background:#0f172a;"></span>Night</button>
-          <button type="button" class="choice-btn" data-val="midnight"><span class="theme-swatch" style="background:#e5b84b;"></span>Midnight Gold</button>
-          <button type="button" class="choice-btn" data-val="ocean"><span class="theme-swatch" style="background:#22d3ee;"></span>Ocean</button>
-          <button type="button" class="choice-btn" data-val="retro"><span class="theme-swatch" style="background:#f43f8e;"></span>Synthwave</button>
-          <button type="button" class="choice-btn" data-val="custom"><span class="theme-swatch" id="customThemeSwatch" style="background:#1e3a5f;"></span>Custom Color</button>
+        <h3>Skins</h3>
+        <select id="cbSkinSelect" class="drawer-input" aria-label="Skins" style="margin-bottom:8px;font-weight:700;cursor:pointer;">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+          <option value="sepia">Sepia</option>
+          <option value="linen">Warm Linen</option>
+          <option value="rose">Rose</option>
+          <option value="midnight">Midnight Gold</option>
+          <option value="ocean">Ocean</option>
+          <option value="retro">Synthwave</option>
+          <option value="3d">Studio 3D</option>
+          <option value="custom">Custom Color</option>
+        </select>
+        <div id="customSkinRow" style="display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <label for="customSkinColorInput" style="font-size:12.5px;font-weight:700;color:var(--text-muted);">Pick Color</label>
+          <input type="color" id="customSkinColorInput" value="#1e3a5f" aria-label="Choose custom skin color" style="width:42px;height:30px;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer;" />
         </div>
-        <div id="customSkinRow" style="display:none;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">
-          <input type="color" id="customSkinColorInput" value="#1e3a5f" aria-label="Pick custom skin color" style="width:36px;height:32px;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer;" />
-          <button type="button" class="choice-btn" id="customSkinSyncBtn">Apply to All Apps</button>
-        </div>
+        <button type="button" class="choice-btn" id="customSkinSyncBtn" style="width:100%;">Apply to All Apps</button>
       </div>
 
       <div class="drawer-section" style="border-bottom:none;">
@@ -5989,24 +5991,21 @@
       function applyAppearance() {
         const themeClasses = ["theme-sepia", "theme-linen", "theme-blush", "theme-night", "theme-midnight", "theme-ocean", "theme-retro"];
         document.body.classList.remove(...themeClasses, "font-serif");
+        const skinSelect = document.getElementById("cbSkinSelect");
         const customRow = document.getElementById("customSkinRow");
         const customInput = document.getElementById("customSkinColorInput");
-        const customSwatch = document.getElementById("customThemeSwatch");
 
-        if (state.theme === "custom" && window.CleanStudioCustomSkin) {
+        const aliasMap = { daylight: "light", night: "dark", blush: "rose", girly: "rose" };
+        const normSkin = aliasMap[state.theme] || state.theme || "light";
+
+        if (window.CleanStudioCustomSkin) {
           const st = window.CleanStudioCustomSkin.getState();
-          const color = st.color || "#1e3a5f";
-          window.CleanStudioCustomSkin.apply(color);
-          if (customInput) customInput.value = color;
-          if (customSwatch) customSwatch.style.background = color;
-          if (customRow) customRow.style.display = "flex";
+          const color = (customInput && customInput.value) || st.color || "#1e3a5f";
+          window.CleanStudioCustomSkin.applySkin(normSkin, color, { persist: false, silent: true });
+          if (skinSelect) skinSelect.value = normSkin;
+          if (customInput && st.color) customInput.value = st.color;
+          if (customRow) customRow.style.display = normSkin === "custom" ? "flex" : "none";
         } else {
-          if (window.CleanStudioCustomSkin) {
-            const st = window.CleanStudioCustomSkin.getState();
-            if (customInput && st.color) customInput.value = st.color;
-            if (customSwatch && st.color) customSwatch.style.background = st.color;
-            window.CleanStudioCustomSkin.clear();
-          }
           if (customRow) customRow.style.display = "none";
           if (state.theme && state.theme !== "daylight" && THEME_META_COLORS[state.theme]) {
             document.body.classList.add("theme-" + state.theme);
@@ -6669,35 +6668,51 @@
       bindOptionGroup("mediaModeGroup", "mediaMode", true);
       bindOptionGroup("codeModeGroup", "codeMode", true);
       bindOptionGroup("readerModeGroup", "readerMode", true);
-      bindOptionGroup("themeGroup", "theme", false);
       bindOptionGroup("fontGroup", "fontFamily", false);
 
+      const cbSkinSelect = document.getElementById("cbSkinSelect");
       const cbCustomColorInput = document.getElementById("customSkinColorInput");
-      if (cbCustomColorInput) {
-        cbCustomColorInput.addEventListener("input", (e) => {
-          if (!window.CleanStudioCustomSkin) return;
-          state.theme = "custom";
-          window.CleanStudioCustomSkin.apply(e.target.value);
+      const cbCustomSyncBtn = document.getElementById("customSkinSyncBtn");
+
+      if (window.CleanStudioCustomSkin) {
+        const st = window.CleanStudioCustomSkin.getState();
+        const hasUnified = Boolean(localStorage.getItem(window.CleanStudioCustomSkin.STORAGE_KEY));
+        if (hasUnified) state.theme = st.skin;
+        if (cbSkinSelect) window.CleanStudioCustomSkin.populateSelect(cbSkinSelect, state.theme);
+        if (cbCustomColorInput && st.color) cbCustomColorInput.value = st.color;
+      }
+
+      if (cbSkinSelect) {
+        cbSkinSelect.addEventListener("change", (e) => {
+          state.theme = e.target.value;
+          const color = (cbCustomColorInput && cbCustomColorInput.value) || (window.CleanStudioCustomSkin && window.CleanStudioCustomSkin.getState().color) || "#1e3a5f";
+          if (window.CleanStudioCustomSkin) window.CleanStudioCustomSkin.applySkin(state.theme, color);
           saveState();
           applyAppearance();
         });
       }
-      const cbCustomSyncBtn = document.getElementById("customSkinSyncBtn");
-      if (cbCustomSyncBtn) {
-        cbCustomSyncBtn.addEventListener("click", () => {
+      if (cbCustomColorInput) {
+        cbCustomColorInput.addEventListener("input", (e) => {
           if (!window.CleanStudioCustomSkin) return;
-          const color = (cbCustomColorInput && cbCustomColorInput.value) || window.CleanStudioCustomSkin.getState().color;
           state.theme = "custom";
-          window.CleanStudioCustomSkin.apply(color);
+          window.CleanStudioCustomSkin.applySkin("custom", e.target.value);
           saveState();
-          if (window.CleanStudioSync && window.CleanStudioSync.propagateSkin({ active: true, color })) {
-            return;
-          }
-          showToast("Custom skin saved for this device");
+          applyAppearance();
         });
       }
-      if (window.CleanStudioCustomSkin && window.CleanStudioCustomSkin.getState().active) {
-        state.theme = "custom";
+      if (cbCustomSyncBtn) {
+        cbCustomSyncBtn.addEventListener("click", async () => {
+          if (!window.CleanStudioCustomSkin) return;
+          const skin = (cbSkinSelect && cbSkinSelect.value) || state.theme || "light";
+          const color = (cbCustomColorInput && cbCustomColorInput.value) || window.CleanStudioCustomSkin.getState().color;
+          state.theme = skin;
+          window.CleanStudioCustomSkin.applySkin(skin, color);
+          saveState();
+          cbCustomSyncBtn.disabled = true;
+          const res = await window.CleanStudioCustomSkin.applyToAllApps(skin, color);
+          cbCustomSyncBtn.disabled = false;
+          showToast(res.message || "Skin applied to all Clean Studio apps!");
+        });
       }
 
       document.getElementById("fontDownBtn").addEventListener("click", () => {
@@ -6844,6 +6859,13 @@
                 familyName: studioFamilyState.familyName,
                 isParent: studioFamilyState.isParent
               });
+              if (data.deviceSkin && window.CleanStudioCustomSkin) {
+                if (window.CleanStudioCustomSkin.syncFromRemote(data.deviceSkin)) {
+                  state.theme = window.CleanStudioCustomSkin.getState().skin;
+                  saveState();
+                  applyAppearance();
+                }
+              }
               if (window.CleanStudioLinkGate) window.CleanStudioLinkGate.unlock();
             }
           }
@@ -6969,6 +6991,6 @@
       updateUrlClearBtn();
     })();
   </script>
-  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v34"></script>
+  <script src="./bug-report.js" data-bug-app="browser" data-bug-version="clean-browse-shell-v35"></script>
 </body>
 </html>
